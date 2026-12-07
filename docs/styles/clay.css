@@ -327,7 +327,7 @@ strong, b { font-weight: 600; color: var(--ink-strong); }
   background-color: var(--rim-bg);
   backdrop-filter: blur(14px) saturate(120%);
   -webkit-backdrop-filter: blur(14px) saturate(120%);
-  box-shadow: 0 1px 0 var(--edge-dark), 0 2px 0 var(--edge-light);
+  box-shadow: 0 -1px 0 var(--rule);
 }
 
 .rim-in {
@@ -537,8 +537,7 @@ strong, b { font-weight: 600; color: var(--ink-strong); }
   right: 8%;
   bottom: 0;
   height: 1px;
-  background: var(--edge-dark);
-  box-shadow: 0 1px 0 var(--edge-light);
+  background: var(--rule);
 }
 
 .plate-top .wrap { position: relative; z-index: 2; }
@@ -555,7 +554,8 @@ strong, b { font-weight: 600; color: var(--ink-strong); }
   background-size: 512px 512px, auto, auto;
   background-blend-mode: soft-light, normal, normal;
   box-shadow:
-    inset 0 6px 10px -8px rgba(0, 0, 0, 0.9), inset 0 24px 38px -32px rgba(0, 0, 0, 0.8),
+    inset 0 6px 9px -8px rgba(0, 0, 0, 0.6),
+    inset 0 24px 34px -30px rgba(0, 0, 0, 0.5),
     inset 0 -1px 0 var(--edge-light);
 }
 
@@ -720,7 +720,7 @@ strong, b { font-weight: 600; color: var(--ink-strong); }
   background-image: url("./../assets/clay.svg"), linear-gradient(180deg, var(--sunk-1), var(--sunk-2));
   background-size: 512px 512px, auto;
   background-blend-mode: soft-light, normal;
-  transition: background-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  transition: background-color 0.25s var(--ease);
 }
 
 .call:hover { background-color: var(--edge-line); }
@@ -861,7 +861,7 @@ strong, b { font-weight: 600; color: var(--ink-strong); }
   gap: clamp(1.4rem, 4vw, 4rem);
   align-items: start;
   padding-top: 2rem;
-  box-shadow: 0 -1px 0 var(--edge-light), 0 -2px 0 var(--edge-dark);
+  box-shadow: 0 -1px 0 var(--rule);
 }
 
 .close-in p { margin-top: 0.9rem; color: var(--ink-dim); max-width: 46ch; }
@@ -910,7 +910,7 @@ strong, b { font-weight: 600; color: var(--ink-strong); }
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   color: var(--ink-faint);
-  box-shadow: 0 -1px 0 var(--edge-dark), 0 -2px 0 var(--edge-light);
+  box-shadow: 0 -1px 0 var(--rule);
 }
 
 .colophon a { color: var(--ink-dim); }
@@ -925,7 +925,7 @@ strong, b { font-weight: 600; color: var(--ink-strong); }
   position: relative;
   overflow: hidden;
   padding: clamp(3rem, 7vw, 5.4rem) 0 clamp(2.2rem, 5vw, 3.4rem);
-  box-shadow: 0 1px 0 var(--edge-dark), 0 2px 0 var(--edge-light);
+  box-shadow: 0 -1px 0 var(--rule);
 }
 
 .lede-band .wrap {
@@ -1214,8 +1214,7 @@ input[type="range"]:focus-visible {
   gap: clamp(0.4rem, 1vw, 0.9rem);
   margin-top: 1.7rem;
   padding-top: 1.3rem;
-  box-shadow:
-    0 -1px 0 var(--edge-dark);
+  box-shadow: 0 -1px 0 var(--rule);
 }
 
 .slot {
@@ -1324,8 +1323,7 @@ input[type="range"]:focus-visible {
   gap: clamp(1.2rem, 3vw, 2.6rem);
   margin-top: clamp(2.6rem, 5vw, 4rem);
   padding-top: 1.8rem;
-  box-shadow:
-    0 -1px 0 var(--edge-dark);
+  box-shadow: 0 -1px 0 var(--rule);
 }
 
 .note h3 { font-size: 1rem; }
@@ -1385,8 +1383,7 @@ input[type="range"]:focus-visible {
   justify-content: space-between;
   gap: 1rem;
   padding: 1.1rem 0 0.75rem;
-  box-shadow:
-    0 -1px 0 var(--edge-dark);
+  box-shadow: 0 -1px 0 var(--rule);
 }
 
 .pkg-head h2 {
@@ -1406,7 +1403,7 @@ input[type="range"]:focus-visible {
 
 .decl {
   padding: 0.75rem 0 0.85rem;
-  box-shadow: 0 -1px 0 var(--edge-line);
+  box-shadow: 0 -1px 0 var(--rule);
   transition: background-color 0.16s var(--ease);
 }
 
