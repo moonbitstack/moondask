@@ -1,32 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="moondask">
   <title>moondask</title>
   <defs>
-    <linearGradient id="glaze" x1="0.04" y1="0" x2="0.94" y2="1">
-      <stop offset="0" stop-color="#573a31" />
-      <stop offset="0.4" stop-color="#382220" />
-      <stop offset="1" stop-color="#1e1215" />
+    <linearGradient id="chip" x1="0.1" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#f6f2f3" />
+      <stop offset="0.48" stop-color="#e4dee1" />
+      <stop offset="1" stop-color="#c9c2c7" />
     </linearGradient>
-    <linearGradient id="inlay" x1="0" y1="0" x2="0.5" y2="1">
-      <stop offset="0" stop-color="#f2ead8" />
-      <stop offset="0.65" stop-color="#e7d8bd" />
-      <stop offset="1" stop-color="#cbb592" />
-    </linearGradient>
-    <linearGradient id="sheen" x1="0" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10" />
-      <stop offset="0.6" stop-color="#ffffff" stop-opacity="0.02" />
+    <linearGradient id="sheen" x1="0.1" y1="0" x2="0.6" y2="0.9">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.5" />
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.06" />
       <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
     </linearGradient>
-    <clipPath id="tile">
-      <rect x="3" y="3" width="58" height="58" rx="5" />
-    </clipPath>
+    <linearGradient id="glaze" x1="4" y1="6" x2="60" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#32558f" />
+      <stop offset="0.42" stop-color="#1e3462" />
+      <stop offset="1" stop-color="#0e1a33" />
+    </linearGradient>
+    <clipPath id="c"><rect x="2" y="2" width="60" height="60" rx="15" /></clipPath>
   </defs>
 
-  <rect x="3" y="3" width="58" height="58" rx="5" fill="url(#glaze)" />
-  <g clip-path="url(#tile)">
-    <path d="M-2 49H14L21 35H35L42 21H66" fill="none" stroke="#120c0c" stroke-width="11" stroke-linejoin="miter" opacity="0.45" />
-    <path d="M-2 49H14L21 35H35L42 21H66" fill="none" stroke="url(#inlay)" stroke-width="8" stroke-linejoin="miter" />
-    <rect x="3" y="3" width="58" height="58" fill="url(#sheen)" />
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#chip)" />
+  <g clip-path="url(#c)">
+    <rect x="2" y="2" width="60" height="60" fill="url(#sheen)" />
+    <g transform="translate(6.4 6.4) scale(0.8)">
+      <g fill="url(#glaze)">
+        <rect x="4" y="6" width="19" height="19" rx="5.4" />
+        <rect x="4" y="39" width="19" height="19" rx="5.4" />
+        <rect x="41" y="6" width="19" height="19" rx="5.4" />
+        <rect x="41" y="39" width="19" height="19" rx="5.4" />
+        <rect x="13.5" y="23.5" width="5" height="17" />
+        <rect x="47.5" y="23.5" width="5" height="17" />
+      </g>
+      <path d="M23 13.5H31A4.5 4.5 0 0 1 35.5 18V45A4.5 4.5 0 0 1 40 49.5H43" fill="none" stroke="url(#glaze)" stroke-width="5" />
+    </g>
   </g>
-  <rect x="3.9" y="3.9" width="57.2" height="57.2" rx="4.5" fill="none" stroke="#f0e2c8" stroke-width="0.9" opacity="0.3" />
-  <rect x="3" y="3" width="58" height="58" rx="5" fill="none" stroke="#120c0c" stroke-width="1" opacity="0.5" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14.6" fill="none" stroke="#8d8175" stroke-width="1" opacity="0.4" />
+  <rect x="3.4" y="3.4" width="57.2" height="57.2" rx="13.8" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.55" />
 </svg>
