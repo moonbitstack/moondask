@@ -203,12 +203,24 @@
     const trigger = document.getElementById("theme-open");
     const pop = document.getElementById("theme-pop");
     if (trigger && pop) {
+      const setOpen = (open) => {
+        pop.classList.toggle("is-open", open);
+        trigger.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.setAttribute("aria-haspopup", "true");
       trigger.addEventListener("click", (e) => {
         e.stopPropagation();
-        pop.classList.toggle("is-open");
+        setOpen(!pop.classList.contains("is-open"));
       });
       document.addEventListener("click", (e) => {
-        if (!pop.contains(e.target)) pop.classList.remove("is-open");
+        if (!pop.contains(e.target) && e.target !== trigger) setOpen(false);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && pop.classList.contains("is-open")) {
+          setOpen(false);
+          trigger.focus();
+        }
       });
     }
 
