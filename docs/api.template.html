@@ -13,7 +13,32 @@
   <header class="rim">
     <div class="rim-in">
       <a class="mark" href="./" aria-label="moondask home">
-        <img src="./assets/logo.svg" alt="" width="32" height="32" />
+        <svg class="mark-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="mc" x1="0.1" y1="0" x2="0.85" y2="1">
+              <stop offset="0" class="stop-chip-1" />
+              <stop offset="1" class="stop-chip-2" />
+            </linearGradient>
+            <linearGradient id="mi" x1="4" y1="6" x2="60" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0" class="stop-ink-1" />
+              <stop offset="0.42" class="stop-ink-2" />
+              <stop offset="1" class="stop-ink-3" />
+            </linearGradient>
+          </defs>
+          <rect class="chip" x="2" y="2" width="60" height="60" rx="15" fill="url(#mc)" />
+          <g class="ink" transform="translate(6.4 6.4) scale(0.8)">
+            <g fill="url(#mi)">
+              <rect x="4" y="6" width="19" height="19" rx="5.4" />
+              <rect x="4" y="39" width="19" height="19" rx="5.4" />
+              <rect x="41" y="6" width="19" height="19" rx="5.4" />
+              <rect x="41" y="39" width="19" height="19" rx="5.4" />
+              <rect x="13.5" y="23.5" width="5" height="17" />
+              <rect x="47.5" y="23.5" width="5" height="17" />
+            </g>
+            <path d="M23 13.5H31A4.5 4.5 0 0 1 35.5 18V45A4.5 4.5 0 0 1 40 49.5H43" fill="none" stroke="url(#mi)" stroke-width="5" />
+          </g>
+          <rect class="rim" x="2.5" y="2.5" width="59" height="59" rx="14.6" fill="none" />
+        </svg>
         <span class="mark-name">moondask</span>
       </a>
       <nav class="nav" aria-label="Primary">

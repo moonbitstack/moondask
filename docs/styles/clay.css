@@ -50,6 +50,13 @@
   --shade: rgba(0, 0, 0, 0.58);
   --sheen: rgba(186, 214, 255, 0.055);
 
+  --mark-chip-1: #f4f0f1;
+  --mark-chip-2: #c8c1c6;
+  --mark-ink-1: #32558f;
+  --mark-ink-2: #1e3462;
+  --mark-ink-3: #0e1a33;
+  --mark-rim: rgba(24, 30, 46, 0.35);
+
   --measure: 1200px;
   --gutter: clamp(1.15rem, 4.2vw, 4rem);
   --radius: 7px;
@@ -101,6 +108,13 @@
   --glow: rgba(255, 252, 240, 0.5);
   --shade: rgba(92, 72, 46, 0.26);
   --sheen: rgba(255, 253, 247, 0.12);
+
+  --mark-chip-1: #2c4375;
+  --mark-chip-2: #16223f;
+  --mark-ink-1: #f6eeda;
+  --mark-ink-2: #e6d7ba;
+  --mark-ink-3: #c9b795;
+  --mark-rim: rgba(250, 246, 236, 0.42);
 }
 
 * { box-sizing: border-box; }
@@ -347,12 +361,24 @@ strong, b { font-weight: 600; color: var(--ink-strong); }
   flex: 0 0 auto;
 }
 
-.mark img {
+.mark svg {
   display: block;
   width: 32px;
   height: 32px;
   border-radius: 5px;
   box-shadow: 0 1px 0 var(--edge-light), 0 6px 12px -8px rgba(0, 0, 0, 0.8);
+}
+
+.mark .stop-chip-1 { stop-color: var(--mark-chip-1); }
+.mark .stop-chip-2 { stop-color: var(--mark-chip-2); }
+.mark .stop-ink-1 { stop-color: var(--mark-ink-1); }
+.mark .stop-ink-2 { stop-color: var(--mark-ink-2); }
+.mark .stop-ink-3 { stop-color: var(--mark-ink-3); }
+
+.mark .rim {
+  stroke: var(--mark-rim);
+  stroke-width: 1;
+  opacity: 0.45;
 }
 
 .mark-name {

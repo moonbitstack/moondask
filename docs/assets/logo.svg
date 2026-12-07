@@ -2,38 +2,26 @@
   <title>moondask</title>
   <defs>
     <linearGradient id="chip" x1="0.1" y1="0" x2="0.85" y2="1">
-      <stop offset="0" stop-color="#f6f2f3" />
-      <stop offset="0.48" stop-color="#e4dee1" />
-      <stop offset="1" stop-color="#c9c2c7" />
+      <stop offset="0" stop-color="#2c4375" />
+      <stop offset="1" stop-color="#16223f" />
     </linearGradient>
-    <linearGradient id="sheen" x1="0.1" y1="0" x2="0.6" y2="0.9">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.5" />
-      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.06" />
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+    <linearGradient id="ink" x1="4" y1="6" x2="60" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f6eeda" />
+      <stop offset="0.45" stop-color="#e6d7ba" />
+      <stop offset="1" stop-color="#c9b795" />
     </linearGradient>
-    <linearGradient id="glaze" x1="4" y1="6" x2="60" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#32558f" />
-      <stop offset="0.42" stop-color="#1e3462" />
-      <stop offset="1" stop-color="#0e1a33" />
-    </linearGradient>
-    <clipPath id="c"><rect x="2" y="2" width="60" height="60" rx="15" /></clipPath>
   </defs>
-
   <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#chip)" />
-  <g clip-path="url(#c)">
-    <rect x="2" y="2" width="60" height="60" fill="url(#sheen)" />
-    <g transform="translate(6.4 6.4) scale(0.8)">
-      <g fill="url(#glaze)">
-        <rect x="4" y="6" width="19" height="19" rx="5.4" />
-        <rect x="4" y="39" width="19" height="19" rx="5.4" />
-        <rect x="41" y="6" width="19" height="19" rx="5.4" />
-        <rect x="41" y="39" width="19" height="19" rx="5.4" />
-        <rect x="13.5" y="23.5" width="5" height="17" />
-        <rect x="47.5" y="23.5" width="5" height="17" />
-      </g>
-      <path d="M23 13.5H31A4.5 4.5 0 0 1 35.5 18V45A4.5 4.5 0 0 1 40 49.5H43" fill="none" stroke="url(#glaze)" stroke-width="5" />
+  <g transform="translate(6.4 6.4) scale(0.8)">
+    <g fill="url(#ink)">
+      <rect x="4" y="6" width="19" height="19" rx="5.4" />
+      <rect x="4" y="39" width="19" height="19" rx="5.4" />
+      <rect x="41" y="6" width="19" height="19" rx="5.4" />
+      <rect x="41" y="39" width="19" height="19" rx="5.4" />
+      <rect x="13.5" y="23.5" width="5" height="17" />
+      <rect x="47.5" y="23.5" width="5" height="17" />
     </g>
+    <path d="M23 13.5H31A4.5 4.5 0 0 1 35.5 18V45A4.5 4.5 0 0 1 40 49.5H43" fill="none" stroke="url(#ink)" stroke-width="5" />
   </g>
-  <rect x="2.5" y="2.5" width="59" height="59" rx="14.6" fill="none" stroke="#8d8175" stroke-width="1" opacity="0.4" />
-  <rect x="3.4" y="3.4" width="57.2" height="57.2" rx="13.8" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.55" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14.6" fill="none" stroke="#8fa3c9" stroke-width="1" opacity="0.4" />
 </svg>
