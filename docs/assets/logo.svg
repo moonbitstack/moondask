@@ -2,8 +2,8 @@
   <title>moondask</title>
   <defs>
     <linearGradient id="chip" x1="0.1" y1="0" x2="0.85" y2="1">
-      <stop offset="0" stop-color="#2c4375" />
-      <stop offset="1" stop-color="#16223f" />
+      <stop offset="0" stop-color="#24395f" />
+      <stop offset="1" stop-color="#131d37" />
     </linearGradient>
     <linearGradient id="ink" x1="4" y1="6" x2="60" y2="58" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#f6eeda" />

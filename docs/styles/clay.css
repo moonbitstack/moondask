@@ -80,9 +80,9 @@
   --raised-1: #f0e8db;
   --raised-2: #ddd0bb;
 
-  --fill: #22345e;
-  --fill-2: #33476f;
-  --fill-3: #4c5b7e;
+  --fill: #1b2b4f;
+  --fill-2: #2a3c61;
+  --fill-3: #435273;
 
   --ink-strong: #1a2238;
   --ink: #333c52;
@@ -94,8 +94,8 @@
   --incise-a: rgba(255, 253, 247, 0.16);
   --incise-b: rgba(58, 44, 28, 0.2);
   --vein: rgba(120, 100, 72, 0.13);
-  --cavity-1: #1b2a4d;
-  --cavity-2: #16223f;
+  --cavity-1: #15223e;
+  --cavity-2: #111b33;
   --cavity-ink: #e9ddcc;
   --cavity-label: rgba(233, 221, 204, 0.6);
 
@@ -109,8 +109,8 @@
   --shade: rgba(92, 72, 46, 0.26);
   --sheen: rgba(255, 253, 247, 0.12);
 
-  --mark-chip-1: #2c4375;
-  --mark-chip-2: #16223f;
+  --mark-chip-1: #24395f;
+  --mark-chip-2: #131d37;
   --mark-ink-1: #f6eeda;
   --mark-ink-2: #e6d7ba;
   --mark-ink-3: #c9b795;
@@ -379,6 +379,23 @@ strong, b { font-weight: 600; color: var(--ink-strong); }
   stroke: var(--mark-rim);
   stroke-width: 1;
   opacity: 0.45;
+}
+
+:root[data-resolved="light"] .mark svg {
+  box-shadow: none;
+}
+
+.mark svg {
+  transition: width 0.22s var(--ease), height 0.22s var(--ease);
+}
+
+:root.is-scrolled .mark svg {
+  width: 26px;
+  height: 26px;
+}
+
+:root.is-scrolled .mark-name {
+  font-size: 1.02rem;
 }
 
 .mark-name {

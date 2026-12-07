@@ -90,6 +90,44 @@
   root.dataset.resolved = resolve(root.dataset.theme, sessionStorage.getItem(TZ_KEY) || localZone());
   root.lang = root.dataset.lang === "zh" ? "zh-CN" : "en";
 
+  /* --- the rim tightens once the slab starts moving ----------------------- */
+
+  let scrollQueued = false;
+  const readScroll = () => {
+    scrollQueued = false;
+    root.classList.toggle("is-scrolled", window.scrollY > 24);
+  };
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (scrollQueued) return;
+      scrollQueued = true;
+      requestAnimationFrame(readScroll);
+    },
+    { passive: true }
+  );
+  readScroll();
+
+  // a sentinel at the very top, so the state also lands when a scroll event is not
+  // guaranteed: an anchor jump, a restored position, or a momentum drag
+  const watchRim = () => {
+    const sentinel = document.createElement("div");
+    sentinel.setAttribute("aria-hidden", "true");
+    sentinel.style.cssText =
+      "position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none;opacity:0";
+    document.body.insertBefore(sentinel, document.body.firstChild);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        ([entry]) => root.classList.toggle("is-scrolled", !entry.isIntersecting),
+        { threshold: 0 }
+      ).observe(sentinel);
+    }
+    window.addEventListener("resize", readScroll, { passive: true });
+    window.addEventListener("pageshow", readScroll);
+  };
+  if (document.body) watchRim();
+  else document.addEventListener("DOMContentLoaded", watchRim);
+
   /* --- the model behind the lab ------------------------------------------- */
 
   const model = { shards: 8, workers: 4 };
