@@ -3,74 +3,78 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>API Vessels — moondask</title>
-  <meta name="description" content="Complete API reference for moondask generated from pkg.generated.mbti and source doc comments." />
+  <title>API — moondask</title>
+  <meta name="description" content="Every public declaration in moondask, generated from pkg.generated.mbti and the doc comments in the source." />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./styles/pottery.css" />
-  <script src="./scripts/pottery.js"></script>
+  <link rel="stylesheet" href="./styles/stoneware.css" />
+  <script src="./scripts/stoneware.js"></script>
 </head>
-<body>
-  <header class="kiln-bar">
-    <div class="kiln-bar-inner">
-      <a class="kiln-brand" href="./" aria-label="moondask home">
-        <img src="./assets/logo.svg" alt="" width="30" height="30" />
-        <span class="kiln-brand-word">moondask</span>
+<body class="wall-short">
+  <div class="wall"></div>
+
+  <header class="shelf">
+    <div class="shelf-in">
+      <a class="mark" href="./" aria-label="moondask home">
+        <img src="./assets/logo.svg" alt="" width="34" height="34" />
+        <span class="mark-name">moondask</span>
       </a>
-      <nav class="kiln-nav" aria-label="Primary">
-        <a href="./" data-en="Tea Table" data-zh="紫陶茶席">Tea Table</a>
-        <a href="./guide.html" data-en="Five Verbs Guide" data-zh="五诀指南">Five Verbs Guide</a>
-        <a href="./api.html" aria-current="page" data-en="API Vessels" data-zh="器物接口">API Vessels</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="./">Tea table</a>
+        <a href="./guide.html">Guide</a>
+        <a href="./lab.html">Pouring room</a>
+        <a href="./api.html" aria-current="page">API</a>
       </nav>
-      <div class="kiln-ctls">
-        <button class="clay-btn" id="k-theme-trigger" type="button" aria-label="Stoneware illumination">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12c0 3.5-2.7 5.5-6 5.5S2 11.5 2 8Z" fill="currentColor"/><ellipse cx="8" cy="7.5" rx="6" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
-          <span id="k-theme-label">Auto</span>
+      <div class="chips">
+        <button class="chip" id="theme-open" type="button" aria-label="Light">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.4 7.6h11.2c0 3.4-2.5 5.4-5.6 5.4S2.4 11 2.4 7.6Z" fill="currentColor"/><ellipse cx="8" cy="7.2" rx="5.8" ry="1.7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+          <span id="theme-label">Auto</span>
         </button>
-        <div class="kiln-pop" id="kiln-pop" role="dialog" aria-label="Theme and timezone">
-          <div class="k-pop-lbl" data-en="Kiln &amp; Stone" data-zh="紫陶四态">Kiln &amp; Stone</div>
-          <div class="k-pop-grid">
-            <button class="k-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
-            <button class="k-opt" type="button" data-theme-opt="light" data-en="Tea Stone" data-zh="茶台昼色">Tea Stone</button>
-            <button class="k-opt" type="button" data-theme-opt="dark" data-en="Kiln Night" data-zh="窑火沉夜">Kiln Night</button>
-            <button class="k-opt" type="button" data-theme-opt="scheduled" data-en="Timed" data-zh="按时轮转">Timed</button>
+        <div class="pop" id="theme-pop" role="dialog" aria-label="Light and timezone">
+          <p class="pop-label">Light in the room</p>
+          <div class="pop-grid">
+            <button class="pop-opt" type="button" data-theme-opt="system">Auto</button>
+            <button class="pop-opt" type="button" data-theme-opt="light">Stone</button>
+            <button class="pop-opt" type="button" data-theme-opt="dark">Kiln</button>
+            <button class="pop-opt" type="button" data-theme-opt="scheduled">Timed</button>
           </div>
-          <div class="k-pop-lbl" data-en="Timezone" data-zh="时区">Timezone</div>
-          <select class="k-tz" id="k-tz" aria-label="Timezone"></select>
+          <p class="pop-label">Timezone</p>
+          <select class="pop-tz" id="tz" aria-label="Timezone"></select>
         </div>
-        <button class="clay-btn" id="lang-toggle" type="button">中文</button>
-        <a class="clay-btn" href="https://github.com/moonbitstack/moondask" aria-label="GitHub repository" title="GitHub">
+        <button class="chip chip--lang" id="lang" type="button">中文</button>
+        <a class="chip" href="https://github.com/moonbitstack/moondask" aria-label="GitHub repository" title="GitHub">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         </a>
       </div>
     </div>
   </header>
 
-  <main class="tea-table-shell">
-    <section class="kiln-banner">
-      <span class="exec-num" style="color:#a8ccf5">v<!-- VERSION --> · <!-- PKG_COUNT --> PACKAGES · <!-- ITEM_COUNT --> DECLARATIONS</span>
-      <h1 data-en="Complete Executor &amp; Graph API" data-zh="公开调度接口完整图谱">Complete Executor &amp; Graph API</h1>
-      <p style="margin:0;color:#cbd9ef" data-en="Generated directly from pkg.generated.mbti and source doc comments." data-zh="由各子包 pkg.generated.mbti 与源码文档注释自动生成。">Generated directly from <code>pkg.generated.mbti</code> and source doc comments.</p>
+  <main>
+    <section class="lede-band">
+      <div>
+        <p class="kicker">v<!-- VERSION --> · <!-- PKG_COUNT --> packages · <!-- ITEM_COUNT --> declarations</p>
+        <h1 data-en="Every vessel, opened." data-zh="每件器物，皆已开盖。">Every vessel, opened.</h1>
+      </div>
+      <p data-en="Generated from each package's pkg.generated.mbti and the doc comments beside the code. The Docs workflow regenerates it and refuses to publish when the result differs from what is committed." data-zh="由各包的 pkg.generated.mbti 与代码旁的文档注释生成。Docs 工作流会重新生成；一旦与已提交的内容不一致就不发布。">Generated from each package's <code>pkg.generated.mbti</code> and the doc comments beside the code. The Docs workflow regenerates it and refuses to publish when the result differs from what is committed.</p>
     </section>
 
-    <div class="kiln-cols">
-      <aside class="kiln-toc">
-        <h4 data-en="Packages" data-zh="子包目录">Packages</h4>
+    <div class="chapters">
+      <aside class="index-slip scroll">
+        <p class="pop-label">Packages</p>
         <!-- PKG_NAV -->
       </aside>
       <div>
-        <input class="kiln-search" id="kiln-search" type="search" placeholder="Filter Graph, Executor, TBB, Actor, MPI, and Chunked..." data-placeholder-en="Filter Graph, Executor, TBB, Actor, MPI, and Chunked..." data-placeholder-zh="筛选任务图、执行器、TBB、Actor 与 MPI…" aria-label="Filter declarations" />
+        <div class="api-tools">
+          <input class="search" id="search" type="search" placeholder="Filter by name, type or package" data-ph-en="Filter by name, type or package" data-ph-zh="按名称、类型或子包筛选" aria-label="Filter declarations" />
+          <span class="api-count" id="shown"><!-- ITEM_COUNT --> shown</span>
+        </div>
         <!-- GENERATED_API -->
       </div>
     </div>
 
-    <footer class="kiln-footer">
-      <span>moondask · v<!-- VERSION --> · Apache-2.0</span>
-      <div class="kiln-footer-links">
-        <a href="./" data-en="Tea Table" data-zh="紫陶茶席">Tea Table</a>
-        <a href="./guide.html" data-en="Five Verbs Guide" data-zh="五诀指南">Five Verbs Guide</a>
-        <a href="https://mooncakes.io/docs/moonbitstack/moondask">mooncakes.io</a>
-        <a href="https://github.com/moonbitstack/moondask">GitHub</a>
-      </div>
+    <footer class="colophon">
+      <span class="seal"><i>月</i> moondask · v<!-- VERSION --> · Apache-2.0</span>
+      <span data-en="Thrown in Jianshui indigo, fired matte." data-zh="建水靛泥，无釉细磨。">Thrown in Jianshui indigo, fired matte.</span>
+      <a href="https://github.com/moonbitstack/moondask">github.com/moonbitstack/moondask</a>
     </footer>
   </main>
 </body>

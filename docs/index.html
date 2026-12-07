@@ -3,244 +3,513 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>moondask — Task Graphs, Work-Stealing &amp; Distributed Scheduling for MoonBit</title>
-  <meta name="description" content="DAG task graphs, local and multi-process executors, TBB work-stealing deques, OpenMP C kernels, supervised actors, MPI collectives, and chunked arrays for MoonBit." />
+  <title>moondask — task graphs and the executors that run them</title>
+  <meta name="description" content="A task-graph runtime for MoonBit: one plan poured through a local scheduler, worker processes, work-stealing deques, OpenMP kernels, supervised actors, MPI collectives, or cluster workers." />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./styles/pottery.css" />
-  <script src="./scripts/pottery.js"></script>
+  <link rel="stylesheet" href="./styles/stoneware.css" />
+  <script src="./scripts/stoneware.js"></script>
 </head>
-<body>
-  <header class="kiln-bar">
-    <div class="kiln-bar-inner">
-      <a class="kiln-brand" href="./" aria-label="moondask home">
-        <img src="./assets/logo.svg" alt="" width="30" height="30" />
-        <span class="kiln-brand-word">moondask</span>
+<body class="wall-tall">
+
+  <header class="shelf">
+    <div class="shelf-in">
+      <a class="mark" href="./" aria-label="moondask home">
+        <img src="./assets/logo.svg" alt="" width="34" height="34" />
+        <span class="mark-name">moondask</span>
       </a>
-      <nav class="kiln-nav" aria-label="Primary">
-        <a href="./" aria-current="page" data-en="Tea Table" data-zh="紫陶茶席">Tea Table</a>
-        <a href="./guide.html" data-en="Five Verbs Guide" data-zh="五诀指南">Five Verbs Guide</a>
-        <a href="./api.html" data-en="API Vessels" data-zh="器物接口">API Vessels</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="./" aria-current="page">Tea table</a>
+        <a href="./guide.html">Guide</a>
+        <a href="./lab.html">Pouring room</a>
+        <a href="./api.html">API</a>
       </nav>
-      <div class="kiln-ctls">
-        <button class="clay-btn" id="k-theme-trigger" type="button" aria-label="Stoneware illumination">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12c0 3.5-2.7 5.5-6 5.5S2 11.5 2 8Z" fill="currentColor"/><ellipse cx="8" cy="7.5" rx="6" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
-          <span id="k-theme-label">Auto</span>
+      <div class="chips">
+        <button class="chip" id="theme-open" type="button" aria-label="Light">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.4 7.6h11.2c0 3.4-2.5 5.4-5.6 5.4S2.4 11 2.4 7.6Z" fill="currentColor"/><ellipse cx="8" cy="7.2" rx="5.8" ry="1.7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+          <span id="theme-label">Auto</span>
         </button>
-        <div class="kiln-pop" id="kiln-pop" role="dialog" aria-label="Theme and timezone">
-          <div class="k-pop-lbl" data-en="Kiln &amp; Stone" data-zh="紫陶四态">Kiln &amp; Stone</div>
-          <div class="k-pop-grid">
-            <button class="k-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
-            <button class="k-opt" type="button" data-theme-opt="light" data-en="Tea Stone" data-zh="茶台昼色">Tea Stone</button>
-            <button class="k-opt" type="button" data-theme-opt="dark" data-en="Kiln Night" data-zh="窑火沉夜">Kiln Night</button>
-            <button class="k-opt" type="button" data-theme-opt="scheduled" data-en="Timed" data-zh="按时轮转">Timed</button>
+        <div class="pop" id="theme-pop" role="dialog" aria-label="Light and timezone">
+          <p class="pop-label">Light in the room</p>
+          <div class="pop-grid">
+            <button class="pop-opt" type="button" data-theme-opt="system">Auto</button>
+            <button class="pop-opt" type="button" data-theme-opt="light">Stone</button>
+            <button class="pop-opt" type="button" data-theme-opt="dark">Kiln</button>
+            <button class="pop-opt" type="button" data-theme-opt="scheduled">Timed</button>
           </div>
-          <div class="k-pop-lbl" data-en="Timezone" data-zh="时区">Timezone</div>
-          <select class="k-tz" id="k-tz" aria-label="Timezone"></select>
+          <p class="pop-label">Timezone</p>
+          <select class="pop-tz" id="tz" aria-label="Timezone"></select>
         </div>
-        <button class="clay-btn" id="lang-toggle" type="button">中文</button>
-        <a class="clay-btn" href="https://github.com/moonbitstack/moondask" aria-label="GitHub repository" title="GitHub">
+        <button class="chip chip--lang" id="lang" type="button">中文</button>
+        <a class="chip" href="https://github.com/moonbitstack/moondask" aria-label="GitHub repository" title="GitHub">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         </a>
       </div>
     </div>
   </header>
 
-  <main class="tea-table-shell">
-    <!-- Jianshui Matte Indigo Stoneware Hero & Meniscus Stage (Ref Images 5, 7, 8, 9) -->
-    <section class="jianshui-hero">
-      <div class="hero-editorial">
-        <div>
-          <span class="seal-kicker" data-en="Jianshui Matte Stoneware · Parallel &amp; Distributed DAGs" data-zh="建水紫陶温润磨砂 · 并行与分布式任务调度">Jianshui Matte Stoneware · Parallel &amp; Distributed DAGs</span>
-          <h1 class="jianshui-h1" data-en="Laminar Dispatch. Full to the Rim, Never Spilling." data-zh="出水润如油，满载而不溢。">Laminar Dispatch. Full to the Rim, Never Spilling.</h1>
-          <p class="jianshui-lede" data-en="Define a task DAG once and pour it across any executor: deterministic in-process levels, TBB work-stealing deques, OpenMP C loops, supervised actors, MPI collectives, or cluster workers with bounded backpressure." data-zh="一份有向无环计算图，随处平顺倾注：同进程拓扑分层、TBB 工作窃取双端队列、OpenMP 多核内核、Actor 监管树、MPI 集合通信与有界背压分布式集群。">Define a task DAG once and pour it across any executor: deterministic in-process levels, TBB work-stealing deques, OpenMP C loops, supervised actors, MPI collectives, or cluster workers with bounded backpressure.</p>
-          <div class="clay-install">
-            <code id="install-cmd">moon add moonbitstack/moondask</code>
-            <button class="clay-copy" type="button" data-copy="#install-cmd" data-en="Copy" data-zh="复制">Copy</button>
-          </div>
+  <main>
+    <!-- === the plate ===================================================== -->
+    <section class="hero">
+      <div class="wall wall--in"></div>
+      <div class="hero-copy">
+        <p class="kicker" data-en="Jianshui stoneware · task graphs for MoonBit" data-zh="建水紫陶 · MoonBit 任务图">Jianshui stoneware · task graphs for MoonBit</p>
+        <h1 class="title" data-en="Pour the graph. Never spill." data-zh="倾注一图，满而不溢。">Pour the graph. <em>Never spill.</em></h1>
+        <p class="lede" data-en="Describe the work once: keys, what each one reads, what it does. Then hand the same plan to any executor — one process, a pool of workers, a cluster that finds itself. Queues fill to the rim and the run stays bounded." data-zh="一份计算图，先成图：键、依赖、它做什么。再交给任意执行器——单进程、工作进程池、或自行发现的集群。队列满到杯沿，运行始终有界。">Describe the work once: keys, what each one reads, what it does. Then hand the same plan to any executor — one process, a pool of workers, a cluster that finds itself. Queues fill to the rim and the run stays bounded.</p>
+        <div class="slip">
+          <code id="install">moon add moonbitstack/moondask</code>
+          <button type="button" data-copy="#install" data-en="Copy" data-zh="拓下">Copy</button>
         </div>
-
-        <div class="vessel-metrics">
-          <div>
-            <strong id="m-ver">v0.0.1</strong>
-            <span data-en="Kiln Firing" data-zh="版本">Kiln Firing</span>
-          </div>
-          <div>
-            <strong id="m-pkgs">11</strong>
-            <span data-en="Packages" data-zh="调度子包">Packages</span>
-          </div>
-          <div>
-            <strong>5 Verbs</strong>
-            <span data-en="submit · wait · cancel · map · gather" data-zh="统一五原语">submit · wait · cancel · map · gather</span>
-          </div>
+        <div class="tally">
+          <div><strong id="m-ver">v0.0.1</strong><span data-en="Kiln firing" data-zh="窑次">Kiln firing</span></div>
+          <div><strong id="m-pkgs">11</strong><span data-en="Packages" data-zh="子包">Packages</span></div>
+          <div><strong>4</strong><span data-en="Targets" data-zh="编译目标">Targets</span></div>
+          <div><strong>8</strong><span data-en="Executors" data-zh="执行器">Executors</span></div>
         </div>
       </div>
 
-      <!-- Photoreal-Inspired Matte Prussian-Indigo Jianshui Teapot Spout & Convex Meniscus Bowl -->
-      <aside class="pottery-alcove" aria-label="Jianshui purple pottery backpressure visualization">
-        <svg class="pottery-svg" viewBox="0 0 460 310" role="img" aria-label="Matte indigo Jianshui teapot pouring a laminar stream into a full tea bowl without spilling">
+      <figure class="scene" style="margin:0">
+        <svg viewBox="0 0 700 780" role="img" aria-label="A matte indigo bowl filled past the rim without spilling, standing on a pale wood block, while a teapot pours into it">
           <defs>
-            <linearGradient id="matte-indigo" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#35589a"/>
-              <stop offset="45%" stop-color="#1e386b"/>
-              <stop offset="100%" stop-color="#0f1e3d"/>
+            <linearGradient id="clay" x1="0.16" y1="0.02" x2="0.82" y2="1">
+              <stop offset="0" stop-color="#4b6da6" />
+              <stop offset="0.4" stop-color="#2a4773" />
+              <stop offset="0.78" stop-color="#1a3054" />
+              <stop offset="1" stop-color="#0c1930" />
             </linearGradient>
-            <linearGradient id="matte-saucer" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#2b4b87"/>
-              <stop offset="100%" stop-color="#112142"/>
+            <linearGradient id="clayRim" x1="0.12" y1="0" x2="0.74" y2="1">
+              <stop offset="0" stop-color="#5577ae" />
+              <stop offset="0.5" stop-color="#2d4b78" />
+              <stop offset="1" stop-color="#132340" />
             </linearGradient>
-            <linearGradient id="laminar-water" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
-              <stop offset="55%" stop-color="#cfe2f9" stop-opacity="0.72"/>
-              <stop offset="100%" stop-color="#7aa4dc" stop-opacity="0.58"/>
+            <linearGradient id="saucer" x1="0.16" y1="0" x2="0.5" y2="1">
+              <stop offset="0" stop-color="#3b5b91" />
+              <stop offset="0.42" stop-color="#25426e" />
+              <stop offset="1" stop-color="#0c1a30" />
             </linearGradient>
-            <radialGradient id="meniscus-dome" cx="0.48" cy="0.38" r="0.55">
-              <stop offset="0%" stop-color="#eef6ff" stop-opacity="0.88"/>
-              <stop offset="58%" stop-color="#7fa7de" stop-opacity="0.65"/>
-              <stop offset="100%" stop-color="#223f75" stop-opacity="0.95"/>
+            <linearGradient id="inside" x1="0.3" y1="0" x2="0.7" y2="1">
+              <stop offset="0" stop-color="#1a2c4b" />
+              <stop offset="0.6" stop-color="#0b1728" />
+              <stop offset="1" stop-color="#060d18" />
+            </linearGradient>
+            <radialGradient id="water" cx="0.36" cy="0.22" r="0.9">
+              <stop offset="0" stop-color="#a9c2dc" />
+              <stop offset="0.18" stop-color="#7595bb" />
+              <stop offset="0.44" stop-color="#44648f" />
+              <stop offset="0.74" stop-color="#2a466b" />
+              <stop offset="1" stop-color="#15263e" />
             </radialGradient>
+            <linearGradient id="stream" x1="0" y1="0" x2="0.6" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.96" />
+              <stop offset="0.42" stop-color="#e7f1fb" stop-opacity="0.92" />
+              <stop offset="1" stop-color="#c1d6ec" stop-opacity="0.94" />
+            </linearGradient>
+            <linearGradient id="plinthTop" x1="0" y1="0" x2="0.3" y2="1">
+              <stop offset="0" stop-color="#f2ebdb" />
+              <stop offset="1" stop-color="#e2d6bf" />
+            </linearGradient>
+            <linearGradient id="plinthFace" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eae0cc" />
+              <stop offset="0.5" stop-color="#ded1b8" />
+              <stop offset="1" stop-color="#cbba9c" />
+            </linearGradient>
+            <filter id="matte" x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" seed="6" result="n" />
+              <feColorMatrix in="n" type="saturate" values="0" />
+              <feComponentTransfer type="linear" />
+              <feComponentTransfer><feFuncA type="linear" slope="0.9" /></feComponentTransfer>
+            </filter>
+            <filter id="soft"><feGaussianBlur stdDeviation="14" /></filter>
+            <filter id="soft5"><feGaussianBlur stdDeviation="5" /></filter>
+            <clipPath id="bowlclip"><path d="M100 300C104 440 196 526 350 526C504 526 596 440 600 300Z" /></clipPath>
+            <clipPath id="plinthclip"><path d="M112 530L588 530L668 585L32 585Z" /></clipPath>
+            <clipPath id="faceclip"><rect x="32" y="585" width="636" height="195" /></clipPath>
           </defs>
-          <!-- Pale Bleached-Ash Tea Block Pedestal (matching Ref Images 5, 7, 8, 9) -->
-          <polygon points="34,244 426,244 454,304 6,304" fill="#f3efe8" stroke="#cbbba2" stroke-width="1.2"/>
-          <ellipse cx="242" cy="256" rx="126" ry="22" fill="rgba(12, 24, 48, 0.28)"/>
 
-          <!-- Upper-Left Matte Indigo Jianshui Teapot Body & Spout -->
-          <path d="M0 16 C38 14 68 38 72 78 C75 104 98 106 116 108 L114 126 C90 128 66 138 42 162 L0 168 Z" fill="url(#matte-indigo)"/>
-          <ellipse cx="115" cy="117" rx="4.5" ry="9" fill="#0b1730"/>
-
-          <!-- Silky Laminar Water Stream ("壶嘴出水润如油") -->
-          <path id="water-stream" d="M116 112 C156 122 184 148 198 182 L186 184 C170 152 146 130 114 122 Z" fill="url(#laminar-water)"/>
-
-          <!-- Matte Indigo Saucer -->
-          <path d="M116 232 C116 254 368 254 368 232 C352 246 132 246 116 232 Z" fill="url(#matte-saucer)"/>
-          <ellipse cx="242" cy="232" rx="126" ry="18" fill="#233f75" stroke="#4f73b3" stroke-width="0.9"/>
-
-          <!-- Matte Indigo Tea Bowl Body -->
-          <path d="M128 182 C130 228 176 242 242 242 C308 242 354 228 356 182 Z" fill="url(#matte-indigo)"/>
-          <!-- Bowl Rim -->
-          <ellipse cx="242" cy="182" rx="114" ry="19" fill="#172c56" stroke="#6c8ec9" stroke-width="1.1"/>
-
-          <!-- Dynamic Convex Meniscus Dome ("茶杯水满而不溢") -->
-          <ellipse id="meniscus-ellipse" cx="242" cy="177" rx="111" ry="22" fill="url(#meniscus-dome)"/>
-          <!-- Floating Green Tea Bud -->
-          <g id="tea-bud" transform="translate(248, 174)">
-            <path d="M0 0 C10 -6 22 -4 26 2 C16 6 6 5 0 0 Z" fill="#9cc482"/>
-            <path d="M4 2 C12 0 18 4 21 8 C12 8 6 6 4 2 Z" fill="#7aa660"/>
+          <!-- the block the bowl stands on -->
+          <path d="M112 530L588 530L668 585L32 585Z" fill="url(#plinthTop)" />
+          <g clip-path="url(#plinthclip)" opacity="0.5" stroke="#a68f6c" stroke-width="1" fill="none">
+            <path d="M60 538C160 532 250 544 350 536C450 528 560 540 660 534" />
+            <path d="M42 552C150 546 260 558 370 549C480 540 580 552 672 546" />
+            <path d="M30 566C140 560 250 572 360 563C470 554 580 566 676 560" />
+            <path d="M28 580C130 574 240 586 350 577C460 568 570 580 674 574" />
           </g>
-          <!-- Specular Meniscus Rim Glint -->
-          <path d="M148 176 Q242 162 336 176" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.68"/>
+          <path d="M32 585H668V780H32Z" fill="url(#plinthFace)" />
+          <g clip-path="url(#faceclip)" opacity="0.4" stroke="#a68f6c" stroke-width="1" fill="none">
+            <path d="M24 601C130 595 240 607 350 598C460 589 570 601 676 595" />
+            <path d="M24 700C130 694 240 706 350 697C460 688 570 700 676 694" />
+            <path d="M24 752C130 746 240 758 350 749C460 740 570 752 676 746" />
+          </g>
+          <path d="M112 530L588 530L668 585L32 585Z" fill="none" stroke="#fffaf0" stroke-width="2" opacity="0.5" />
+          <path d="M32 585H668" stroke="#8d7a5c" stroke-width="1.4" opacity="0.45" />
+
+          <!-- what the bowl presses into the wood -->
+          <ellipse cx="356" cy="536" rx="272" ry="24" fill="rgba(48,32,14,0.42)" filter="url(#soft)" />
+          <ellipse cx="352" cy="532" rx="212" ry="15" fill="rgba(26,16,6,0.5)" filter="url(#soft5)" />
+
+          <!-- saucer -->
+          <path d="M62 520A290 36 0 1 0 638 520L638 534A290 36 0 0 1 62 534Z" fill="#0b172c" />
+          <ellipse cx="350" cy="520" rx="290" ry="36" fill="url(#saucer)" />
+          <ellipse cx="350" cy="517" rx="258" ry="29" fill="#19304f" opacity="0.6" />
+          <ellipse cx="350" cy="515" rx="228" ry="23" fill="#08131f" opacity="0.55" />
+          <path d="M96 508C112 496 168 486 232 483" fill="none" stroke="#a7bddd" stroke-width="2.6" stroke-linecap="round" opacity="0.34" filter="url(#soft5)" />
+
+          <!-- the bowl -->
+          <path d="M100 300C104 440 196 526 350 526C504 526 596 440 600 300Z" fill="url(#clay)" />
+          <rect x="0" y="240" width="700" height="320" clip-path="url(#bowlclip)" filter="url(#matte)" opacity="0.2" style="mix-blend-mode:overlay" />
+          <path d="M118 320C124 430 196 500 320 512" fill="none" stroke="#9db4d6" stroke-width="8" stroke-linecap="round" opacity="0.13" filter="url(#soft5)" />
+          <path d="M580 320C574 430 512 498 404 512" fill="none" stroke="#04080f" stroke-width="14" stroke-linecap="round" opacity="0.3" filter="url(#soft5)" />
+          <path d="M104 306C112 330 150 342 214 348" fill="none" stroke="#050c17" stroke-width="9" stroke-linecap="round" opacity="0.34" filter="url(#soft5)" />
+          <path d="M598 306C590 330 548 342 486 348" fill="none" stroke="#050c17" stroke-width="9" stroke-linecap="round" opacity="0.3" filter="url(#soft5)" />
+
+          <!-- the lip, and the shadowed inside -->
+          <ellipse cx="350" cy="300" rx="250" ry="56" fill="url(#clayRim)" />
+          <ellipse cx="350" cy="300" rx="236" ry="49" fill="url(#inside)" />
+          <path d="M114 300A236 49 0 0 0 586 300" fill="none" stroke="#101f36" stroke-width="6" opacity="0.5" />
+
+          <!-- the pot: shoulder, lid seam, knob and spout, cropped by the frame -->
+          <path d="M556 84C510 104 488 148 492 186C498 226 540 248 592 248C654 248 700 222 726 182L726 80Z" fill="url(#clay)" />
+          <path d="M556 84C576 58 638 46 700 50L726 52L726 80L556 84Z" fill="url(#clayRim)" />
+          <ellipse cx="668" cy="46" rx="17" ry="11" fill="#36567f" />
+          <path d="M556 84C596 78 660 76 700 78" fill="none" stroke="#0b1626" stroke-width="3" opacity="0.5" />
+          <path d="M528 136C506 154 490 176 478 198" fill="none" stroke="#a2b8d8" stroke-width="8" stroke-linecap="round" opacity="0.18" filter="url(#soft5)" />
+          <path d="M508 222C548 230 604 228 648 218" fill="none" stroke="#04080f" stroke-width="13" stroke-linecap="round" opacity="0.24" filter="url(#soft5)" />
+          <path d="M524 134C502 158 486 182 474 204L506 220C520 194 546 166 570 146Z" fill="url(#clayRim)" />
+          <ellipse cx="489" cy="211" rx="12" ry="9" transform="rotate(34 489 211)" fill="#08111e" />
+          <ellipse cx="489" cy="211" rx="6.5" ry="5" transform="rotate(34 489 211)" fill="#03070d" />
+          <path d="M548 140C528 158 512 180 500 202" fill="none" stroke="#a2b8d8" stroke-width="3" stroke-linecap="round" opacity="0.4" filter="url(#soft5)" />
+
+          <!-- the pour, cut where the water takes it -->
+          <path d="M486 220C472 250 460 286 454 322L476 324C480 288 492 254 510 226Z" fill="url(#stream)" />
+          <path d="M494 226C482 254 472 286 466 318" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.72" />
+
+          <!-- water, riding with the reading -->
+          <g data-water="20,99,336,296,38,64,166,232" transform="translate(0 336)">
+            <ellipse data-water-face cx="350" cy="0" rx="166" ry="38" fill="url(#water)" />
+            <ellipse data-water-edge cx="350" cy="0" rx="166" ry="38" fill="none" stroke="#8aa6c8" stroke-width="4" opacity="0.6" />
+            <path data-water-glint d="M188 6C196 -18 244 -36 300 -38" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.75" />
+            <path d="M462 30C470 44 466 58 454 68" fill="none" stroke="#0a1526" stroke-width="7" stroke-linecap="round" opacity="0.4" filter="url(#soft5)" />
+            <path d="M152 24C168 40 210 48 262 50" fill="none" stroke="#08121f" stroke-width="9" stroke-linecap="round" opacity="0.3" filter="url(#soft5)" />
+            <path d="M212 -8C246 -30 296 -42 350 -42C404 -42 456 -30 490 -8" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.5" filter="url(#soft5)" />
+            <ellipse cx="266" cy="-18" rx="48" ry="13" fill="#ffffff" opacity="0.26" filter="url(#soft5)" />
+            <path d="M430 -46C444 -22 446 12 436 40" fill="none" stroke="#060d18" stroke-width="10" stroke-linecap="round" opacity="0.16" filter="url(#soft5)" />
+            <g data-ripple opacity="0.28" fill="none" stroke="#ffffff" stroke-width="1.4">
+              <ellipse cx="120" cy="0" rx="16" ry="4.4" />
+              <ellipse cx="120" cy="0" rx="30" ry="8.4" opacity="0.5" />
+            </g>
+            <g data-bud data-bud-x="300" transform="translate(300 -34)">
+              <path d="M0 0C14 -9 32 -7 40 5C26 12 10 9 0 0Z" fill="#8fb07a" />
+              <path d="M4 4C16 0 28 6 34 14C22 14 10 10 4 4Z" fill="#6c8f5c" />
+              <path d="M0 0C6 -9 18 -15 30 -13" fill="none" stroke="#c9ddb8" stroke-width="1.8" opacity="0.7" />
+            </g>
+          </g>
+
+          <!-- the lip's wet edge, last -->
+          <path d="M116 286C136 262 216 248 300 246" fill="none" stroke="#c3d5ea" stroke-width="3.4" stroke-linecap="round" opacity="0.6" filter="url(#soft5)" />
+          <path d="M598 314C594 330 584 342 570 350" fill="none" stroke="#d2e0f2" stroke-width="2.6" stroke-linecap="round" opacity="0.42" />
         </svg>
-
-        <div class="alcove-controls">
-          <label>
-            <span><span data-en="DAG Shards" data-zh="任务分片数">DAG Shards</span>: <strong id="shard-val">8</strong></span>
-            <input id="shard-slider" type="range" min="2" max="16" value="8" />
-          </label>
-          <label>
-            <span><span data-en="Work-Stealing Workers" data-zh="工作窃取线程">Work-Stealing Workers</span>: <strong id="worker-val">4</strong></span>
-            <input id="worker-slider" type="range" min="1" max="8" value="4" />
-          </label>
+        <div class="bench">
+          <div class="dials">
+            <label>
+              <span><span data-en="Shards" data-zh="分片">Shards</span><b data-echo="shards">8</b></span>
+              <input type="range" min="2" max="16" step="1" value="8" data-knob="shards" aria-label="Shards" />
+            </label>
+            <label>
+              <span><span data-en="Workers" data-zh="工作线程">Workers</span><b data-echo="workers">4</b></span>
+              <input type="range" min="1" max="8" step="1" value="4" data-knob="workers" aria-label="Workers" />
+            </label>
+          </div>
+          <p class="readout">
+            <span><span class="dot"></span><span data-en="Water" data-zh="水位">Water</span> <b data-field="fillPct">98%</b></span>
+            <span><span data-en="Dropped" data-zh="溢出">Dropped</span> <b data-spill>0</b></span>
+            <span><span data-en="Levels" data-zh="层">Levels</span> <b data-field="levelCount">3</b></span>
+            <span><span data-en="Stolen" data-zh="窃取">Stolen</span> <b data-field="stolen">36</b></span>
+          </p>
         </div>
-      </aside>
+      </figure>
     </section>
 
-    <!-- Live MoonBit DAG Planner & Work-Stealing Readout -->
-    <section class="dag-pedestal">
-      <div class="pedestal-head">
-        <h2 data-en="Live Compiled MoonBit DAG Levels &amp; Work-Stealing Telemetry" data-zh="浏览器实编 DAG 拓扑分层与工作窃取遥测">Live Compiled MoonBit DAG Levels &amp; Work-Stealing Telemetry</h2>
-        <span class="seal-kicker" id="meniscus-badge" style="margin:0">Meniscus: 80% · 0 spilled</span>
+    <!-- === the five verbs ================================================ -->
+    <section class="section" id="verbs">
+      <div class="head">
+        <div class="rule"></div>
+        <span class="eyebrow" data-en="One surface, five calls" data-zh="一套接口，五个调用">One surface, five calls</span>
+        <h2 data-en="Every executor answers the same five cupfuls." data-zh="任何执行器，都接同样的五盏。">Every executor answers the same five cupfuls.</h2>
+        <p data-en="Writing an executor means writing one method — run. The other four follow from it, which is why a plan written for a laptop moves to a cluster unchanged." data-zh="写一个执行器只需实现一个方法 —— run。其余四个由它推出，所以为本机写的图原样就能搬上集群。">Writing an executor means writing one method — <code>run</code>. The other four follow from it, which is why a plan written for a laptop moves to a cluster unchanged.</p>
       </div>
-      <div class="dag-split">
-        <pre class="clay-console" id="dag-levels" aria-live="polite"></pre>
-        <pre class="clay-console" id="dag-stats" aria-live="polite"></pre>
+      <div class="verbs">
+        <figure class="verb">
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <ellipse cx="60" cy="89" rx="32" ry="6" fill="rgba(20,14,8,0.28)" />
+            <path d="M27 36C29 72 42 86 60 86C78 86 91 72 93 36Z" fill="url(#clay)" />
+            <ellipse cx="60" cy="36" rx="33" ry="9" fill="url(#clayRim)" />
+            <ellipse cx="60" cy="35" rx="27" ry="6.4" fill="#0b1729" />
+            <ellipse cx="60" cy="35" rx="26" ry="6" fill="url(#water)" opacity="0.9" />
+            <path d="M60 12V27" stroke="#e9f2fd" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M55 22L60 29L65 22" fill="none" stroke="#e9f2fd" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M35 40C38 64 46 76 60 78" fill="none" stroke="#93aed6" stroke-width="2" opacity="0.3" />
+          </svg>
+          <h3>submit</h3>
+          <p data-en="Hand a graph over. Back comes a run you can wait on or stop." data-zh="把手上的图交出去，拿回一个可等待、可叫停的运行。">Hand a graph over. Back comes a run you can wait on or stop.</p>
+        </figure>
+        <figure class="verb">
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <ellipse cx="60" cy="89" rx="32" ry="6" fill="rgba(20,14,8,0.28)" />
+            <path d="M27 36C29 72 42 86 60 86C78 86 91 72 93 36Z" fill="url(#clay)" />
+            <ellipse cx="60" cy="36" rx="33" ry="9" fill="url(#clayRim)" />
+            <ellipse cx="60" cy="35" rx="27" ry="6.4" fill="#0b1729" />
+            <ellipse cx="60" cy="35" rx="26" ry="6" fill="url(#water)" opacity="0.9" />
+            <path d="M42 27H78" stroke="#e9f2fd" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+            <path d="M35 40C38 64 46 76 60 78" fill="none" stroke="#93aed6" stroke-width="2" opacity="0.3" />
+          </svg>
+          <h3>wait</h3>
+          <p data-en="Run it once. Every value is JSON, so two executors can be compared byte for byte." data-zh="运行一次。值都是 JSON，两个执行器的结果可以逐字节比对。">Run it once. Every value is JSON, so two executors can be compared byte for byte.</p>
+        </figure>
+        <figure class="verb">
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <ellipse cx="60" cy="89" rx="32" ry="6" fill="rgba(20,14,8,0.28)" />
+            <path d="M27 36C29 72 42 86 60 86C78 86 91 72 93 36Z" fill="url(#clay)" />
+            <ellipse cx="60" cy="36" rx="33" ry="9" fill="url(#clayRim)" />
+            <ellipse cx="60" cy="35" rx="27" ry="6.4" fill="#0b1729" />
+            <ellipse cx="60" cy="35" rx="26" ry="6" fill="url(#water)" opacity="0.9" />
+            <path d="M52 24H68" stroke="#f0e3dc" stroke-width="3.4" stroke-linecap="round" />
+            <circle cx="60" cy="24" r="8" fill="none" stroke="#f0e3dc" stroke-width="1.5" opacity="0.55" />
+            <path d="M35 40C38 64 46 76 60 78" fill="none" stroke="#93aed6" stroke-width="2" opacity="0.3" />
+          </svg>
+          <h3>cancel</h3>
+          <p data-en="Stop before the nodes that have not started. Ones already running finish." data-zh="在尚未开始的节点前停下；已经在跑的节点跑完。">Stop before the nodes that have not started. Ones already running finish.</p>
+        </figure>
+        <figure class="verb">
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <ellipse cx="60" cy="89" rx="32" ry="6" fill="rgba(20,14,8,0.28)" />
+            <path d="M27 36C29 72 42 86 60 86C78 86 91 72 93 36Z" fill="url(#clay)" />
+            <ellipse cx="60" cy="36" rx="33" ry="9" fill="url(#clayRim)" />
+            <ellipse cx="60" cy="35" rx="27" ry="6.4" fill="#0b1729" />
+            <ellipse cx="60" cy="35" rx="26" ry="6" fill="url(#water)" opacity="0.9" />
+            <g fill="#e9f2fd" opacity="0.9">
+              <circle cx="46" cy="24" r="2.2" /><circle cx="60" cy="24" r="2.2" /><circle cx="74" cy="24" r="2.2" />
+            </g>
+            <path d="M46 24H74" stroke="#e9f2fd" stroke-width="1" opacity="0.4" stroke-dasharray="2 4" />
+            <path d="M35 40C38 64 46 76 60 78" fill="none" stroke="#93aed6" stroke-width="2" opacity="0.3" />
+          </svg>
+          <h3>map</h3>
+          <p data-en="One named task over many values, filled in by whichever executor holds the plan." data-zh="一个具名任务套在许多值上，由持有该图的执行器填满。">One named task over many values, filled in by whichever executor holds the plan.</p>
+        </figure>
+        <figure class="verb">
+          <svg viewBox="0 0 120 100" aria-hidden="true">
+            <ellipse cx="60" cy="89" rx="32" ry="6" fill="rgba(20,14,8,0.28)" />
+            <path d="M27 36C29 72 42 86 60 86C78 86 91 72 93 36Z" fill="url(#clay)" />
+            <ellipse cx="60" cy="36" rx="33" ry="9" fill="url(#clayRim)" />
+            <ellipse cx="60" cy="35" rx="27" ry="6.4" fill="#0b1729" />
+            <ellipse cx="60" cy="35" rx="26" ry="6" fill="url(#water)" opacity="0.9" />
+            <g stroke="#e9f2fd" stroke-width="1.5" fill="none" opacity="0.85">
+              <path d="M40 16L56 30" /><path d="M80 16L64 30" /><path d="M60 12V30" />
+            </g>
+            <path d="M35 40C38 64 46 76 60 78" fill="none" stroke="#93aed6" stroke-width="2" opacity="0.3" />
+          </svg>
+          <h3>gather</h3>
+          <p data-en="Run, then read the keys you asked for, in one call." data-zh="先跑，再按你先点名的键一次取回。">Run, then read the keys you asked for, in one call.</p>
+        </figure>
       </div>
     </section>
 
-    <!-- Four Executor Vessels -->
-    <section class="executor-vessels">
-      <article class="vessel-tile">
-        <span class="exec-num">VESSEL 01 · GRAPH &amp; LOCAL</span>
-        <h3 data-en="Pure Plan Before Execution" data-zh="先成图，后择器">Pure Plan Before Execution</h3>
-        <p data-en="Graph::levels and Graph::topological validate dependencies and cycles before a single task runs locally or across processes." data-zh="Graph::levels 与 topological 在任何算子启动前完成环检测与并行层级划分。"><code>Graph::levels</code> and <code>Graph::topological</code> validate dependencies and cycles before a single task runs locally or across processes.</p>
-      </article>
-      <article class="vessel-tile">
-        <span class="exec-num">VESSEL 02 · TBB &amp; OMP</span>
-        <h3 data-en="Work-Stealing &amp; OpenMP" data-zh="工作窃取与多核 C 内核">Work-Stealing &amp; OpenMP</h3>
-        <p data-en="moondask/tbb ships Chase-Lev Deque, parallel_for/reduce/scan, Pipeline, and FlowGraph; moondask/omp drives native SIMD/OpenMP kernels." data-zh="moondask/tbb 内置工作窃取双端队列与流水线图；moondask/omp 驱动原生多核数值算子。"><code>moondask/tbb</code> ships work-stealing <code>Deque</code>, <code>parallel_for</code>/<code>reduce</code>/<code>scan</code>, and <code>FlowGraph</code>; <code>moondask/omp</code> drives native OpenMP kernels.</p>
-      </article>
-      <article class="vessel-tile">
-        <span class="exec-num">VESSEL 03 · ACTOR &amp; CLUSTER</span>
-        <h3 data-en="Supervised Failover" data-zh="Actor 监管树与集群容错">Supervised Failover</h3>
-        <p data-en="OneForOne actor supervision, round-robin pools, and moonsd-backed cluster workers re-queue tasks cleanly on worker loss." data-zh="OneForOne 故障重启策略与 moonsd 集群节点发现在工作进程失联时自动重排任务。"><code>OneForOne</code> actor supervision, round-robin pools, and <code>moonsd</code>-backed cluster workers re-queue tasks cleanly on worker loss.</p>
-      </article>
-      <article class="vessel-tile">
-        <span class="exec-num">VESSEL 04 · MPI &amp; CHUNKED</span>
-        <h3 data-en="Collectives &amp; Out-of-Core" data-zh="MPI 集合通信与分块阵列">Collectives &amp; Out-of-Core</h3>
-        <p data-en="moondask/mpi provides bcast, scatter, gather, and allreduce_f64; moondask/chunked computes over partitioned moonvec tensors." data-zh="moondask/mpi 提供广播、散播与全局归约；moondask/chunked 调度分块张量计算。"><code>moondask/mpi</code> provides <code>bcast</code>, <code>scatter</code>, <code>gather</code>, and <code>allreduce_f64</code>; <code>moondask/chunked</code> computes over partitioned tensors.</p>
-      </article>
+    <!-- === the tray ====================================================== -->
+    <section class="section" id="executors">
+      <div class="head">
+        <div class="rule"></div>
+        <span class="eyebrow" data-en="Eight vessels, one table" data-zh="八件器物，一席茶台">Eight vessels, one table</span>
+        <h2 data-en="Each executor is thrown differently; the plan is the same." data-zh="器物各异，所盛之图相同。">Each executor is thrown differently; the plan is the same.</h2>
+        <p data-en="Pick by where the work has to run, not by what the code has to look like. A closure stays in its process, so only the local scheduler takes one; everything else travels as named tasks over JSON." data-zh="按工作要在哪里跑去选，而不是按代码长什么样去选。闭包不能离开进程，所以只有本机调度器接闭包；其余都走 JSON 上的具名任务。">Pick by where the work has to run, not by what the code has to look like. A closure stays in its process, so only the local scheduler takes one; everything else travels as named tasks over JSON.</p>
+      </div>
+
+      <div class="vessels">
+        <figure class="vessel">
+          <div class="obj">
+            <svg viewBox="0 0 160 132" aria-hidden="true">
+              <ellipse cx="82" cy="116" rx="52" ry="9" fill="rgba(20,14,8,0.28)" />
+              <ellipse cx="80" cy="112" rx="52" ry="9" fill="url(#saucer)" />
+              <ellipse cx="80" cy="110" rx="42" ry="6.4" fill="#0c1729" opacity="0.6" />
+              <path d="M38 78C40 102 54 112 80 112C106 112 120 102 122 78Z" fill="url(#clay)" />
+              <ellipse cx="80" cy="78" rx="42" ry="11" fill="url(#clayRim)" />
+              <ellipse cx="80" cy="77" rx="34" ry="7.4" fill="#0b1729" />
+              <ellipse cx="80" cy="77" rx="33" ry="7" fill="url(#water)" opacity="0.86" />
+              <path d="M48 82C52 98 62 106 80 108" fill="none" stroke="#93aed6" stroke-width="2" opacity="0.26" />
+            </svg>
+          </div>
+          <p class="tag">moondask/<b>local</b></p>
+          <h3>In this process</h3>
+          <p data-en="One level of the graph at a time, as many nodes in flight as the concurrency allows. The only one that runs a closure." data-zh="逐层推进，同一层按并发度同时在飞。唯一能跑闭包的一个。">One level of the graph at a time, as many nodes in flight as the concurrency allows. The only one that runs a closure.</p>
+        </figure>
+
+        <figure class="vessel">
+          <div class="obj">
+            <svg viewBox="0 0 160 132" aria-hidden="true">
+              <ellipse cx="82" cy="118" rx="40" ry="7" fill="rgba(20,14,8,0.28)" />
+              <path d="M56 42V100C56 110 66 116 80 116C94 116 104 110 104 100V42Z" fill="url(#clay)" />
+              <ellipse cx="80" cy="42" rx="24" ry="7" fill="url(#clayRim)" />
+              <path d="M56 44C56 36 104 36 104 44C104 52 56 52 56 44Z" fill="#2a4874" />
+              <ellipse cx="80" cy="40" rx="24" ry="7" fill="url(#clayRim)" />
+              <circle cx="80" cy="34" r="4.4" fill="#3d5d92" />
+              <path d="M62 60V96C62 104 70 108 80 108" fill="none" stroke="#93aed6" stroke-width="2" opacity="0.24" />
+            </svg>
+          </div>
+          <p class="tag">moondask/<b>process</b></p>
+          <h3>Worker programs</h3>
+          <p data-en="Each node goes out as one JSON line and comes back as one. One task in flight per worker, retried when one dies." data-zh="每个节点一行 JSON 出去、一行回来。每个工作进程同一时间只跑一个任务，失联就重排。">Each node goes out as one JSON line and comes back as one. One task in flight per worker, retried when one dies.</p>
+        </figure>
+
+        <figure class="vessel">
+          <div class="obj">
+            <svg viewBox="0 0 160 132" aria-hidden="true">
+              <ellipse cx="82" cy="118" rx="46" ry="8" fill="rgba(20,14,8,0.28)" />
+              <ellipse cx="80" cy="112" rx="46" ry="8" fill="url(#saucer)" />
+              <path d="M44 84C46 104 60 112 80 112C100 112 114 104 116 84Z" fill="url(#clay)" />
+              <ellipse cx="80" cy="84" rx="36" ry="10" fill="url(#clayRim)" />
+              <ellipse cx="80" cy="83" rx="29" ry="7" fill="#0b1729" />
+              <ellipse cx="80" cy="83" rx="28" ry="6.6" fill="url(#water)" opacity="0.7" />
+              <path d="M40 66C44 54 66 50 80 50C94 50 116 54 120 66Z" fill="url(#clayRim)" />
+              <ellipse cx="80" cy="66" rx="40" ry="9" fill="#2f4f80" />
+              <circle cx="80" cy="48" r="5" fill="#3d5d92" />
+              <path d="M52 68C56 60 68 58 80 58" fill="none" stroke="#93aed6" stroke-width="2" opacity="0.3" />
+            </svg>
+          </div>
+          <p class="tag">moondask/<b>cluster</b></p>
+          <h3>Discovered workers</h3>
+          <p data-en="Endpoints found through service discovery, work stolen between them, and a graph that keeps going when one goes quiet." data-zh="经服务发现找到的端点，彼此窃取工作；一个节点失联，图照样跑完。">Endpoints found through service discovery, work stolen between them, and a graph that keeps going when one goes quiet.</p>
+        </figure>
+
+        <figure class="vessel">
+          <div class="obj">
+            <svg viewBox="0 0 160 132" aria-hidden="true">
+              <ellipse cx="82" cy="118" rx="30" ry="6" fill="rgba(20,14,8,0.28)" />
+              <path d="M64 34L60 104C60 112 70 116 80 116C90 116 100 112 100 104L96 34Z" fill="url(#clay)" />
+              <ellipse cx="80" cy="34" rx="16" ry="5" fill="url(#clayRim)" />
+              <ellipse cx="80" cy="33" rx="12" ry="3.6" fill="#0b1729" />
+              <ellipse cx="80" cy="33" rx="11.4" ry="3.4" fill="url(#water)" opacity="0.8" />
+              <path d="M68 44L66 98C66 104 72 108 80 108" fill="none" stroke="#93aed6" stroke-width="1.8" opacity="0.24" />
+            </svg>
+          </div>
+          <p class="tag">moondask/<b>omp</b></p>
+          <h3>C threads behind a call</h3>
+          <p data-en="sum, dot, scale, axpy, min, max, fma, prefix_sum, sort, Monte Carlo π — with threads, schedule and placement as knobs." data-zh="sum、dot、scale、axpy、min、max、fma、prefix_sum、sort、蒙特卡洛 π，线程数、分割与绑核都是参数。">sum, dot, scale, axpy, min, max, fma, prefix_sum, sort, Monte Carlo π — with threads, schedule and placement as knobs.</p>
+        </figure>
+
+        <figure class="vessel">
+          <div class="obj">
+            <svg viewBox="0 0 160 132" aria-hidden="true">
+              <ellipse cx="82" cy="118" rx="42" ry="8" fill="rgba(20,14,8,0.28)" />
+              <path d="M48 60C48 96 62 110 80 110C98 110 112 96 112 60Z" fill="url(#clay)" />
+              <ellipse cx="80" cy="60" rx="32" ry="9" fill="url(#clayRim)" />
+              <ellipse cx="80" cy="59" rx="26" ry="6.4" fill="#0b1729" />
+              <ellipse cx="80" cy="59" rx="25" ry="6" fill="url(#water)" opacity="0.82" />
+              <path d="M108 52C120 48 128 40 130 30L140 34C136 48 126 58 110 64Z" fill="url(#clayRim)" />
+              <path d="M56 66C56 92 66 102 80 104" fill="none" stroke="#93aed6" stroke-width="2" opacity="0.26" />
+            </svg>
+          </div>
+          <p class="tag">moondask/<b>tbb</b></p>
+          <h3>Work stealing</h3>
+          <p data-en="Chase–Lev deque, parallel_for, reduce, scan, sort, a pipeline and a flow graph, portable across every target." data-zh="Chase–Lev 双端队列、parallel_for、reduce、scan、sort，以及流水线与流图，四目标一致。">Chase–Lev deque, parallel_for, reduce, scan, sort, a pipeline and a flow graph, portable across every target.</p>
+        </figure>
+
+        <figure class="vessel">
+          <div class="obj">
+            <svg viewBox="0 0 160 132" aria-hidden="true">
+              <ellipse cx="82" cy="118" rx="44" ry="8" fill="rgba(20,14,8,0.28)" />
+              <path d="M40 72C40 100 58 112 80 112C102 112 120 100 120 72Z" fill="url(#clay)" />
+              <ellipse cx="80" cy="72" rx="40" ry="11" fill="url(#clayRim)" />
+              <path d="M56 62C60 50 100 50 104 62Z" fill="#2f4f80" />
+              <ellipse cx="80" cy="62" rx="24" ry="7" fill="url(#clayRim)" />
+              <circle cx="80" cy="55" r="4" fill="#3d5d92" />
+              <path d="M42 66C34 62 30 54 30 46L40 44C42 52 48 58 56 62Z" fill="url(#clayRim)" />
+              <path d="M50 78C52 96 64 104 80 106" fill="none" stroke="#93aed6" stroke-width="2" opacity="0.26" />
+            </svg>
+          </div>
+          <p class="tag">moondask/<b>actor</b></p>
+          <h3>Supervised state</h3>
+          <p data-en="Stateful actors under OneForOne restart, and a round-robin pool that hands work to whoever is free." data-zh="OneForOne 重启监管下的有状态 Actor，以及把工作交给空闲者的轮转池。">Stateful actors under OneForOne restart, and a round-robin pool that hands work to whoever is free.</p>
+        </figure>
+
+        <figure class="vessel">
+          <div class="obj">
+            <svg viewBox="0 0 160 132" aria-hidden="true">
+              <ellipse cx="82" cy="118" rx="50" ry="8" fill="rgba(20,14,8,0.28)" />
+              <path d="M30 86C31 99 40 104 48 104C56 104 63 99 64 86Z" fill="url(#clay)" />
+              <ellipse cx="47" cy="86" rx="17" ry="5" fill="url(#clayRim)" />
+              <ellipse cx="47" cy="85" rx="13" ry="3.6" fill="#0b1729" />
+              <path d="M62 78C63 93 72 100 80 100C88 100 96 93 97 78Z" fill="url(#clay)" />
+              <ellipse cx="80" cy="78" rx="18" ry="5.4" fill="url(#clayRim)" />
+              <ellipse cx="80" cy="77" rx="13.6" ry="3.8" fill="#0b1729" />
+              <ellipse cx="80" cy="77" rx="13" ry="3.5" fill="url(#water)" opacity="0.75" />
+              <path d="M96 92C97 104 105 110 113 110C121 110 129 104 130 92Z" fill="url(#clay)" />
+              <ellipse cx="113" cy="92" rx="17" ry="5" fill="url(#clayRim)" />
+              <ellipse cx="113" cy="91" rx="13" ry="3.6" fill="#0b1729" />
+              <path d="M34 90C35 98 40 100 47 100" fill="none" stroke="#93aed6" stroke-width="1.6" opacity="0.24" />
+            </svg>
+          </div>
+          <p class="tag">moondask/<b>mpi</b></p>
+          <h3>One cup per rank</h3>
+          <p data-en="A fabric and a communicator: send, recv, bcast, scatter, gather, alltoall, allreduce, scan, and split." data-zh="Fabic 与通信子：send、recv、bcast、scatter、gather、alltoall、allreduce、scan 与 split。">A fabric and a communicator: send, recv, bcast, scatter, gather, alltoall, allreduce, scan, and split.</p>
+        </figure>
+
+        <figure class="vessel">
+          <div class="obj">
+            <svg viewBox="0 0 160 132" aria-hidden="true">
+              <ellipse cx="82" cy="118" rx="54" ry="7" fill="rgba(20,14,8,0.28)" />
+              <path d="M32 96C32 108 54 114 80 114C106 114 128 108 128 96Z" fill="url(#clay)" />
+              <ellipse cx="80" cy="96" rx="48" ry="10" fill="url(#clayRim)" />
+              <ellipse cx="80" cy="95" rx="42" ry="8" fill="#183055" />
+              <g fill="#22406b">
+                <rect x="46" y="88" width="30" height="9" rx="3" />
+                <rect x="80" y="88" width="30" height="9" rx="3" />
+                <rect x="54" y="78" width="30" height="9" rx="3" />
+                <rect x="88" y="78" width="30" height="9" rx="3" />
+              </g>
+              <g fill="none" stroke="#93aed6" stroke-width="1.6" opacity="0.4">
+                <path d="M49 93H73" /><path d="M57 83H81" />
+              </g>
+            </svg>
+          </div>
+          <p class="tag">moondask/<b>chunked</b></p>
+          <h3>Blocks of an array</h3>
+          <p data-en="A one-dimensional array split into blocks over moonvec, with add, mul, dot, sum, mean, min and max run per block." data-zh="一维数组按块切开，落在 moonvec 上；add、mul、dot、sum、mean、min、max 逐块执行。">A one-dimensional array split into blocks over moonvec, with add, mul, dot, sum, mean, min and max run per block.</p>
+        </figure>
+      </div>
     </section>
 
-    <footer class="kiln-footer">
-      <span>moondask · Apache-2.0</span>
-      <div class="kiln-footer-links">
-        <a href="./guide.html" data-en="Five Verbs Guide" data-zh="五诀指南">Five Verbs Guide</a>
-        <a href="./api.html" data-en="API Vessels" data-zh="器物接口">API Vessels</a>
-        <a href="https://mooncakes.io/docs/moonbitstack/moondask">mooncakes.io</a>
-        <a href="https://github.com/moonbitstack/moondask">GitHub</a>
+    <!-- === the doorway =================================================== -->
+    <section class="section">
+      <a class="doorway" href="./lab.html">
+        <div>
+          <h2 data-en="Watch the pool fill a bowl." data-zh="看工作池把一只杯注满。">Watch the pool fill a bowl.</h2>
+          <p data-en="The pouring room runs this library in your browser: shards, workers, stolen tasks, a timed reduction and a water line that reaches the rim and stops. Built from moondask compiled to JavaScript, not a model of it." data-zh="倾注间在你的浏览器里真跑这个库：分片、工作线程、被窃取的任务、计时的归约，以及一条涨到杯沿就停住的水位线。它由 moondask 编译成 JavaScript 后运行，不是模仿。">The pouring room runs this library in your browser: shards, workers, stolen tasks, a timed reduction and a water line that reaches the rim and stops. Built from moondask compiled to JavaScript, not a model of it.</p>
+        </div>
+        <span class="pill">
+          <span data-en="Enter the room" data-zh="入席">Enter the room</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 8h10M8 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+    </section>
+
+    <!-- === closing ======================================================= -->
+    <section class="close">
+      <div class="close-in">
+        <div>
+          <h2 data-en="Read it in order, or look up one call." data-zh="顺次读一遍，或只查一个调用。">Read it in order, or look up one call.</h2>
+          <p data-en="The guide builds one plan and moves it across every executor, with the output each step really printed. The reference lists every public declaration in every package." data-zh="指南从一张图写起，把它搬遍每种执行器，每步都附真实输出。参考页列出每个子包的每个公开声明。">The guide builds one plan and moves it across every executor, with the output each step really printed. The reference lists every public declaration in every package.</p>
+        </div>
+        <nav class="ways" aria-label="Where to go next">
+          <a href="./guide.html"><span data-en="Step by step" data-zh="分步">Step by step</span><span>guide.html</span></a>
+          <a href="./lab.html"><span data-en="The pouring room" data-zh="倾注间">The pouring room</span><span>lab.html</span></a>
+          <a href="./api.html"><span data-en="Every declaration" data-zh="全部声明">Every declaration</span><span>api.html</span></a>
+          <a href="https://mooncakes.io/docs/moonbitstack/moondask"><span>mooncakes.io</span><span>registry</span></a>
+        </nav>
       </div>
+    </section>
+
+    <footer class="colophon">
+      <span class="seal"><i>月</i> moondask · Apache-2.0</span>
+      <span data-en="Thrown in Jianshui indigo, fired matte." data-zh="建水靛泥，无釉细磨。">Thrown in Jianshui indigo, fired matte.</span>
+      <a href="https://github.com/moonbitstack/moondask">github.com/moonbitstack/moondask</a>
     </footer>
   </main>
-
-  <script type="module">
-    const shardSlider = document.getElementById("shard-slider");
-    const workerSlider = document.getElementById("worker-slider");
-    const shardVal = document.getElementById("shard-val");
-    const workerVal = document.getElementById("worker-val");
-    const dome = document.getElementById("meniscus-ellipse");
-    const bud = document.getElementById("tea-bud");
-    const badge = document.getElementById("meniscus-badge");
-    const lvEl = document.getElementById("dag-levels");
-    const stEl = document.getElementById("dag-stats");
-
-    try {
-      const mod = await import("./engine/moondask.js");
-      function update() {
-        const shards = Number(shardSlider ? shardSlider.value : 8);
-        const workers = Number(workerSlider ? workerSlider.value : 4);
-        if (shardVal) shardVal.textContent = String(shards);
-        if (workerVal) workerVal.textContent = String(workers);
-
-        const res = JSON.parse(mod.simulate_vessel(shards, workers));
-        if (!res.ok) return;
-
-        // Lift convex meniscus dome smoothly without ever overflowing
-        const lift = ((res.meniscusPct - 28) / 70) * 9;
-        if (dome) {
-          dome.setAttribute("cy", String((181 - lift).toFixed(1)));
-          dome.setAttribute("ry", String((17 + lift * 0.85).toFixed(1)));
-        }
-        if (bud) {
-          bud.setAttribute("transform", `translate(248, ${(178 - lift).toFixed(1)})`);
-        }
-        if (badge) {
-          badge.textContent = `Meniscus: ${res.meniscusPct}% · 0 drops spilled`;
-        }
-        if (lvEl) {
-          lvEl.textContent = `// Graph::levels() (${res.nodeCount} nodes across ${res.levelCount} levels)\n${res.levelsText}`;
-        }
-        if (stEl) {
-          stEl.textContent =
-            `Work-Stealing Deque : ${res.stolenCount} tasks stolen across ${workers} workers\n` +
-            `parallel_reduce     : ${res.kernelItems} elements reduced (grain=64)\n` +
-            `Backpressure State  : Full yet unspilling (${res.meniscusPct}%)\n` +
-            `Topological Order   : ${res.topoPreview}`;
-        }
-      }
-      if (shardSlider) shardSlider.addEventListener("input", update);
-      if (workerSlider) workerSlider.addEventListener("input", update);
-      update();
-    } catch (_) {
-      if (lvEl) lvEl.textContent = "Build docs/engine/moondask.js to run the live DAG scheduler.";
-    }
-  </script>
 </body>
 </html>

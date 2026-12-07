@@ -1,27 +1,26 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="moondask" width="80" height="80" />
+<img src="docs/assets/logo.svg" alt="moondask" width="84" height="84" />
 
 # moondask
 
 <p>
-<a href="https://moonbitstack.github.io/moondask/">Tea Table</a> ·
+<a href="https://moonbitstack.github.io/moondask/">Tea table</a> ·
 <a href="https://moonbitstack.github.io/moondask/guide.html">Guide</a> ·
+<a href="https://moonbitstack.github.io/moondask/lab.html">Pouring room</a> ·
 <a href="https://moonbitstack.github.io/moondask/api.html">API</a> ·
 <a href="https://mooncakes.io/docs/moonbitstack/moondask">mooncakes</a>
 </p>
 
-</div>
-
-Task graphs and the executors that run them: a deterministic in-process scheduler, worker processes
-that cross a JSON boundary, and OpenMP-shaped C kernels behind a thread pool.
-
 [![mooncakes](https://img.shields.io/badge/mooncakes-moonbitstack%2Fmoondask-2f6f4e)](https://mooncakes.io/docs/moonbitstack/moondask)
 [![license](https://img.shields.io/badge/license-Apache--2.0-2f6f4e)](LICENSE)
 
-A graph is a plan: keys, the keys each one reads, and what it does. It runs nowhere until an executor
-is handed one, so the same plan can be costed, printed, moved between executors, and run twice.
-Swapping the executor is the only change between a laptop and a cluster.
+</div>
+
+Task graphs, and the executors that run them. A graph is a plan: keys, the keys each one reads, and
+what it does. It runs nowhere until an executor is handed one, so the same plan can be printed,
+costed, moved between executors, and run twice. Swapping the executor is the only change between a
+laptop and a cluster.
 
 ```moonbit
 test {
@@ -52,7 +51,7 @@ import {
 }
 ```
 
-## The five verbs
+## The five calls
 
 Every executor answers the same five calls. `submit` hands over a graph, `Run::wait` waits,
 `Run::cancel` stops it, `map` applies one task to many values, and `gather` reads the values of the
@@ -175,6 +174,13 @@ test {
   assert_eq(why, "a, b")
 }
 ```
+
+## In the browser
+
+`moondask/examples/browser` compiles the library to JavaScript and exports one function. The
+[pouring room](https://moonbitstack.github.io/moondask/lab.html) imports that module and shows what
+it returns: the levels the graph was planned into, the tasks a work-stealing pool drained, and a
+timed reduction. Nothing on the page recomputes any of it in hand-written JavaScript.
 
 ## Examples
 

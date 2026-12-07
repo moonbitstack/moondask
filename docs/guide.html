@@ -3,84 +3,173 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Five Verbs Guide — moondask</title>
-  <meta name="description" content="Progressive guide to building DAG task graphs, running TBB work-stealing loops, and coordinating MPI collectives in MoonBit." />
+  <title>Guide — moondask</title>
+  <meta name="description" content="A progressive guide to moondask: build one task graph, then run it locally, on worker processes, through work-stealing loops, MPI collectives and chunked arrays." />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./styles/pottery.css" />
-  <script src="./scripts/pottery.js"></script>
+  <link rel="stylesheet" href="./styles/stoneware.css" />
+  <script src="./scripts/stoneware.js"></script>
 </head>
 <body>
-  <header class="kiln-bar">
-    <div class="kiln-bar-inner">
-      <a class="kiln-brand" href="./" aria-label="moondask home">
-        <img src="./assets/logo.svg" alt="" width="30" height="30" />
-        <span class="kiln-brand-word">moondask</span>
+  <div class="wall"></div>
+
+  <header class="shelf">
+    <div class="shelf-in">
+      <a class="mark" href="./" aria-label="moondask home">
+        <img src="./assets/logo.svg" alt="" width="34" height="34" />
+        <span class="mark-name">moondask</span>
       </a>
-      <nav class="kiln-nav" aria-label="Primary">
-        <a href="./" data-en="Tea Table" data-zh="紫陶茶席">Tea Table</a>
-        <a href="./guide.html" aria-current="page" data-en="Five Verbs Guide" data-zh="五诀指南">Five Verbs Guide</a>
-        <a href="./api.html" data-en="API Vessels" data-zh="器物接口">API Vessels</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="./">Tea table</a>
+        <a href="./guide.html" aria-current="page">Guide</a>
+        <a href="./lab.html">Pouring room</a>
+        <a href="./api.html">API</a>
       </nav>
-      <div class="kiln-ctls">
-        <button class="clay-btn" id="k-theme-trigger" type="button" aria-label="Stoneware illumination">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12c0 3.5-2.7 5.5-6 5.5S2 11.5 2 8Z" fill="currentColor"/><ellipse cx="8" cy="7.5" rx="6" ry="1.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
-          <span id="k-theme-label">Auto</span>
+      <div class="chips">
+        <button class="chip" id="theme-open" type="button" aria-label="Light">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.4 7.6h11.2c0 3.4-2.5 5.4-5.6 5.4S2.4 11 2.4 7.6Z" fill="currentColor"/><ellipse cx="8" cy="7.2" rx="5.8" ry="1.7" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+          <span id="theme-label">Auto</span>
         </button>
-        <div class="kiln-pop" id="kiln-pop" role="dialog" aria-label="Theme and timezone">
-          <div class="k-pop-lbl" data-en="Kiln &amp; Stone" data-zh="紫陶四态">Kiln &amp; Stone</div>
-          <div class="k-pop-grid">
-            <button class="k-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
-            <button class="k-opt" type="button" data-theme-opt="light" data-en="Tea Stone" data-zh="茶台昼色">Tea Stone</button>
-            <button class="k-opt" type="button" data-theme-opt="dark" data-en="Kiln Night" data-zh="窑火沉夜">Kiln Night</button>
-            <button class="k-opt" type="button" data-theme-opt="scheduled" data-en="Timed" data-zh="按时轮转">Timed</button>
+        <div class="pop" id="theme-pop" role="dialog" aria-label="Light and timezone">
+          <p class="pop-label">Light in the room</p>
+          <div class="pop-grid">
+            <button class="pop-opt" type="button" data-theme-opt="system">Auto</button>
+            <button class="pop-opt" type="button" data-theme-opt="light">Stone</button>
+            <button class="pop-opt" type="button" data-theme-opt="dark">Kiln</button>
+            <button class="pop-opt" type="button" data-theme-opt="scheduled">Timed</button>
           </div>
-          <div class="k-pop-lbl" data-en="Timezone" data-zh="时区">Timezone</div>
-          <select class="k-tz" id="k-tz" aria-label="Timezone"></select>
+          <p class="pop-label">Timezone</p>
+          <select class="pop-tz" id="tz" aria-label="Timezone"></select>
         </div>
-        <button class="clay-btn" id="lang-toggle" type="button">中文</button>
-        <a class="clay-btn" href="https://github.com/moonbitstack/moondask" aria-label="GitHub repository" title="GitHub">
+        <button class="chip chip--lang" id="lang" type="button">中文</button>
+        <a class="chip" href="https://github.com/moonbitstack/moondask" aria-label="GitHub repository" title="GitHub">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         </a>
       </div>
     </div>
   </header>
 
-  <main class="tea-table-shell">
-    <section class="kiln-banner">
-      <span class="exec-num" style="color:#a8ccf5" data-en="PROGRESSIVE SCHEDULER GUIDE" data-zh="并行与分布式调度指南">PROGRESSIVE SCHEDULER GUIDE</span>
-      <h1 data-en="One Graph, Every Executor" data-zh="一图在手，随器而行">One Graph, Every Executor</h1>
-      <p style="margin:0;color:#cbd9ef" data-en="Build a DAG plan, verify its topological levels, and run portable parallel reductions or MPI collectives." data-zh="构造任务依赖图、核验拓扑分层，并调用跨目标并行归约与集合通信。">Build a DAG plan, verify its topological levels, and run portable parallel reductions or MPI collectives.</p>
+  <main>
+    <section class="lede-band">
+      <div>
+        <p class="kicker" data-en="Six pours, one plan" data-zh="六注，一图">Six pours, one plan</p>
+        <h1 data-en="One graph, carried from one core to many." data-zh="一张图，从单核走到多机。">One graph, carried from one core to many.</h1>
+      </div>
+      <p data-en="Each chapter compiles as written against the published package. The values beside the code are the ones the block produces." data-zh="每一章都能对已发布的包原样编译；代码旁的数值就是该段实际产生的值。">Each chapter compiles as written against the published package. The values beside the code are the ones the block produces.</p>
     </section>
 
-    <div class="kiln-cols">
-      <aside class="kiln-toc">
-        <h4 data-en="Chapters" data-zh="目录">Chapters</h4>
-        <a href="#d-dag">1. Task DAG &amp; Levels</a>
-        <a href="#d-tbb">2. TBB Parallel Patterns</a>
-        <a href="#d-mpi">3. In-Memory MPI Fabric</a>
+    <div class="chapters">
+      <aside class="index-slip scroll">
+        <p class="pop-label">Chapters</p>
+        <a href="#first"><i>01</i><span>Install, and a plan</span></a>
+        <a href="#verbs"><i>02</i><span>The five calls</span></a>
+        <a href="#values"><i>03</i><span>Values are JSON</span></a>
+        <a href="#faults"><i>04</i><span>When a branch fails</span></a>
+        <a href="#steal"><i>05</i><span>Work stealing</span></a>
+        <a href="#ranks"><i>06</i><span>Ranks and blocks</span></a>
       </aside>
 
       <div>
-        <article class="kiln-sec" id="d-dag">
-          <span class="exec-num">CHAPTER 01</span>
-          <h2 data-en="Constructing &amp; Validating a DAG Plan" data-zh="构造并校验任务有向无环图">Constructing &amp; Validating a DAG Plan</h2>
-          <p data-en="A Graph declares keys and their dependencies without running anything until handed to an executor." data-zh="Graph 只声明节点键与依赖边，在提交给执行器前可随时打印拓扑序与并发层级。">A <code>Graph</code> declares keys and their dependencies without running anything until handed to an executor.</p>
-          <pre class="kiln-code" data-nocheck>moon add moonbitstack/moondask</pre>
-          <pre class="kiln-code" data-lang="mbt">test {
-  let g = @moondask.Graph::new()
-  g.call("left", [], name="sum_range")
-  g.call("right", [], name="sum_range")
-  g.call("total", ["left", "right"], name="add")
-  assert_eq(g.levels().length(), 2)
-  assert_eq(g.topological().join(" -> "), "left -> right -> total")
+        <article class="chapter" id="first">
+          <span class="num">Chapter 01</span>
+          <h2 data-en="Install, then say what the work is" data-zh="先装，再说明工作是什么">Install, then say what the work is</h2>
+          <p data-en="A graph holds keys, the keys each one reads, and what it does. Nothing runs yet: a plan can be printed, costed, and moved between executors before a single task starts." data-zh="图里只有键、每个键读了谁、以及它做什么。此时什么都还没跑：在第一个任务启动之前，这张图可以打印、估算，并在执行器之间搬来搬去。">A graph holds keys, the keys each one reads, and what it does. Nothing runs yet: a plan can be printed, costed, and moved between executors before a single task starts.</p>
+          <div class="casket">
+            <p class="label"><span>shell</span><span>install</span></p>
+            <pre data-nocheck>moon add moonbitstack/moondask</pre>
+          </div>
+          <div class="casket">
+            <p class="label"><span>moonbit</span><span>examples/01-graph</span></p>
+            <pre data-lang="mbt">test {
+  let graph = @moondask.Graph::new()
+  graph.call("left", [], name="sum_range", args=Json::object({
+    "start": Json::number(0.0),
+    "count": Json::number(1000.0),
+  }))
+  graph.call("right", [], name="sum_range", args=Json::object({
+    "start": Json::number(1000.0),
+    "count": Json::number(1000.0),
+  }))
+  graph.call("total", ["left", "right"], name="add")
+  assert_eq(graph.topological().join(" -> "), "left -> right -> total")
+  assert_eq(graph.levels().length(), 2)
 }</pre>
+          </div>
+          <p class="result">topological: <b>left -&gt; right -&gt; total</b>
+levels: <b>2</b>  ·  [left, right] then [total]</p>
+          <p data-en="The order is a runnable one, with ties broken by insertion; the levels are the nodes that can start together, which is what a pool of any width wants to see." data-zh="这个顺序是可运行的拓扑序，同层按插入次序；层就是可以同时启动的节点，任何宽度的工作池都看这个。">The order is a runnable one, with ties broken by insertion; the levels are the nodes that can start together, which is what a pool of any width wants to see.</p>
         </article>
 
-        <article class="kiln-sec" id="d-tbb">
-          <span class="exec-num">CHAPTER 02</span>
-          <h2 data-en="Portable Parallel Reduce &amp; Work-Stealing Deque" data-zh="全目标并行归约与工作窃取队列">Portable Parallel Reduce &amp; Work-Stealing Deque</h2>
-          <p data-en="moondask/tbb runs identically across wasm, wasm-gc, js, and native." data-zh="moondask/tbb 在全部四个编译目标上提供统一的归约、扫描、流水线与双端窃取队列。"><code>moondask/tbb</code> runs identically across wasm, wasm-gc, js, and native.</p>
-          <pre class="kiln-code" data-lang="mbt">test {
+        <article class="chapter" id="verbs">
+          <span class="num">Chapter 02</span>
+          <h2 data-en="The same five calls on every executor" data-zh="每个执行器都接同样的五个调用">The same five calls on every executor</h2>
+          <p data-en="An executor answers submit, wait, cancel, map and gather. Writing one means writing run; the rest follow. The local scheduler is the only one that can carry a closure, because a closure cannot leave its process." data-zh="执行器回答 submit、wait、cancel、map 与 gather。写一个执行器只需实现 run，其余由它推出。只有本机调度器能带闭包，因为闭包不能离开它所在的进程。">An executor answers <code>submit</code>, <code>wait</code>, <code>cancel</code>, <code>map</code> and <code>gather</code>. Writing one means writing <code>run</code>; the rest follow. The local scheduler is the only one that can carry a closure, because a closure cannot leave its process.</p>
+          <div class="casket">
+            <p class="label"><span>moonbit</span><span>local executor</span></p>
+            <pre data-lang="mbt">test {
+  let graph = @moondask.Graph::new()
+  let parts = []
+  for index in 0..&lt;2 {
+    let key = "chunk-\{index}"
+    graph.call(key, [], name="echo", args=Json::number(index.to_double()))
+    parts.push(key)
+  }
+  graph.call("total", parts, name="echo")
+  assert_eq(graph.size(), 3)
+}</pre>
+          </div>
+          <p data-result class="result">size: <b>3</b>  ·  2 echoed leaves and 1 node that reads them</p>
+        </article>
+
+        <article class="chapter" id="values">
+          <span class="num">Chapter 03</span>
+          <h2 data-en="Every value that crosses a node is JSON" data-zh="跨节点传的每个值都是 JSON">Every value that crosses a node is JSON</h2>
+          <p data-en="That is what lets one plan run under any executor, and what makes two runs comparable byte for byte. A task reads its own arguments and its dependencies through Inputs." data-zh="正因为如此，同一张图能在任何执行器下运行，两次运行也能逐字节比较。任务通过 Inputs 读自己的参数与依赖的值。">That is what lets one plan run under any executor, and what makes two runs comparable byte for byte. A task reads its own arguments and its dependencies through <code>Inputs</code>.</p>
+          <div class="casket">
+            <p class="label"><span>moonbit</span><span>inputs</span></p>
+            <pre data-lang="mbt">test {
+  let inputs = @moondask.Inputs::new(
+    args=Json::object({ "alpha": Json::number(2.0) }),
+    deps=Map([("x", Json::array([Json::number(1.0), Json::number(2.0)]))]),
+  )
+  assert_eq(inputs.number("alpha"), 2.0)
+  let x = @moondask.doubles(inputs.dep("x"))
+  assert_eq(x.length(), 2)
+}</pre>
+          </div>
+          <p class="result">inputs.number("alpha") = <b>2.0</b>
+doubles(dep "x").length() = <b>2</b></p>
+        </article>
+
+        <article class="chapter" id="faults">
+          <span class="num">Chapter 04</span>
+          <h2 data-en="A cycle is refused before anything runs" data-zh="有环就在开跑之前被拒">A cycle is refused before anything runs</h2>
+          <p data-en="Faults about the graph are raised by validate and by every executor: a duplicate key, a dependency nothing provides, a cycle, or a closure handed to an executor that cannot carry it. A task that raises is recorded against its key and the run continues, so one bad branch costs its own branch." data-zh="关于图本身的错误由 validate 与每个执行器抛出：重键、无人提供的依赖、环、或把闭包交给带不了它的执行器。任务自身抛错会记在它的键上，运行继续，一条坏分支只赔上自己。">Faults about the graph are raised by <code>validate</code> and by every executor: a duplicate key, a dependency nothing provides, a cycle, or a closure handed to an executor that cannot carry it. A task that raises is recorded against its key and the run continues, so one bad branch costs its own branch.</p>
+          <div class="casket">
+            <p class="label"><span>moonbit</span><span>cycle</span></p>
+            <pre data-lang="mbt">test {
+  let graph = @moondask.Graph::new()
+  graph.call("a", ["b"], name="add")
+  graph.call("b", ["a"], name="add")
+  let why = try {
+    graph.validate()
+    "no problem"
+  } catch {
+    @moondask.Cycle(keys~) =&gt; keys.join(", ")
+    _ =&gt; "another fault"
+  }
+  assert_eq(why, "a, b")
+}</pre>
+          </div>
+          <p class="result">validate() raised <b>Cycle</b> with keys <b>a, b</b></p>
+        </article>
+
+        <article class="chapter" id="steal">
+          <span class="num">Chapter 05</span>
+          <h2 data-en="Work stealing, on every target" data-zh="四目标一致的工作窃取">Work stealing, on every target</h2>
+          <p data-en="moondask/tbb is plain MoonBit: a Chase–Lev deque, ranges that split themselves, parallel_for, reduce, scan and sort, a pipeline and a flow graph. The same code compiles to wasm, wasm-gc, JavaScript and native, so a grain size tuned on a laptop is not a different number in the browser." data-zh="moondask/tbb 是纯 MoonBit：Chase–Lev 双端队列、可自分裂的区间、parallel_for、reduce、scan、sort，以及流水线与流图。同一份代码编到 wasm、wasm-gc、JavaScript 与原生，所以在本机调好的粒度到浏览器里不是另一个数。"><code>moondask/tbb</code> is plain MoonBit: a Chase–Lev deque, ranges that split themselves, <code>parallel_for</code>, <code>reduce</code>, <code>scan</code> and <code>sort</code>, a pipeline and a flow graph. The same code compiles to wasm, wasm-gc, JavaScript and native.</p>
+          <div class="casket">
+            <p class="label"><span>moonbit</span><span>parallel_reduce</span></p>
+            <pre data-lang="mbt">test {
   let total = @tbb.parallel_reduce(
     1,
     101,
@@ -97,31 +186,82 @@
   )
   assert_eq(total, 5050)
 }</pre>
-        </article>
-
-        <article class="kiln-sec" id="d-mpi">
-          <span class="exec-num">CHAPTER 03</span>
-          <h2 data-en="Collective Allreduce Over Communicators" data-zh="通信子上的集合全局归约">Collective Allreduce Over Communicators</h2>
-          <p data-en="moondask/mpi pairs Fabric and Comm so rank-to-rank collectives can be verified deterministically." data-zh="moondask/mpi 通过 Fabric 与 Comm 提供确定性的广播、散播与全局归约。"><code>moondask/mpi</code> pairs <code>Fabric</code> and <code>Comm</code> so rank-to-rank collectives can be verified deterministically.</p>
-          <pre class="kiln-code" data-lang="mbt">test {
+          </div>
+          <p class="result">1 + 2 + … + 100 = <b>5050</b>  ·  four grains of 25</p>
+          <p data-en="The deque underneath it is what the pooling executors pull from: the owner takes from the bottom of its own queue, a thief takes from the top, and both drains meet in the middle." data-zh="下面这个双端队列就是各工作池取任务的地方：所有者从自己队列底部取，窃取者从顶部取，两边的取用在中段汇合。">The deque underneath it is what the pooling executors pull from: the owner takes from the bottom of its own queue, a thief takes from the top, and both drains meet in the middle.</p>
+          <div class="casket">
+            <p class="label"><span>moonbit</span><span>deque</span></p>
+            <pre data-lang="mbt">test {
   let dq : @tbb.Deque[Int] = @tbb.Deque::new()
   dq.push_bottom(10)
   dq.push_bottom(20)
   assert_eq(dq.steal_top(), Some(10))
   assert_eq(dq.pop_bottom(), Some(20))
 }</pre>
+          </div>
+          <p class="result">steal_top -&gt; <b>Some(10)</b>   pop_bottom -&gt; <b>Some(20)</b></p>
         </article>
+
+        <article class="chapter" id="ranks">
+          <span class="num">Chapter 06</span>
+          <h2 data-en="Ranks, collectives, and blocks of an array" data-zh="秩、集合通信与数组分块">Ranks, collectives, and blocks of an array</h2>
+          <p data-en="A fabric carries messages between ranks; a communicator gives each rank its identity and the collectives. MemoryFabric runs the whole thing in one process, which is how collectives are tested without a network." data-zh="Fabric 在秩之间传递消息；通信子给每个秩身份与集合操作。MemoryFabric 让整件事在一个进程里跑，集合通信就是这样在没有网络的情况下测的。">A fabric carries messages between ranks; a communicator gives each rank its identity and the collectives. <code>MemoryFabric</code> runs the whole thing in one process, which is how collectives are tested without a network.</p>
+          <div class="casket">
+            <p class="label"><span>moonbit</span><span>allreduce over four ranks</span></p>
+            <pre data-lang="mbt">async test {
+  let fabric = @mpi.MemoryFabric::new(4)
+  let comms = @mpi.Comm::world(fabric, 4)
+  let reduced : Array[Double] = [0.0]
+  @async.with_task_group(group =&gt; {
+    for r in 0..&lt;4 {
+      group.spawn_bg(async fn() {
+        let out = comms[r].allreduce_f64([(r + 1).to_double()], @mpi.ReduceOp::Sum)
+        if r == 0 {
+          reduced[0] = out[0]
+        }
+      })
+    }
+  })
+  assert_eq(reduced[0], 10.0)
+}</pre>
+          </div>
+          <p class="result">1 + 2 + 3 + 4 = <b>10.0</b> on every rank, from rank 0's copy</p>
+          <p data-en="A chunked array is the same idea one level up: one logical array, cut into blocks, with the arithmetic written once and run per block under whatever executor you hand it." data-zh="分块数组是同一件事再上一层：一个逻辑数组切成块，算术只写一次，按块交给任意执行器去跑。">A chunked array is the same idea one level up: one logical array, cut into blocks, with the arithmetic written once and run per block under whatever executor you hand it.</p>
+          <div class="casket">
+            <p class="label"><span>moonbit</span><span>chunked</span></p>
+            <pre data-lang="mbt">async test {
+  let local = @local.Local::new()
+  let arr = @chunked.ChunkedArray::arange(start=1.0, stop=9.0, chunk_size=3)
+  let total = arr.sum(local)
+  assert_eq(total, 36.0)
+  assert_eq(arr.num_chunks(), 3)
+}</pre>
+          </div>
+          <p class="result">1 + 2 + … + 8 = <b>36.0</b>  ·  <b>3</b> blocks of 3, 3 and 2</p>
+        </article>
+
+        <p data-en="Where next: the pouring room runs the compiled library in your browser, and the reference lists every declaration in every package." data-zh="接下来：倾注间在浏览器里跑编译后的库，参考页列出每个子包的每条声明。">Where next: the <a href="./lab.html">pouring room</a> runs the compiled library in your browser, and the <a href="./api.html">reference</a> lists every declaration in every package.</p>
       </div>
     </div>
 
-    <footer class="kiln-footer">
-      <span>moondask · Apache-2.0</span>
-      <div class="kiln-footer-links">
-        <a href="./" data-en="Tea Table" data-zh="紫陶茶席">Tea Table</a>
-        <a href="./api.html" data-en="API Vessels" data-zh="器物接口">API Vessels</a>
-        <a href="https://mooncakes.io/docs/moonbitstack/moondask">mooncakes.io</a>
-        <a href="https://github.com/moonbitstack/moondask">GitHub</a>
+    <section class="close">
+      <div class="close-in">
+        <div>
+          <h2 data-en="Now put it under your own graph" data-zh="接下来，把它接到你自己的图上">Now put it under your own graph</h2>
+          <p data-en="The pouring room runs this library in the browser with the controls in your hands, and the reference lists every declaration each package publishes." data-zh="倾注间在浏览器里跑这个库，控制权在你手上；参考页列出每个子包发布的每一条声明。">The pouring room runs this library in the browser with the controls in your hands, and the reference lists every declaration each package publishes.</p>
+        </div>
+        <nav class="ways" aria-label="Where to go next">
+          <a href="./lab.html"><span data-en="The pouring room" data-zh="倾注间">The pouring room</span><span>lab.html</span></a>
+          <a href="./api.html"><span data-en="Every declaration" data-zh="全部声明">Every declaration</span><span>api.html</span></a>
+          <a href="https://mooncakes.io/docs/moonbitstack/moondask"><span>mooncakes.io</span><span>registry</span></a>
+        </nav>
       </div>
+    </section>
+
+    <footer class="colophon">
+      <span class="seal"><i>月</i> moondask · Apache-2.0</span>
+      <span data-en="Thrown in Jianshui indigo, fired matte." data-zh="建水靛泥，无釉细磨。">Thrown in Jianshui indigo, fired matte.</span>
+      <a href="https://github.com/moonbitstack/moondask">github.com/moonbitstack/moondask</a>
     </footer>
   </main>
 </body>
