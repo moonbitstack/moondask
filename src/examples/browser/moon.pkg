@@ -1,6 +1,7 @@
 import {
   "moonbitstack/moondask",
   "moonbitstack/moondask/tbb",
+  "moonbitlang/core/bench",
 }
 
 options(
