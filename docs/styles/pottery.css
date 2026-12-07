@@ -691,3 +691,28 @@ pre.kiln-code {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Non-interactive chrome & visual surfaces: block accidental selection and ghost drag */
+html, body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img, svg, canvas, a {
+  -webkit-user-drag: none;
+}
+
+pre, code, [data-selectable] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button, button *, nav *, header a, footer a {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input, textarea {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}

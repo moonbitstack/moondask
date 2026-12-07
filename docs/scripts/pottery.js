@@ -164,4 +164,33 @@
       });
     }
   });
+
+  document.addEventListener("dragstart", (e) => {
+    if (!(e.target && e.target.closest && e.target.closest("[draggable='true']"))) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === "a") {
+      const t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) {
+        return;
+      }
+      const sel = window.getSelection && window.getSelection();
+      const anchor = sel && sel.anchorNode
+        ? (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement)
+        : null;
+      const pre = anchor && anchor.closest ? anchor.closest("pre") : null;
+      if (pre && sel && !sel.isCollapsed) {
+        e.preventDefault();
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        return;
+      }
+      e.preventDefault();
+    }
+  });
 })();
