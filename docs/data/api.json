@@ -1,0 +1,957 @@
+{
+  "module": "moonbitstack/moondask",
+  "version": "0.0.1",
+  "description": "Task graphs and the executors that run them: a deterministic local scheduler, worker processes that cross a JSON boundary, and OpenMP-style C kernels behind a thread pool.",
+  "packages": [
+    {
+      "name": "moonbitstack/moondask/actor",
+      "items": [
+        {
+          "kind": "struct",
+          "sig": "ActorHandle {"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorHandle::call(Self, String, args? : @json.Json) -> @json.Json raise @moondask.Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorHandle::cast(Self, String, args? : @json.Json) -> Unit raise @moondask.Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorHandle::id(Self) -> String"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorHandle::stop(Self) -> Unit"
+        },
+        {
+          "kind": "struct",
+          "sig": "ActorPool {"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorPool::new(ActorSystem, Int32, ActorSpec) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorPool::size(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorPool::stop_all(Self) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorPool::submit(Self, String, args? : @json.Json) -> @json.Json raise @moondask.Fault"
+        },
+        {
+          "kind": "struct",
+          "sig": "ActorSpec {"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorSpec::new(String, () -> @json.Json, Map[String, (@json.Json, @json.Json) -> (@json.Json, @json.Json) raise], policy? : RestartPolicy) -> Self"
+        },
+        {
+          "kind": "struct",
+          "sig": "ActorSystem {"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorSystem::call(Self, String, String, args? : @json.Json) -> @json.Json raise @moondask.Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorSystem::cast(Self, String, String, args? : @json.Json) -> Unit raise @moondask.Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorSystem::ids(Self) -> Array[String]"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorSystem::new() -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorSystem::restarts(Self, String) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorSystem::spawn(Self, ActorSpec, id? : String) -> ActorHandle"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorSystem::state(Self, String) -> @json.Json?"
+        },
+        {
+          "kind": "fn",
+          "sig": "ActorSystem::stop(Self, String) -> Unit"
+        },
+        {
+          "kind": "impl",
+          "sig": "ActorTransport for ActorSystem"
+        },
+        {
+          "kind": "enum",
+          "sig": "RestartPolicy {"
+        },
+        {
+          "kind": "type",
+          "sig": "MethodFn = (@json.Json, @json.Json) -> (@json.Json, @json.Json) raise"
+        },
+        {
+          "kind": "trait",
+          "sig": "ActorTransport {"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moondask/chunked",
+      "items": [
+        {
+          "kind": "fn",
+          "sig": "register(@moondask.Registry) -> Unit"
+        },
+        {
+          "kind": "struct",
+          "sig": "ChunkedArray {"
+        },
+        {
+          "kind": "fn",
+          "sig": "ChunkedArray::arange(start~ : Double, stop~ : Double, step? : Double, chunk_size~ : Int32, dtype? : @moonvec.DType) -> Self raise @moondask.Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "ChunkedArray::chunk(Self, Int32) -> @moonvec.NDArray?"
+        },
+        {
+          "kind": "fn",
+          "sig": "ChunkedArray::from_array(Array[Double], chunk_size~ : Int32, dtype? : @moonvec.DType) -> Self raise @moondask.Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "ChunkedArray::from_ndarray(@moonvec.NDArray, chunk_size~ : Int32) -> Self raise @moondask.Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "ChunkedArray::len(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "ChunkedArray::num_chunks(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "ChunkedArray::ones(Int32, chunk_size~ : Int32, dtype? : @moonvec.DType) -> Self raise @moondask.Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "ChunkedArray::rechunk(Self, Int32) -> Self raise @moondask.Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "ChunkedArray::to_ndarray(Self) -> @moonvec.NDArray raise @moondask.Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "ChunkedArray::zeros(Int32, chunk_size~ : Int32, dtype? : @moonvec.DType) -> Self raise @moondask.Fault"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moondask/cluster",
+      "items": [
+        {
+          "kind": "struct",
+          "sig": "Cluster {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Cluster::label(Self) -> String"
+        },
+        {
+          "kind": "fn",
+          "sig": "Cluster::new(&@moonsd.Discovery, service~ : String, transport~ : &Transport, retries? : Int32) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Cluster::stats(Self) -> ClusterStats"
+        },
+        {
+          "kind": "impl",
+          "sig": "@moondask.Executor for Cluster"
+        },
+        {
+          "kind": "struct",
+          "sig": "ClusterStats {"
+        },
+        {
+          "kind": "fn",
+          "sig": "ClusterStats::empty() -> Self"
+        },
+        {
+          "kind": "struct",
+          "sig": "InProcessTransport {"
+        },
+        {
+          "kind": "fn",
+          "sig": "InProcessTransport::new() -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "InProcessTransport::register(Self, String, @moondask.Registry) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "InProcessTransport::set_delay(Self, String, Int32) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "InProcessTransport::set_failed(Self, String, Bool) -> Unit"
+        },
+        {
+          "kind": "impl",
+          "sig": "Transport for InProcessTransport"
+        },
+        {
+          "kind": "trait",
+          "sig": "Transport {"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moondask/kernels",
+      "items": [
+        {
+          "kind": "fn",
+          "sig": "dot(FixedArray[Double], FixedArray[Double]) -> Double"
+        },
+        {
+          "kind": "fn",
+          "sig": "monte_carlo_pi(Int64, UInt64) -> Double"
+        },
+        {
+          "kind": "fn",
+          "sig": "registry() -> @moondask.Registry"
+        },
+        {
+          "kind": "fn",
+          "sig": "sum_range(Int64, Int64) -> Double"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moondask/local",
+      "items": [
+        {
+          "kind": "struct",
+          "sig": "Local {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Local::concurrency(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Local::label(Self) -> String"
+        },
+        {
+          "kind": "fn",
+          "sig": "Local::new(registry? : @moondask.Registry, concurrency? : Int32) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Local::registry(Self) -> @moondask.Registry"
+        },
+        {
+          "kind": "impl",
+          "sig": "@moondask.Executor for Local"
+        },
+        {
+          "kind": "type",
+          "sig": "Done = (String, Result[@json.Json, String], Int64)"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moondask/mpi",
+      "items": [
+        {
+          "kind": "fn",
+          "sig": "apply_reduce(ReduceOp, Array[Double], Array[Double]) -> Array[Double] raise @moondask.Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "decode_f64(Bytes) -> Array[Double] raise @moondask.Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "encode_f64(Array[Double]) -> Bytes"
+        },
+        {
+          "kind": "struct",
+          "sig": "Comm {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Comm::rank(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Comm::size(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Comm::world(&Fabric, Int32) -> Array[Self]"
+        },
+        {
+          "kind": "struct",
+          "sig": "Envelope {"
+        },
+        {
+          "kind": "struct",
+          "sig": "MemoryFabric {"
+        },
+        {
+          "kind": "fn",
+          "sig": "MemoryFabric::new(Int32) -> Self"
+        },
+        {
+          "kind": "impl",
+          "sig": "Fabric for MemoryFabric"
+        },
+        {
+          "kind": "enum",
+          "sig": "ReduceOp {"
+        },
+        {
+          "kind": "trait",
+          "sig": "Fabric {"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moondask/omp",
+      "items": [
+        {
+          "kind": "fn",
+          "sig": "axpy_serial(Double, FixedArray[Double], FixedArray[Double]) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "dot_serial(FixedArray[Double], FixedArray[Double]) -> Double"
+        },
+        {
+          "kind": "fn",
+          "sig": "fma_serial(FixedArray[Double], FixedArray[Double], FixedArray[Double], FixedArray[Double]) -> Unit"
+        },
+        {
+          "kind": "let",
+          "sig": "knobs : Knobs"
+        },
+        {
+          "kind": "fn",
+          "sig": "max_serial(FixedArray[Double]) -> Double"
+        },
+        {
+          "kind": "fn",
+          "sig": "min_serial(FixedArray[Double]) -> Double"
+        },
+        {
+          "kind": "fn",
+          "sig": "prefix_sum_serial(FixedArray[Double]) -> FixedArray[Double]"
+        },
+        {
+          "kind": "fn",
+          "sig": "scale_serial(FixedArray[Double], Double) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "sort_serial(FixedArray[Double]) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "sum_serial(FixedArray[Double]) -> Double"
+        },
+        {
+          "kind": "enum",
+          "sig": "Affinity {"
+        },
+        {
+          "kind": "enum",
+          "sig": "Backend {"
+        },
+        {
+          "kind": "struct",
+          "sig": "Knobs {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Knobs::new(threads? : Int32, schedule? : Schedule, affinity? : Affinity) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Knobs::with_affinity(Self, Affinity) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Knobs::with_schedule(Self, Schedule) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Knobs::with_threads(Self, Int32) -> Self"
+        },
+        {
+          "kind": "enum",
+          "sig": "Schedule {"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moondask",
+      "items": [
+        {
+          "kind": "fn",
+          "sig": "args_of(Body) -> @json.Json"
+        },
+        {
+          "kind": "fn",
+          "sig": "decode(StringView) -> @json.Json raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "deps_of(Task, Map[String, @json.Json]) -> Map[String, @json.Json]"
+        },
+        {
+          "kind": "fn",
+          "sig": "describe(Error) -> String"
+        },
+        {
+          "kind": "fn",
+          "sig": "doubles(@json.Json) -> FixedArray[Double] raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "encode(@json.Json) -> String"
+        },
+        {
+          "kind": "fn",
+          "sig": "numbers(FixedArray[Double]) -> @json.Json"
+        },
+        {
+          "kind": "fn",
+          "sig": "portable(Body) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "submit(&Executor, Graph) -> Run"
+        },
+        {
+          "kind": "suberror",
+          "sig": "Fault {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Fault::message(Self) -> String"
+        },
+        {
+          "kind": "enum",
+          "sig": "Body {"
+        },
+        {
+          "kind": "struct",
+          "sig": "Cancel {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Cancel::is_stopped(Self) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Cancel::new() -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Cancel::stop(Self) -> Unit"
+        },
+        {
+          "kind": "struct",
+          "sig": "Graph {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::add(Self, Task) -> Unit raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::async_closure(Self, String, Array[String], async (Inputs) -> @json.Json) -> Unit raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::call(Self, String, Array[String], name~ : String, args? : @json.Json) -> Unit raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::closure(Self, String, Array[String], (Inputs) -> @json.Json raise) -> Unit raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::contains(Self, String) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::copy(Self) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::get(Self, String) -> Task?"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::keys(Self) -> Array[String]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::levels(Self) -> Array[Array[String]] raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::map(Self, String, Array[String], name~ : String, args? : @json.Json) -> Array[String] raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::map_with(Self, String, Array[String], (Inputs) -> @json.Json raise) -> Array[String] raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::new() -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::size(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::topological(Self) -> Array[String] raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Graph::validate(Self) -> Unit raise Fault"
+        },
+        {
+          "kind": "struct",
+          "sig": "Inputs {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Inputs::arg(Self, String) -> @json.Json raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Inputs::dep(Self, String) -> @json.Json raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Inputs::integer(Self, String) -> Int64 raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Inputs::new(args? : @json.Json, deps? : Map[String, @json.Json], attempt? : Int32) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Inputs::number(Self, String) -> Double raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Inputs::text(Self, String) -> String raise Fault"
+        },
+        {
+          "kind": "struct",
+          "sig": "Outcome {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Outcome::elapsed_us(Self) -> Int64"
+        },
+        {
+          "kind": "fn",
+          "sig": "Outcome::failures(Self) -> Map[String, String]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Outcome::gather(Self, Array[String]) -> Array[@json.Json] raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Outcome::get(Self, String) -> @json.Json raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Outcome::has(Self, String) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Outcome::is_ok(Self) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Outcome::keys(Self) -> Array[String]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Outcome::new(elapsed_us? : Int64) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Outcome::skipped(Self) -> Array[String]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Outcome::timing_us(Self, String) -> Int64?"
+        },
+        {
+          "kind": "fn",
+          "sig": "Outcome::to_json(Self) -> @json.Json"
+        },
+        {
+          "kind": "struct",
+          "sig": "Registry {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Registry::add(Self, String, (Inputs) -> @json.Json raise) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "Registry::contains(Self, String) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Registry::names(Self) -> Array[String]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Registry::new() -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Registry::of(String, (Inputs) -> @json.Json raise) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Registry::run(Self, String, Inputs) -> @json.Json raise"
+        },
+        {
+          "kind": "struct",
+          "sig": "Reply {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Reply::from_json(@json.Json) -> Self raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Reply::to_json(Self) -> @json.Json"
+        },
+        {
+          "kind": "struct",
+          "sig": "Request {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Request::from_json(@json.Json) -> Self raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Request::inputs(Self) -> Inputs"
+        },
+        {
+          "kind": "fn",
+          "sig": "Request::of(Int32, Int32, Task, Map[String, @json.Json]) -> Self raise Fault"
+        },
+        {
+          "kind": "fn",
+          "sig": "Request::to_json(Self) -> @json.Json"
+        },
+        {
+          "kind": "struct",
+          "sig": "Run {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Run::cancel(Self) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "Run::cancel_flag(Self) -> Cancel"
+        },
+        {
+          "kind": "fn",
+          "sig": "Run::graph(Self) -> Graph"
+        },
+        {
+          "kind": "struct",
+          "sig": "Task {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Task::async_closure(String, Array[String], async (Inputs) -> @json.Json) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Task::call(String, Array[String], name~ : String, args? : @json.Json) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Task::closure(String, Array[String], (Inputs) -> @json.Json raise) -> Self"
+        },
+        {
+          "kind": "type",
+          "sig": "AsyncHandler = async (Inputs) -> @json.Json"
+        },
+        {
+          "kind": "type",
+          "sig": "Handler = (Inputs) -> @json.Json raise"
+        },
+        {
+          "kind": "type",
+          "sig": "Key = String"
+        },
+        {
+          "kind": "trait",
+          "sig": "Executor {"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moondask/process",
+      "items": []
+    },
+    {
+      "name": "moonbitstack/moondask/tbb",
+      "items": [
+        {
+          "kind": "fn",
+          "sig": "parallel_for(Int32, Int32, grain? : Int32, (Int32, Int32) -> Unit) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "parallel_for_2d(Int32, Int32, row_grain? : Int32, col_grain? : Int32, (Range2D) -> Unit) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "parallel_reduce(Int32, Int32, T, grain? : Int32, (Int32, Int32, T) -> T, (T, T) -> T) -> T"
+        },
+        {
+          "kind": "fn",
+          "sig": "parallel_scan(Array[T], T, (T, T) -> T, inclusive? : Bool, grain? : Int32) -> Array[T]"
+        },
+        {
+          "kind": "fn",
+          "sig": "parallel_sort(Array[T], cmp~ : (T, T) -> Int32, grain? : Int32) -> Unit"
+        },
+        {
+          "kind": "struct",
+          "sig": "Deque[T] {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Deque::is_empty(Self[T]) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Deque::length(Self[T]) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Deque::new() -> Self[T]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Deque::pop_bottom(Self[T]) -> T?"
+        },
+        {
+          "kind": "fn",
+          "sig": "Deque::push_bottom(Self[T], T) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "Deque::steal_top(Self[T]) -> T?"
+        },
+        {
+          "kind": "struct",
+          "sig": "FlowGraph[T] {"
+        },
+        {
+          "kind": "fn",
+          "sig": "FlowGraph::add_broadcast(Self[T]) -> NodeId"
+        },
+        {
+          "kind": "fn",
+          "sig": "FlowGraph::add_buffer(Self[T]) -> NodeId"
+        },
+        {
+          "kind": "fn",
+          "sig": "FlowGraph::add_function(Self[T], (T) -> T) -> NodeId"
+        },
+        {
+          "kind": "fn",
+          "sig": "FlowGraph::add_join(Self[T], (T, T) -> T) -> NodeId"
+        },
+        {
+          "kind": "fn",
+          "sig": "FlowGraph::add_limiter(Self[T], limit~ : Int32) -> NodeId"
+        },
+        {
+          "kind": "fn",
+          "sig": "FlowGraph::connect(Self[T], NodeId, NodeId) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "FlowGraph::drain(Self[T], NodeId) -> Array[T]"
+        },
+        {
+          "kind": "fn",
+          "sig": "FlowGraph::new() -> Self[T]"
+        },
+        {
+          "kind": "fn",
+          "sig": "FlowGraph::run_all(Self[T]) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "FlowGraph::try_put(Self[T], NodeId, T) -> Bool"
+        },
+        {
+          "kind": "struct",
+          "sig": "NodeId(Int32)"
+        },
+        {
+          "kind": "struct",
+          "sig": "Pipeline[T] {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Pipeline::add_stage(Self[T], String, StageMode, (T) -> T?) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "Pipeline::dropped(Self[T]) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Pipeline::new() -> Self[T]"
+        },
+        {
+          "kind": "fn",
+          "sig": "Pipeline::processed(Self[T]) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Pipeline::run(Self[T], Array[T]) -> Array[T]"
+        },
+        {
+          "kind": "struct",
+          "sig": "Range1D {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Range1D::is_divisible(Self) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Range1D::len(Self) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "Range1D::new(Int32, Int32, grain? : Int32) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Range1D::split(Self) -> (Self, Self)?"
+        },
+        {
+          "kind": "struct",
+          "sig": "Range2D {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Range2D::is_divisible(Self) -> Bool"
+        },
+        {
+          "kind": "fn",
+          "sig": "Range2D::new(Range1D, Range1D) -> Self"
+        },
+        {
+          "kind": "fn",
+          "sig": "Range2D::split(Self) -> (Self, Self)?"
+        },
+        {
+          "kind": "struct",
+          "sig": "ScalablePool[T] {"
+        },
+        {
+          "kind": "fn",
+          "sig": "ScalablePool::acquire(Self[T]) -> T"
+        },
+        {
+          "kind": "fn",
+          "sig": "ScalablePool::created(Self[T]) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "ScalablePool::in_use(Self[T]) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "ScalablePool::new(() -> T) -> Self[T]"
+        },
+        {
+          "kind": "fn",
+          "sig": "ScalablePool::pooled(Self[T]) -> Int32"
+        },
+        {
+          "kind": "fn",
+          "sig": "ScalablePool::release(Self[T], T) -> Unit"
+        },
+        {
+          "kind": "fn",
+          "sig": "ScalablePool::reused(Self[T]) -> Int32"
+        },
+        {
+          "kind": "struct",
+          "sig": "Stage[T] {"
+        },
+        {
+          "kind": "fn",
+          "sig": "Stage::new(String, StageMode, (T) -> T?) -> Self[T]"
+        },
+        {
+          "kind": "enum",
+          "sig": "StageMode {"
+        }
+      ]
+    },
+    {
+      "name": "moonbitstack/moondask/worker",
+      "items": [
+        {
+          "kind": "fn",
+          "sig": "answer(@moondask.Registry, StringView) -> Answer"
+        },
+        {
+          "kind": "fn",
+          "sig": "handle(@moondask.Registry, StringView) -> String"
+        },
+        {
+          "kind": "enum",
+          "sig": "Answer {"
+        }
+      ]
+    }
+  ]
+}

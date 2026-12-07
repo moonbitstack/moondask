@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>moondask</title>
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles/theme.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <img src="./assets/logo.svg" alt="moondask" />
+        <span>moondask</span>
+      </a>
+      <div class="controls">
+        <button class="pill" data-theme-btn="system" data-zh="跟随系统" data-en="System">跟随系统</button>
+        <button class="pill" data-theme-btn="light" data-zh="浅色" data-en="Light">浅色</button>
+        <button class="pill" data-theme-btn="dark" data-zh="暗色" data-en="Dark">暗色</button>
+        <button class="pill" data-theme-btn="scheduled" data-zh="定时" data-en="Scheduled">定时</button>
+        <button class="pill" data-lang-btn="zh">中文</button>
+        <button class="pill" data-lang-btn="en">EN</button>
+      </div>
+    </header>
+
+    <section class="tea-stage">
+      <div>
+        <h1>moondask</h1>
+        <p data-zh="全栈并行计算与分布式调度：DAG 惰性任务图、工作窃取、TBB/OpenMP 核、Actor 监管、MPI 集合通信与集群容错——满载而不溢，调度润如油。" data-en="Parallel & distributed runtime for MoonBit: lazy DAGs, work-stealing, TBB/OpenMP, Actors, MPI collectives, and fault-tolerant clusters.">全栈并行计算与分布式调度：DAG 惰性任务图、工作窃取、TBB/OpenMP 核、Actor 监管、MPI 集合通信与集群容错——满载而不溢，调度润如油。</p>
+        <div class="stats">
+          <span class="stat"><span data-zh="版本：" data-en="Version: ">版本：</span><strong id="mod-version">-</strong></span>
+          <span class="stat"><span data-zh="子包：" data-en="Packages: ">子包：</span><strong id="pkg-count">-</strong></span>
+          <span class="stat"><span data-zh="公开项：" data-en="API: ">公开项：</span><strong id="api-count">-</strong></span>
+        </div>
+      </div>
+      <div class="meniscus-box">
+        <svg viewBox="0 0 220 130" width="220" height="130" aria-label="Meniscus backpressure vessel">
+          <ellipse cx="110" cy="108" rx="76" ry="13" fill="#101d39"/>
+          <path d="M40 58 Q40 108 110 108 Q180 108 180 58 Z" fill="#1e3668"/>
+          <ellipse cx="110" cy="58" rx="70" ry="12" fill="#2c4d8f"/>
+          <path id="meniscus-arc" d="M45 58 Q110 47 175 58 Q110 66 45 58 Z" fill="#8bb4f8" opacity="0.72"/>
+        </svg>
+        <label style="display:block;font-size:13px;margin-top:6px;">
+          <span data-zh="背压水位（水满而不溢）：" data-en="Backpressure Fill: ">背压水位（水满而不溢）：</span>
+          <strong id="fill-pct">96%</strong>
+          <input id="fill-slider" type="range" min="20" max="100" value="96" />
+        </label>
+      </div>
+    </section>
+
+    <section class="band-list">
+      <article class="band">
+        <h3 data-zh="work-stealing 与 TBB" data-en="Work-Stealing & TBB">work-stealing 与 TBB</h3>
+        <p data-zh="四目标并行 map/reduce/scan、Pipeline 流水线、FlowGraph 与 ScalablePool 内存池。" data-en="Cross-target parallel algorithms, Pipeline, FlowGraph, and ScalablePool.">四目标并行 map/reduce/scan、Pipeline 流水线、FlowGraph 与 ScalablePool 内存池。</p>
+      </article>
+      <article class="band">
+        <h3 data-zh="Actor 与集群发现" data-en="Actors & Cluster">Actor 与集群发现</h3>
+        <p data-zh="OneForOne 监管树、ActorPool 路由，结合 moonsd 服务发现、心跳故障转移与 TCP Worker 执行。" data-en="OneForOne supervision, ActorPool, moonsd discovery, failover, and TCP workers.">OneForOne 监管树、ActorPool 路由，结合 moonsd 服务发现、心跳故障转移与 TCP Worker 执行。</p>
+      </article>
+      <article class="band">
+        <h3 data-zh="MPI 与 Chunked 阵列" data-en="MPI & Chunked Arrays">MPI 与 Chunked 阵列</h3>
+        <p data-zh="点对点/广播/归约/Allreduce/通信器分割与分块 moonvec 张量调度。" data-en="Point-to-point, collectives, communicator splitting, and chunked moonvec scheduling.">点对点/广播/归约/Allreduce/通信器分割与分块 moonvec 张量调度。</p>
+      </article>
+    </section>
+
+    <section class="ledger">
+      <h2 data-zh="API 索引" data-en="API Reference">API 索引</h2>
+      <div class="api-controls">
+        <input id="api-search" class="api-search" type="search" placeholder="Filter symbols..." />
+      </div>
+      <div id="api-list" class="api-list"></div>
+    </section>
+  </div>
+  <script>
+    window.initWorkshop = () => {
+      const sl = document.getElementById("fill-slider");
+      const pct = document.getElementById("fill-pct");
+      const arc = document.getElementById("meniscus-arc");
+      if (sl && pct && arc) {
+        sl.addEventListener("input", () => {
+          const v = Number(sl.value);
+          pct.textContent = v + "%";
+          const bulge = 58 - (v / 100) * 12;
+          arc.setAttribute("d", `M45 58 Q110 ${bulge.toFixed(1)} 175 58 Q110 66 45 58 Z`);
+        });
+      }
+    };
+  </script>
+  <script src="./scripts/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+/* Jianshui Purple Pottery: Burnished Matte Indigo Stoneware & Travertine */
+:root {
+  --bg: #dfd3c3;
+  --surface: #1b2f59;
+  --surface-soft: #eae2d6;
+  --ink: #1e1b18;
+  --pot-ink: #edf2fb;
+  --muted: #655b50;
+  --pot-muted: #b8c7e6;
+  --line: #c4b5a2;
+  --accent: #2c4c8f;
+  --accent-ink: #f8fafc;
+}
+
+:root[data-resolved-theme="dark"] {
+  --bg: #12151c;
+  --surface: #182a4f;
+  --surface-soft: #1b202b;
+  --ink: #e8e2d9;
+  --pot-ink: #f1f5f9;
+  --muted: #9ca4b3;
+  --pot-muted: #b6c5e4;
+  --line: #2d374c;
+  --accent: #4c73c4;
+  --accent-ink: #ffffff;
+}
+
+* { box-sizing: border-box; }
+html, button, input, textarea, select { font-variant-ligatures: no-contextual; }
+html, body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+  font-family: "Noto Serif SC", Georgia, "Inter", serif;
+  line-height: 1.75; overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; }
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+}
+
+.wrap { max-width: 1060px; margin: 0 auto; padding: 26px 20px 84px; }
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 14px 20px; border-radius: 999px;
+  background: var(--surface-soft); border: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; font-weight: 700; letter-spacing: 0.04em; }
+.brand img { width: 32px; height: 32px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  border: 1px solid var(--line); background: transparent; color: var(--ink);
+  border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s;
+}
+.pill[aria-pressed="true"], .pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.tea-stage {
+  margin-top: 32px; padding: 38px 30px; border-radius: 28px;
+  background: radial-gradient(circle at 25% 15%, #27437a 0%, var(--surface) 62%, #132240 100%);
+  color: var(--pot-ink);
+  box-shadow: 0 24px 48px rgba(18, 28, 48, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr); gap: 28px; align-items: center;
+}
+.tea-stage h1 { margin: 0 0 10px; font-size: clamp(30px, 4vw, 44px); font-weight: 600; letter-spacing: 0.04em; }
+.tea-stage p { margin: 0 0 18px; color: var(--pot-muted); font-family: "Inter", system-ui, sans-serif; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat { padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); font-size: 13px; font-family: "Inter", system-ui, sans-serif; }
+
+.meniscus-box {
+  padding: 20px; border-radius: 24px; background: rgba(12, 22, 44, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.14); text-align: center;
+}
+.meniscus-box input[type="range"] { width: 100%; accent-color: #7ca3ee; }
+
+.band-list { margin-top: 36px; display: grid; gap: 18px; }
+.band {
+  min-width: 0; padding: 24px 28px; border-radius: 22px; background: var(--surface-soft);
+  border: 1px solid var(--line); display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 18px; align-items: baseline;
+}
+.band h3 { margin: 0; font-size: 18px; color: var(--accent); }
+.band p { margin: 0; color: var(--muted); font-family: "Inter", system-ui, sans-serif; font-size: 14px; }
+
+.ledger { margin-top: 32px; padding: 26px; border-radius: 24px; background: var(--surface-soft); border: 1px solid var(--line); }
+.api-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.api-search { flex: 1 1 220px; min-width: 0; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.api-list { display: grid; gap: 8px; }
+.api-item { min-width: 0; padding: 10px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; font-family: "Inter", system-ui, sans-serif; }
+.api-kind { font-weight: 700; color: var(--accent); margin-right: 8px; }
+pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (width <= 760px) {
+  .tea-stage, .band { grid-template-columns: 1fr; }
+}
