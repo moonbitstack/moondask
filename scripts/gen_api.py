@@ -91,7 +91,7 @@ def main():
 
     total_items = sum(len(e) for _, _, e, _ in packages)
     nav_html = "\n        ".join(
-        f'<a href="#{slug}"><span>{html.escape(pkg_name.split("moonbitstack/")[-1])}</span><i>{len(entries)}</i></a>'
+        f'<a href="#{slug}"><span>{html.escape(pkg_name.split("moonbitstack/")[-1])}</span><i>{len(entries) if entries else "—"}</i></a>'
         for pkg_name, slug, entries, _ in packages
     )
 
@@ -109,7 +109,7 @@ def main():
             )
         sec_parts.append(
             f'      <section class="pkg-group" data-pkg="{html.escape(pkg_name)}" id="{slug}">\n'
-            f'        <div class="pkg-head"><h2>{html.escape(pkg_name)}</h2><span>{len(entries)} items</span></div>\n'
+            f'        <div class="pkg-head"><h2>{html.escape(pkg_name)}</h2><span>{f"{len(entries)} items" if entries else "no published declarations"}</span></div>\n'
             + "\n".join(rows)
             + "\n      </section>"
         )
