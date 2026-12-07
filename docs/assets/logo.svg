@@ -1,36 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="moondask">
   <title>moondask</title>
   <defs>
-    <linearGradient id="clay" x1="0.16" y1="0.1" x2="0.84" y2="1">
-      <stop offset="0" stop-color="#4a6ca4" />
-      <stop offset="0.45" stop-color="#2b4a7d" />
-      <stop offset="1" stop-color="#0f1e39" />
+    <linearGradient id="glaze" x1="0.04" y1="0" x2="0.94" y2="1">
+      <stop offset="0" stop-color="#38597f" />
+      <stop offset="0.4" stop-color="#24406a" />
+      <stop offset="1" stop-color="#16284a" />
     </linearGradient>
-    <linearGradient id="lip" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="#5374ab" />
-      <stop offset="0.55" stop-color="#2d4b78" />
-      <stop offset="1" stop-color="#152743" />
+    <linearGradient id="inlay" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#f2ead8" />
+      <stop offset="0.65" stop-color="#e7d8bd" />
+      <stop offset="1" stop-color="#cbb592" />
     </linearGradient>
-    <radialGradient id="water" cx="0.36" cy="0.26" r="0.86">
-      <stop offset="0" stop-color="#bfd6ec" />
-      <stop offset="0.42" stop-color="#7e9dc2" />
-      <stop offset="0.8" stop-color="#3f5f8c" />
-      <stop offset="1" stop-color="#1d3352" />
-    </radialGradient>
-    <linearGradient id="pour" x1="0.9" y1="0" x2="0.2" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.96" />
-      <stop offset="0.6" stop-color="#dceaf8" stop-opacity="0.9" />
-      <stop offset="1" stop-color="#a8c4e2" stop-opacity="0.92" />
+    <linearGradient id="sheen" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10" />
+      <stop offset="0.6" stop-color="#ffffff" stop-opacity="0.02" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
     </linearGradient>
+    <clipPath id="tile">
+      <rect x="3" y="3" width="58" height="58" rx="5" />
+    </clipPath>
   </defs>
-  <path d="M6.4 25.6C7.8 45.8 18.2 55.6 32 55.6C45.8 55.6 56.2 45.8 57.6 25.6Z" fill="url(#clay)" />
-  <path d="M10.6 34C12.6 45 20.6 51.4 32 51.4" fill="none" stroke="#9db4d6" stroke-width="2.6" stroke-linecap="round" opacity="0.22" />
-  <ellipse cx="32" cy="25.4" rx="26" ry="7.2" fill="url(#lip)" />
-  <ellipse cx="32" cy="25.4" rx="22.4" ry="6" fill="#09131f" />
-  <ellipse cx="32" cy="22.2" rx="21" ry="9" fill="url(#water)" />
-  <path d="M12.4 21.4C13.6 15.6 19.4 11.6 26.6 10.8" fill="none" stroke="#eaf4ff" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
-  <ellipse cx="32" cy="22.2" rx="21" ry="9" fill="none" stroke="#8fadcd" stroke-width="1" opacity="0.55" />
-  <path d="M31.6 21.6C34.8 19.4 38.6 19.8 40.4 22C37 24 33.4 23.6 31.6 21.6Z" fill="#8fb07a" />
-  <path d="M49.4 0C47.6 7.6 43.6 13.4 38.2 17.8L41.8 20.4C46.8 15.8 51.4 9.2 53.6 1.8Z" fill="url(#pour)" />
-  <path d="M50 2.4C48.4 8.4 45.2 13.4 41 17" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity="0.8" />
+
+  <rect x="3" y="3" width="58" height="58" rx="5" fill="url(#glaze)" />
+  <g clip-path="url(#tile)">
+    <path d="M-2 49H14L21 35H35L42 21H66" fill="none" stroke="#05101f" stroke-width="11" stroke-linejoin="miter" opacity="0.45" />
+    <path d="M-2 49H14L21 35H35L42 21H66" fill="none" stroke="url(#inlay)" stroke-width="8" stroke-linejoin="miter" />
+    <rect x="3" y="3" width="58" height="58" fill="url(#sheen)" />
+  </g>
+  <rect x="3.9" y="3.9" width="57.2" height="57.2" rx="4.5" fill="none" stroke="#d6dfee" stroke-width="0.9" opacity="0.3" />
+  <rect x="3" y="3" width="58" height="58" rx="5" fill="none" stroke="#05101f" stroke-width="1" opacity="0.5" />
 </svg>
