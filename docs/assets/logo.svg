@@ -2,9 +2,9 @@
   <title>moondask</title>
   <defs>
     <linearGradient id="glaze" x1="0.04" y1="0" x2="0.94" y2="1">
-      <stop offset="0" stop-color="#38597f" />
-      <stop offset="0.4" stop-color="#24406a" />
-      <stop offset="1" stop-color="#16284a" />
+      <stop offset="0" stop-color="#573a31" />
+      <stop offset="0.4" stop-color="#382220" />
+      <stop offset="1" stop-color="#1e1215" />
     </linearGradient>
     <linearGradient id="inlay" x1="0" y1="0" x2="0.5" y2="1">
       <stop offset="0" stop-color="#f2ead8" />
@@ -23,10 +23,10 @@
 
   <rect x="3" y="3" width="58" height="58" rx="5" fill="url(#glaze)" />
   <g clip-path="url(#tile)">
-    <path d="M-2 49H14L21 35H35L42 21H66" fill="none" stroke="#05101f" stroke-width="11" stroke-linejoin="miter" opacity="0.45" />
+    <path d="M-2 49H14L21 35H35L42 21H66" fill="none" stroke="#120c0c" stroke-width="11" stroke-linejoin="miter" opacity="0.45" />
     <path d="M-2 49H14L21 35H35L42 21H66" fill="none" stroke="url(#inlay)" stroke-width="8" stroke-linejoin="miter" />
     <rect x="3" y="3" width="58" height="58" fill="url(#sheen)" />
   </g>
-  <rect x="3.9" y="3.9" width="57.2" height="57.2" rx="4.5" fill="none" stroke="#d6dfee" stroke-width="0.9" opacity="0.3" />
-  <rect x="3" y="3" width="58" height="58" rx="5" fill="none" stroke="#05101f" stroke-width="1" opacity="0.5" />
+  <rect x="3.9" y="3.9" width="57.2" height="57.2" rx="4.5" fill="none" stroke="#f0e2c8" stroke-width="0.9" opacity="0.3" />
+  <rect x="3" y="3" width="58" height="58" rx="5" fill="none" stroke="#120c0c" stroke-width="1" opacity="0.5" />
 </svg>

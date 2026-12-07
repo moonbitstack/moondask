@@ -1,15 +1,9 @@
 (() => {
   const root = document.documentElement;
-  const THEME_KEY = "moondask.theme";
+  const THEME_KEY = "moondask.light";
   const TZ_KEY = "moondask.tz";
   const LANG_KEY = "moondask.lang";
   const nf = new Intl.NumberFormat("en");
-
-  /* --- scroll: the gauge at the edge of the stone ------------------------- */
-
-  const markScroll = () => root.classList.toggle("at-top", window.scrollY <= 0);
-  window.addEventListener("scroll", markScroll, { passive: true });
-  markScroll();
 
   /* --- light: four states, one timezone ----------------------------------- */
 
@@ -38,14 +32,14 @@
   const resolve = (mode, tz) => {
     if (mode === "light" || mode === "dark") return mode;
     if (mode === "scheduled") return hourIn(tz) >= 7 && hourIn(tz) < 19 ? "light" : "dark";
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
+      ? "light"
+      : "dark";
   };
 
   const THEME_WORDS = {
-    en: { system: "Auto", light: "Stone", dark: "Kiln", scheduled: "Timed" },
-    zh: { system: "随系统", light: "茶石", dark: "窑夜", scheduled: "按时" },
+    en: { system: "Auto", light: "Raw", dark: "Fired", scheduled: "Timed" },
+    zh: { system: "随系统", light: "素坯", dark: "窑变", scheduled: "按时" },
   };
 
   function applyTheme(mode, persist = true) {
@@ -96,66 +90,10 @@
   root.dataset.resolved = resolve(root.dataset.theme, sessionStorage.getItem(TZ_KEY) || localZone());
   root.lang = root.dataset.lang === "zh" ? "zh-CN" : "en";
 
-  /* --- the model behind the vessels --------------------------------------- */
+  /* --- the model behind the lab ------------------------------------------- */
 
   const model = { shards: 8, workers: 4 };
   let engine = null;
-
-  const SETTLE = "cubic-bezier(.22,.9,.24,1)";
-
-  function readWater(el, fill) {
-    const geom = (el.dataset.water || "").split(",").map(Number);
-    if (geom.length < 8) return;
-    const [min, max, cy0, cy1, ry0, ry1, rx0, rx1] = geom;
-    const t = Math.min(1, Math.max(0, (fill - min) / (max - min)));
-    const cy = cy0 + (cy1 - cy0) * t;
-    const ry = ry0 + (ry1 - ry0) * t;
-    const rx = rx0 + (rx1 - rx0) * t;
-    el.setAttribute("transform", `translate(0 ${cy.toFixed(1)})`);
-    el.querySelectorAll("[data-water-face], [data-water-edge]").forEach((face) => {
-      face.setAttribute("ry", ry.toFixed(1));
-      face.setAttribute("rx", rx.toFixed(1));
-    });
-    // Where the pour lands: on the surface of the dome, not on a fixed spot.
-    const reach = Math.sqrt(Math.max(0, 1 - ((120 * 120) / (rx * rx))));
-    const edge = -(ry * reach);
-    const ripple = el.querySelector("[data-ripple]");
-    if (ripple) ripple.setAttribute("transform", `translate(0 ${edge.toFixed(1)})`);
-    const bud = el.querySelector("[data-bud]");
-    if (bud) {
-      const x = bud.dataset.budX || "300";
-      bud.setAttribute("transform", `translate(${x} ${(-ry * 0.62).toFixed(1)})`);
-    }
-  }
-
-  function readCups(host, fills, proto) {
-    if (!host || !proto) return;
-    const want = fills.length;
-    while (host.childElementCount > want) host.removeChild(host.lastElementChild);
-    while (host.childElementCount < want) {
-      const node = proto.cloneNode(true);
-      node.removeAttribute("id");
-      host.appendChild(node);
-    }
-    const span = Number(host.dataset.span || 96);
-    const x0 = Number(host.dataset.x0 || 0);
-    [...host.children].forEach((cup, i) => {
-      const n = want > 1 ? i / (want - 1) : 0.5;
-      const x = x0 + (n - 0.5) * span * (want > 1 ? 1 : 0);
-      cup.setAttribute("transform", `translate(${x.toFixed(1)} ${host.dataset.y || 520})`);
-      const level = Math.min(1, Math.max(0, fills[i] / 100)) * 0.94 + 0.02;
-      const top = 5 + (1 - level) * 44;
-      const water = cup.querySelector("[data-cup-water]");
-      if (water) {
-        water.setAttribute("y", top.toFixed(1));
-        water.setAttribute("height", (56 - top).toFixed(1));
-      }
-      const lip = cup.querySelector("[data-cup-lip]");
-      if (lip) lip.setAttribute("cy", top.toFixed(1));
-      const num = cup.querySelector("[data-cup-num]");
-      if (num) num.textContent = String(fills[i]) + "%";
-    });
-  }
 
   const FIELD = {
     fillPct: (v) => String(v) + "%",
@@ -169,6 +107,18 @@
     micros: (v) => nf.format(v),
   };
 
+  function paintSlots(fills) {
+    const slots = document.querySelectorAll("[data-slot]");
+    slots.forEach((slot, i) => {
+      const bar = slot.querySelector("i");
+      const pct = fills && i < fills.length ? fills[i] : 0;
+      if (bar) bar.style.setProperty("--level", String(Math.round(pct)));
+      const echo = slot.querySelector("em");
+      if (echo) echo.textContent = String(Math.round(pct)) + "%";
+      slot.classList.toggle("is-idle", !(fills && i < fills.length));
+    });
+  }
+
   function paint(result) {
     document.querySelectorAll("[data-field]").forEach((el) => {
       const key = el.dataset.field;
@@ -176,19 +126,16 @@
       if (raw === undefined) return;
       el.textContent = (FIELD[key] || String)(raw);
     });
-    document.querySelectorAll("[data-water]").forEach((el) => readWater(el, result.fillPct));
-    const cups = document.getElementById("cups");
-    if (cups) readCups(cups, result.fills, document.getElementById("cup-proto"));
-    const levels = document.querySelectorAll("[data-levels]");
-    levels.forEach((el) => {
+    const trough = document.querySelector("[data-trough]");
+    if (trough) trough.style.setProperty("--level", String(result.fillPct));
+    paintSlots(result.fills);
+    document.querySelectorAll("[data-levels]").forEach((el) => {
       el.textContent = result.levelsText;
     });
-    const order = document.querySelectorAll("[data-order]");
-    order.forEach((el) => {
+    document.querySelectorAll("[data-order]").forEach((el) => {
       el.textContent = result.topoPreview;
     });
-    const badge = document.querySelectorAll("[data-spill]");
-    badge.forEach((el) => {
+    document.querySelectorAll("[data-spill]").forEach((el) => {
       el.textContent = result.fillPct > 99 ? "1" : "0";
     });
   }
@@ -275,7 +222,7 @@
     }
 
     if (window.matchMedia) {
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
         if ((root.dataset.theme || "system") === "system") applyTheme("system", false);
       });
     }
@@ -287,7 +234,7 @@
         try {
           await navigator.clipboard.writeText(el.textContent.trim());
           const was = btn.textContent;
-          btn.textContent = root.dataset.lang === "zh" ? "已拓下" : "Poured";
+          btn.textContent = root.dataset.lang === "zh" ? "已复制" : "Copied";
           setTimeout(() => {
             btn.textContent = was;
           }, 1400);

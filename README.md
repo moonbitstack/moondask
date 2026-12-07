@@ -5,9 +5,9 @@
 # moondask
 
 <p>
-<a href="https://moonbitstack.github.io/moondask/">Tea table</a> ·
+<a href="https://moonbitstack.github.io/moondask/">Overview</a> ·
 <a href="https://moonbitstack.github.io/moondask/guide.html">Guide</a> ·
-<a href="https://moonbitstack.github.io/moondask/lab.html">Pouring room</a> ·
+<a href="https://moonbitstack.github.io/moondask/lab.html">Lab</a> ·
 <a href="https://moonbitstack.github.io/moondask/api.html">API</a> ·
 <a href="https://mooncakes.io/docs/moonbitstack/moondask">mooncakes</a>
 </p>
@@ -178,7 +178,7 @@ test {
 ## In the browser
 
 `moondask/examples/browser` compiles the library to JavaScript and exports one function. The
-[pouring room](https://moonbitstack.github.io/moondask/lab.html) imports that module and shows what
+[lab](https://moonbitstack.github.io/moondask/lab.html) imports that module and shows what
 it returns: the levels the graph was planned into, the tasks a work-stealing pool drained, and a
 timed reduction. Nothing on the page recomputes any of it in hand-written JavaScript.
 
