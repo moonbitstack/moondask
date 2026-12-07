@@ -1,0 +1,693 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+
+:root {
+  --travertine: #eae1d2;
+  --travertine-light: #f4efe6;
+  --ash-wood: #f9f6f0;
+  --clay-deep: #142547;
+  --clay-mid: #1e3768;
+  --clay-satin: #2e508e;
+  --clay-rim: #6b8cc7;
+  --tea-jade: #6d9658;
+  --ink: #1a2436;
+  --ink-soft: #4e596d;
+  --ink-faint: #7b8494;
+  --stone-line: #d4c8b4;
+  --stone-line-strong: #9e8e76;
+  --code-clay: #132240;
+  --code-ink: #e8effa;
+  --font-serif: "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
+  --font-sans: "IBM Plex Sans", "Noto Serif SC", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html[data-resolved-theme="dark"] {
+  --travertine: #0d121c;
+  --travertine-light: #141c2b;
+  --ash-wood: #182234;
+  --clay-deep: #0b162c;
+  --clay-mid: #182d57;
+  --clay-satin: #294985;
+  --clay-rim: #7ea3e0;
+  --tea-jade: #94bd7b;
+  --ink: #ecf1f9;
+  --ink-soft: #aab7cc;
+  --ink-faint: #75849e;
+  --stone-line: #25334d;
+  --stone-line-strong: #465d85;
+  --code-clay: #080e1a;
+  --code-ink: #e8f0fc;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, button, input, textarea, select {
+  font-variant-ligatures: no-contextual;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  html::-webkit-scrollbar { width: 9px; height: 9px; }
+  html::-webkit-scrollbar-track { background: transparent; }
+  html::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 99px;
+    background-color: color-mix(in srgb, var(--clay-satin) 48%, transparent);
+  }
+  html.at-top::-webkit-scrollbar-thumb { background-color: transparent; }
+  pre::-webkit-scrollbar { width: 6px; height: 6px; }
+  pre::-webkit-scrollbar-track { background: transparent; }
+  pre::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--clay-rim) 45%, transparent);
+  }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--clay-satin) 48%, transparent) transparent;
+  }
+  html.at-top { scrollbar-color: transparent transparent; }
+}
+
+html {
+  background: var(--travertine);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse 80% 50% at 75% 15%, color-mix(in srgb, var(--travertine-light) 70%, transparent), transparent 65%),
+    var(--travertine);
+  position: relative;
+}
+
+/* Matte ceramic micro-grain overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.kiln-bar,
+.seal-kicker,
+.clay-btn,
+.exec-num {
+  user-select: none;
+}
+
+/* Matte Stoneware Tea-Table Header */
+.kiln-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--travertine) 90%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--stone-line);
+}
+
+.kiln-bar-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0.78rem 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.kiln-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.kiln-brand img {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+.kiln-brand-word {
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.kiln-nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.kiln-nav a {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  padding: 0.2rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+.kiln-nav a:hover,
+.kiln-nav a[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--clay-satin);
+}
+
+.kiln-ctls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  position: relative;
+}
+
+.clay-btn {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  background: var(--ash-wood);
+  color: var(--ink);
+  border: 1px solid var(--stone-line-strong);
+  padding: calc(0.3rem + 0.04em) 0.7rem calc(0.3rem - 0.04em);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.clay-btn:hover {
+  background: var(--clay-mid);
+  color: #f4f7fc;
+  border-color: var(--clay-mid);
+}
+
+.clay-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.kiln-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.55rem);
+  width: 242px;
+  background: var(--ash-wood);
+  border: 1px solid var(--stone-line-strong);
+  padding: 0.85rem;
+  box-shadow: 0 18px 40px rgba(15, 25, 45, 0.18);
+  display: none;
+  z-index: 50;
+}
+
+.kiln-pop.is-open {
+  display: block;
+}
+
+.k-pop-lbl {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 0.4rem;
+}
+
+.k-pop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.36rem;
+  margin-bottom: 0.7rem;
+}
+
+.k-opt {
+  font-size: 0.74rem;
+  padding: 0.34rem 0.42rem;
+  background: var(--travertine-light);
+  color: var(--ink-soft);
+  border: 1px solid var(--stone-line);
+  cursor: pointer;
+}
+
+.k-opt[aria-pressed="true"] {
+  background: var(--clay-mid);
+  color: #f5f8fd;
+  border-color: var(--clay-deep);
+}
+
+.k-tz {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.34rem 0.42rem;
+  background: var(--travertine-light);
+  color: var(--ink);
+  border: 1px solid var(--stone-line);
+}
+
+.tea-table-shell {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 1.75rem 4.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+/* Jianshui Matte Indigo Stoneware Hero Pedestal */
+.jianshui-hero {
+  margin-top: 1.8rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  background: var(--ash-wood);
+  border: 1px solid var(--stone-line-strong);
+  box-shadow: 0 24px 56px rgba(18, 30, 54, 0.1);
+}
+
+.hero-editorial {
+  padding: 2.8rem 2.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.seal-kicker {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-size: 0.86rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--clay-satin);
+  margin-bottom: 0.75rem;
+}
+
+.jianshui-h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2.2rem, 4.3vw, 3.45rem);
+  font-weight: 600;
+  line-height: 1.08;
+  margin: 0 0 1.1rem;
+}
+
+.jianshui-lede {
+  color: var(--ink-soft);
+  font-size: 1.02rem;
+  margin: 0 0 1.6rem;
+  max-width: 540px;
+}
+
+.clay-install {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--clay-deep);
+  color: #edf3fc;
+  border: 1px solid var(--clay-satin);
+  max-width: 100%;
+}
+
+.clay-install code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.clay-copy {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--clay-satin);
+  color: #ffffff;
+  border: 0;
+  padding: 0.26rem 0.6rem;
+  cursor: pointer;
+}
+
+.vessel-metrics {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--stone-line);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.vessel-metrics strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  line-height: 1.1;
+}
+
+.vessel-metrics span {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* Matte Indigo Pottery Tea-Pouring Stage (Ref Images 5, 7, 8, 9) */
+.pottery-alcove {
+  background: linear-gradient(155deg, #d8cbb6, #c6b69d);
+  border-left: 1px solid var(--stone-line-strong);
+  padding: 1.8rem 1.6rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+html[data-resolved-theme="dark"] .pottery-alcove {
+  background: linear-gradient(155deg, #101929, #090f1a);
+}
+
+.pottery-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.alcove-controls {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  font-size: 0.78rem;
+}
+
+.alcove-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.alcove-controls input[type="range"] {
+  accent-color: #1e3768;
+  width: 100%;
+}
+
+/* Live DAG Topological Levels & Executor Readout */
+.dag-pedestal {
+  margin-top: 2.8rem;
+  background: var(--ash-wood);
+  border: 1px solid var(--stone-line-strong);
+  padding: 1.7rem 2rem;
+}
+
+.pedestal-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid var(--stone-line);
+}
+
+.pedestal-head h2 {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  margin: 0;
+}
+
+.dag-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.clay-console {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  min-height: 176px;
+  background: var(--code-clay);
+  color: var(--code-ink);
+  border: 1px solid var(--clay-satin);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.56;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Executor Vessels Grid (4 Architectural Stoneware Tiles) */
+.executor-vessels {
+  margin-top: 2.8rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--stone-line-strong);
+  background: var(--ash-wood);
+}
+
+.vessel-tile {
+  padding: 1.55rem 1.35rem;
+  border-right: 1px solid var(--stone-line);
+  min-width: 0;
+}
+
+.vessel-tile:last-child {
+  border-right: 0;
+}
+
+.exec-num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--clay-satin);
+  margin-bottom: 0.45rem;
+}
+
+.vessel-tile h3 {
+  font-family: var(--font-serif);
+  font-size: 1.28rem;
+  margin: 0 0 0.45rem;
+}
+
+.vessel-tile p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+p code, li code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  background: var(--travertine-light);
+  border: 1px solid var(--stone-line);
+  padding: 0.08em 0.34em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Guide & API */
+.kiln-banner {
+  margin-top: 1.8rem;
+  padding: 2.1rem 2.2rem;
+  background: var(--clay-deep);
+  color: #eff4fc;
+  border: 1px solid var(--clay-satin);
+}
+
+.kiln-banner h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.5vw, 2.85rem);
+  margin: 0.25rem 0 0.5rem;
+}
+
+.kiln-cols {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+  gap: 2rem;
+  margin-top: 2rem;
+  align-items: start;
+}
+
+.kiln-toc {
+  position: sticky;
+  top: 4.8rem;
+  background: var(--ash-wood);
+  border: 1px solid var(--stone-line-strong);
+  padding: 1rem;
+}
+
+.kiln-toc h4 {
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--clay-satin);
+  margin: 0 0 0.55rem;
+}
+
+.kiln-toc a {
+  display: block;
+  padding: 0.3rem 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--stone-line);
+}
+
+.kiln-toc a:last-child {
+  border-bottom: 0;
+}
+
+.kiln-sec {
+  background: var(--ash-wood);
+  border: 1px solid var(--stone-line-strong);
+  padding: 1.6rem 1.8rem;
+  margin-bottom: 1.4rem;
+  min-width: 0;
+}
+
+.kiln-sec h2 {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  margin: 0 0 0.5rem;
+}
+
+pre.kiln-code {
+  margin: 0.9rem 0;
+  padding: 0.95rem 1.1rem;
+  background: var(--code-clay);
+  color: var(--code-ink);
+  border: 1px solid var(--clay-satin);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.kiln-search {
+  width: 100%;
+  padding: 0.64rem 0.95rem;
+  background: var(--ash-wood);
+  color: var(--ink);
+  border: 1px solid var(--stone-line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  margin-bottom: 1.3rem;
+}
+
+.decl-pottery {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--stone-line);
+}
+
+.decl-pottery:last-child {
+  border-bottom: 0;
+}
+
+.decl-sig {
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  background: var(--travertine-light);
+  border: 1px solid var(--stone-line);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.decl-doc {
+  margin: 0.42rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.91rem;
+}
+
+.kiln-footer {
+  margin-top: 3.4rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--stone-line-strong);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+
+.kiln-footer-links {
+  display: flex;
+  gap: 1.4rem;
+}
+
+@media (width <= 980px) {
+  .jianshui-hero,
+  .dag-split,
+  .kiln-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pottery-alcove {
+    border-left: 0;
+    border-top: 1px solid var(--stone-line-strong);
+  }
+  .executor-vessels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kiln-toc {
+    position: static;
+  }
+}
+
+@media (width <= 680px) {
+  .kiln-bar-inner {
+    padding: 0.65rem 0.95rem;
+    flex-wrap: wrap;
+  }
+  .kiln-nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--stone-line);
+  }
+  .tea-table-shell {
+    padding: 0 0.95rem 3rem;
+  }
+  .executor-vessels,
+  .alcove-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vessel-tile {
+    border-right: 0;
+    border-bottom: 1px solid var(--stone-line);
+  }
+  .hero-editorial,
+  .dag-pedestal,
+  .kiln-sec {
+    padding: 1.25rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -8,6 +8,7 @@ on:
       - "docs/**"
       - "src/**"
       - "scripts/**"
+      - "moon.mod"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
@@ -18,29 +19,52 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+  build:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - name: check api.json is up to date
+      - name: install moonbit
         run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: verify generated reference and snippets
+        run: |
+          moon update
+          moon info --target all
           python3 scripts/gen_api.py
-          git diff --exit-code docs/data/api.json
+          python3 scripts/check_snippets.py
+          git -c core.autocrlf=false diff --exit-code
 
-      - uses: actions/configure-pages@v5
+      - name: build browser engine
+        run: |
+          moon build --target js --release src/examples/browser
+          mkdir -p docs/engine
+          JS_OUT=$(find _build/js/release -path "*/examples/browser/browser.js" | head -n 1)
+          cp "$JS_OUT" docs/engine/moondask.js
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: configure pages
+        uses: actions/configure-pages@v6
+        with:
+          enablement: true
+
+      - name: upload site
+        uses: actions/upload-pages-artifact@v5
         with:
           path: docs
 
-      - id: deploy
+  deploy:
+    needs: build
+    runs-on: ubuntu-26.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
         uses: actions/deploy-pages@v5

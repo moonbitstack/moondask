@@ -1,4 +1,17 @@
+<div align="center">
+
+<img src="docs/assets/logo.svg" alt="moondask" width="80" height="80" />
+
 # moondask
+
+<p>
+<a href="https://moonbitstack.github.io/moondask/">Tea Table</a> ·
+<a href="https://moonbitstack.github.io/moondask/guide.html">Guide</a> ·
+<a href="https://moonbitstack.github.io/moondask/api.html">API</a> ·
+<a href="https://mooncakes.io/docs/moonbitstack/moondask">mooncakes</a>
+</p>
+
+</div>
 
 Task graphs and the executors that run them: a deterministic in-process scheduler, worker processes
 that cross a JSON boundary, and OpenMP-shaped C kernels behind a thread pool.

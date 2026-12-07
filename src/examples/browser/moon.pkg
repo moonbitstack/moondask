@@ -1,0 +1,10 @@
+import {
+  "moonbitstack/moondask",
+  "moonbitstack/moondask/tbb",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")

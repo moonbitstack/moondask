@@ -1,8 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="moondask">
-  <rect x="8" y="8" width="104" height="104" rx="20" fill="#d9cebe"/>
-  <ellipse cx="60" cy="86" rx="42" ry="12" fill="#182b52"/>
-  <path d="M24 54 Q24 88 60 88 Q96 88 96 54 Z" fill="#1f386b"/>
-  <ellipse cx="60" cy="54" rx="36" ry="9" fill="#2c4e8f"/>
-  <ellipse cx="60" cy="53" rx="32" ry="7" fill="#527ac2" opacity="0.72"/>
-  <path d="M36 52 Q60 48 84 52" fill="none" stroke="#dce8ff" stroke-width="1.8" opacity="0.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="moondask">
+  <title>moondask</title>
+  <defs>
+    <linearGradient id="dask-clay" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#365799"/>
+      <stop offset="52%" stop-color="#1f396d"/>
+      <stop offset="100%" stop-color="#112142"/>
+    </linearGradient>
+    <linearGradient id="dask-stream" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0f7ff"/>
+      <stop offset="60%" stop-color="#a8ccf5"/>
+      <stop offset="100%" stop-color="#6094d8"/>
+    </linearGradient>
+  </defs>
+  <!-- Silky laminar stream pouring smoothly from upper-left ("出水润如油") -->
+  <path d="M26 12 C48 16 62 36 60 64 C52 46 40 30 20 22 C20 16 22 13 26 12 Z" fill="url(#dask-stream)"/>
+  <!-- Convex surface-tension dome rising above the vessel rim ("水满而不溢") -->
+  <ellipse cx="64" cy="64" rx="42" ry="12" fill="url(#dask-stream)"/>
+  <!-- Floating green tea bud on the meniscus -->
+  <path d="M72 60 C78 56 85 57 88 61 C82 64 76 64 72 60 Z" fill="#8fb973"/>
+  <!-- Sculpted matte Jianshui Prussian-indigo stoneware bowl & saucer -->
+  <path d="M18 64 C18 94 38 106 64 106 C90 106 110 94 110 64 C94 72 34 72 18 64 Z" fill="url(#dask-clay)"/>
+  <path d="M26 108 C42 116 86 116 102 108 L94 116 C78 121 50 121 34 116 Z" fill="#294882"/>
 </svg>
