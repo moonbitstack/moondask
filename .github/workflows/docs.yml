@@ -42,6 +42,9 @@ jobs:
           python3 scripts/check_snippets.py
           git -c core.autocrlf=false diff --exit-code
 
+      - name: the pages keep the rules of the site
+        run: python3 scripts/check_site.py
+
       - name: build browser engine
         run: |
           moon build --target js --release src/examples/browser

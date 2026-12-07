@@ -82,6 +82,10 @@ jobs:
         if: runner.os == 'Linux'
         run: python3 scripts/check_snippets.py
 
+      - name: the pages keep the rules of the site
+        if: runner.os == 'Linux'
+        run: python3 scripts/check_site.py
+
   # The parallel kernels have three builds. The default one, on the thread pool, is covered by the
   # matrix above; this job builds them against OpenMP instead and runs the example, which says which
   # build it is and whether every thread count agrees with one thread.
