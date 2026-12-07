@@ -389,7 +389,7 @@ body.wall-tall { --stage: min(84vh, 800px); --wall-band: calc(min(84vh, 800px) *
   left: calc(50% - 50vw);
   right: calc(50% - 50vw);
   height: auto;
-  z-index: 0;
+  z-index: -1;
 }
 
 .hero-copy { padding-bottom: 1.8rem; position: relative; z-index: 3; }
@@ -921,6 +921,7 @@ p code, li code, td code {
 
 .lede-band {
   position: relative;
+  isolation: isolate;
   z-index: 1;
   max-width: var(--measure);
   margin: 0 auto;
@@ -1031,6 +1032,7 @@ p code, li code, td code {
     inset 0 1px 3px color-mix(in srgb, #000 12%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--rule) 90%, transparent);
 }
+.search::placeholder { color: var(--ink-soft); opacity: 0.85; }
 .search:focus { outline: 2px solid color-mix(in srgb, var(--clay) 40%, transparent); outline-offset: 2px; }
 .api-count { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-faint); }
 
@@ -1072,6 +1074,7 @@ p code, li code, td code {
 
 .room {
   position: relative;
+  isolation: isolate;
   z-index: 1;
   max-width: var(--measure);
   margin: 0 auto;

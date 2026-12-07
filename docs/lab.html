@@ -10,8 +10,6 @@
   <script src="./scripts/stoneware.js"></script>
 </head>
 <body class="wall-short">
-  <div class="wall"></div>
-
   <header class="shelf">
     <div class="shelf-in">
       <a class="mark" href="./" aria-label="moondask home">
@@ -50,6 +48,7 @@
 
   <main>
     <section class="room">
+      <div class="wall wall--in"></div>
       <div class="room-art">
         <svg viewBox="0 0 760 820" role="img" aria-label="A matte indigo bowl with a domed water surface, and a row of small cups on the same tray, each showing one worker's share of the queue">
           <defs>
@@ -135,16 +134,16 @@
           <path d="M533 215C520 244 511 278 508 308" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.7" />
 
           <!-- the water in the bowl -->
-          <g data-water="20,99,418,376,30,44,132,184" transform="translate(0 418)">
-            <ellipse data-water-face cx="330" cy="0" rx="132" ry="30" fill="url(#water)" />
-            <ellipse data-water-edge cx="330" cy="0" rx="132" ry="30" fill="none" stroke="#8aa6c8" stroke-width="3" opacity="0.55" />
+          <g data-water="20,99,418,376,30,44,132,184" transform="translate(0 377)">
+            <ellipse data-water-face cx="330" cy="0" rx="183" ry="44" fill="url(#water)" />
+            <ellipse data-water-edge cx="330" cy="0" rx="183" ry="44" fill="none" stroke="#8aa6c8" stroke-width="3" opacity="0.55" />
             <path data-water-glint d="M206 4C214 -14 248 -26 286 -28" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.72" />
             <path d="M204 12C218 24 250 30 286 32" fill="none" stroke="#08121f" stroke-width="7" stroke-linecap="round" opacity="0.24" filter="url(#soft5)" />
             <g data-ripple opacity="0.4" fill="none" stroke="#ffffff" stroke-width="1.5">
               <ellipse cx="170" cy="0" rx="15" ry="4.4" />
               <ellipse cx="170" cy="0" rx="28" ry="8" opacity="0.5" />
             </g>
-            <g data-bud data-bud-x="288" transform="translate(288 -24)">
+            <g data-bud data-bud-x="288" transform="translate(288 -27)">
               <path d="M0 0C13 -8 29 -6 36 4C24 11 9 8 0 0Z" fill="#8fb07a" />
               <path d="M4 3C15 0 26 5 31 12C20 12 9 9 4 3Z" fill="#6c8f5c" />
             </g>
