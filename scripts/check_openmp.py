@@ -44,7 +44,9 @@ def patched(text, flag, library):
         {"native": {"stub-cc-flags": flag, "stub-lib-deps": [library]}}
     )
     addition = f'  "native-stub": [ "kernel.c" ],\n  link: {link},'
-    return text.replace(STUB, addition, 1)
+    # A package that names its link flags also has to name its kind, which the
+    # toolchain started requiring after this script was written.
+    return text.replace(STUB, addition, 1).rstrip("\n") + '\npkgtype(kind: "library")\n'
 
 
 def linked(text, flag):
