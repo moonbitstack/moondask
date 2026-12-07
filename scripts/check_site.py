@@ -56,22 +56,22 @@ def declarations(text):
 
 
 def check_css(problems):
-    css = (DOCS / "styles" / "stoneware.css").read_text(encoding="utf-8")
+    css = (DOCS / "styles" / "clay.css").read_text(encoding="utf-8")
 
     for at_rules, selector, body in blocks(css):
         rules = declarations(body)
         radius = rules.get("border-radius", "")
         zero = radius in ("", "0", "0px") or radius.startswith("0 ")
         if not zero and ("border-left" in rules or "border-top" in rules):
-            problems.append(f"stoneware.css: {selector} pairs a one-sided border with a radius")
+            problems.append(f"clay.css: {selector} pairs a one-sided border with a radius")
 
         for name in ("scrollbar-width", "scrollbar-color"):
             if name in rules and not any("not selector(::-webkit-scrollbar)" in a for a in at_rules):
-                problems.append(f"stoneware.css: {selector} sets {name} outside the @supports guard")
+                problems.append(f"clay.css: {selector} sets {name} outside the @supports guard")
 
         columns = re.sub(r"minmax\([^()]*\)", "", rules.get("grid-template-columns", ""))
         if re.search(r"\d[\d.]*fr", columns):
-            problems.append(f"stoneware.css: {selector} has a bare fr column")
+            problems.append(f"clay.css: {selector} has a bare fr column")
 
     for needed in (
         "font-variant-ligatures: no-contextual",
@@ -79,9 +79,16 @@ def check_css(problems):
         "user-select: none",
         "-webkit-user-drag: none",
         "@media (width <= 860px)",
+        "background-blend-mode: soft-light",
+        "--edge-light",
+        "--recess-top",
     ):
         if needed not in css:
-            problems.append(f"stoneware.css: missing {needed}")
+            problems.append(f"clay.css: missing {needed}")
+
+    for gone in ("stoneware", "travertine", "ash-wood"):
+        if gone in css:
+            problems.append(f"clay.css: still refers to the retired {gone}")
 
 
 def check_page(name, problems):
@@ -97,8 +104,12 @@ def check_page(name, problems):
 
     need('<html lang="en">' in text, "does not declare the default language")
     need('rel="icon"' in text, "has no favicon")
-    need('href="./styles/stoneware.css"' in text, "does not load the sheet")
-    need('src="./scripts/stoneware.js"' in text, "does not load the script")
+    need('href="./styles/clay.css"' in text, "does not load the sheet")
+    need('src="./scripts/clay.js"' in text, "does not load the script")
+    need('class="rim"' in text, "has no rim: the header that holds the slab")
+    need('class="colophon' in text, "has no colophon")
+    for gone in ("stoneware", "travertine", "ash-wood", "cup", "bowl", "vessel"):
+        need(gone not in text.lower(), f"still carries the retired {gone}")
     need(REPO in text, "has no link back to the repository")
     need("<title>" in text and "</title>" in text, "has no title")
     need('name="viewport"' in text, "has no viewport tag")
