@@ -141,4 +141,43 @@ test "an empty or single-element vector is not a special case" {
     content="0",
   )
   inspect(@omp.monte_carlo_pi(0L, 1UL), content="0")
+  inspect(@omp.min(FixedArray::make(0, 0.0)), content="0")
+  inspect(@omp.max(FixedArray::make(0, 0.0)), content="0")
+  inspect(@omp.prefix_sum(FixedArray::make(0, 0.0)).length(), content="0")
+}
+
+///|
+test "min, max, fma, prefix_sum and sort match sequential baselines" {
+  let values = vector(20_000)
+  let b = vector(20_000)
+  let c = vector(20_000)
+  let want_min = @omp.min_serial(values)
+  let want_max = @omp.max_serial(values)
+  let want_fma = FixedArray::make(values.length(), 0.0)
+  @omp.fma_serial(values, b, c, want_fma)
+  let want_scan = @omp.prefix_sum_serial(values)
+  let want_sorted = values.copy()
+  @omp.sort_serial(want_sorted)
+  for threads in [1, 2, 4, @omp.available_threads()] {
+    for schedule in [@omp.Static, @omp.Dynamic(chunk=64), @omp.Guided] {
+      let knobs = @omp.Knobs::new(threads~, schedule~)
+      inspect(@omp.min(values, knobs~) == want_min, content="true")
+      inspect(@omp.max(values, knobs~) == want_max, content="true")
+      let got_fma = FixedArray::make(values.length(), 0.0)
+      @omp.fma(values, b, c, got_fma, knobs~)
+      inspect(got_fma == want_fma, content="true")
+      let got_scan = @omp.prefix_sum(values, knobs~)
+      let mut scan_ok = got_scan.length() == want_scan.length()
+      for i in 0..<want_scan.length() {
+        if !close(got_scan[i], want_scan[i]) {
+          scan_ok = false
+          break
+        }
+      }
+      inspect(scan_ok, content="true")
+      let got_sorted = values.copy()
+      @omp.sort(got_sorted, knobs~)
+      inspect(got_sorted == want_sorted, content="true")
+    }
+  }
 }

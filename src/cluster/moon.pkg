@@ -1,0 +1,29 @@
+// Discovery-backed work-stealing cluster executor using @moonsd.
+
+import {
+  "moonbitstack/moondask",
+  "moonbitstack/moonsd",
+  "moonbitlang/async",
+  "moonbitlang/core/bench",
+}
+
+#cfg(target = "native")
+import {
+  "moonbitstack/moondask/worker",
+  "moonbitlang/async/socket",
+}
+
+import {
+  "moonbitstack/moonsd/memory",
+  "moonbitstack/moondask/local",
+  "moonbitstack/moondask/kernels",
+} for "test"
+
+warnings = "-unused_package"
+
+options(
+  targets: {
+    "cluster_async_test.mbt": [ "native", "wasm", "js" ],
+    "tcp_test.mbt": [ "native" ],
+  },
+)

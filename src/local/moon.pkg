@@ -10,3 +10,9 @@ import {
 import {
   "moonbitstack/moonjson",
 } for "test"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "local_test.mbt": [ "native", "wasm", "js" ] },
+)

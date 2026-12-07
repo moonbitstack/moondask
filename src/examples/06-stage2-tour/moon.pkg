@@ -1,0 +1,15 @@
+pkgtype(kind: "executable")
+
+supported_targets = "native"
+
+import {
+  "moonbitstack/moondask",
+  "moonbitstack/moondask/tbb",
+  "moonbitstack/moondask/cluster",
+  "moonbitstack/moondask/actor",
+  "moonbitstack/moondask/mpi",
+  "moonbitstack/moondask/chunked",
+  "moonbitstack/moonsd",
+  "moonbitstack/moonsd/memory",
+  "moonbitlang/async",
+}

@@ -1,0 +1,68 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondask/actor"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moondask",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct ActorHandle {
+  id : String
+  system : ActorSystem
+}
+pub fn ActorHandle::call(Self, String, args? : @json.Json) -> @json.Json raise @moondask.Fault
+pub fn ActorHandle::cast(Self, String, args? : @json.Json) -> Unit raise @moondask.Fault
+pub fn ActorHandle::id(Self) -> String
+pub fn ActorHandle::stop(Self) -> Unit
+
+pub struct ActorPool {
+  system : ActorSystem
+  handles : Array[ActorHandle]
+  mut cursor : Int32
+}
+pub async fn ActorPool::map(Self, String, Array[@json.Json]) -> Array[@json.Json] raise @moondask.Fault
+pub fn ActorPool::new(ActorSystem, Int32, ActorSpec) -> Self
+pub fn ActorPool::size(Self) -> Int32
+pub fn ActorPool::stop_all(Self) -> Unit
+pub fn ActorPool::submit(Self, String, args? : @json.Json) -> @json.Json raise @moondask.Fault
+
+pub struct ActorSpec {
+  name : String
+  init : () -> @json.Json
+  methods : Map[String, (@json.Json, @json.Json) -> (@json.Json, @json.Json) raise]
+  policy : RestartPolicy
+}
+pub fn ActorSpec::new(String, () -> @json.Json, Map[String, (@json.Json, @json.Json) -> (@json.Json, @json.Json) raise], policy? : RestartPolicy) -> Self
+
+pub struct ActorSystem {
+  // private fields
+}
+pub fn ActorSystem::call(Self, String, String, args? : @json.Json) -> @json.Json raise @moondask.Fault
+pub fn ActorSystem::cast(Self, String, String, args? : @json.Json) -> Unit raise @moondask.Fault
+pub fn ActorSystem::ids(Self) -> Array[String]
+pub fn ActorSystem::new() -> Self
+pub fn ActorSystem::restarts(Self, String) -> Int32
+pub fn ActorSystem::spawn(Self, ActorSpec, id? : String) -> ActorHandle
+pub fn ActorSystem::state(Self, String) -> @json.Json?
+pub fn ActorSystem::stop(Self, String) -> Unit
+pub impl ActorTransport for ActorSystem
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RestartPolicy {
+  Never
+  OneForOne(max_restarts~ : Int32)
+}
+
+// Type aliases
+pub type MethodFn = (@json.Json, @json.Json) -> (@json.Json, @json.Json) raise
+
+// Traits
+pub(open) trait ActorTransport {
+  async fn invoke(Self, String, String, @json.Json) -> @json.Json raise @moondask.Fault
+}

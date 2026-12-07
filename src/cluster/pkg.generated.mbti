@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondask/cluster"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moondask",
+  "moonbitstack/moonsd",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Cluster {
+  discovery : &@moonsd.Discovery
+  service : String
+  transport : &Transport
+  retries : Int32
+  mut last_stats : ClusterStats
+}
+pub async fn Cluster::gather(Self, @moondask.Graph, keys~ : Array[String]) -> Array[@json.Json] raise @moondask.Fault
+pub fn Cluster::label(Self) -> String
+pub async fn Cluster::map(Self, Array[@json.Json], name~ : String) -> Array[@json.Json] raise @moondask.Fault
+pub fn Cluster::new(&@moonsd.Discovery, service~ : String, transport~ : &Transport, retries? : Int32) -> Self
+pub async fn Cluster::run(Self, @moondask.Graph, cancel? : @moondask.Cancel) -> @moondask.Outcome raise @moondask.Fault
+pub fn Cluster::stats(Self) -> ClusterStats
+pub impl @moondask.Executor for Cluster
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ClusterStats {
+  dispatches : Int32
+  steals : Int32
+  retries : Int32
+  per_worker : Map[String, Int32]
+}
+pub fn ClusterStats::empty() -> Self
+
+pub struct InProcessTransport {
+  registries : Map[String, @moondask.Registry]
+  failed : Map[String, Bool]
+  delays_ms : Map[String, Int32]
+}
+pub fn InProcessTransport::new() -> Self
+pub fn InProcessTransport::register(Self, String, @moondask.Registry) -> Unit
+pub fn InProcessTransport::set_delay(Self, String, Int32) -> Unit
+pub fn InProcessTransport::set_failed(Self, String, Bool) -> Unit
+pub impl Transport for InProcessTransport
+
+// Type aliases
+
+// Traits
+pub(open) trait Transport {
+  async fn call(Self, @moonsd.Endpoint, @moondask.Request) -> @moondask.Reply raise @moondask.Fault
+}

@@ -1,0 +1,45 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondask/chunked"
+
+import {
+  "moonbitlang/core/json",
+  "moonbitstack/moondask",
+  "moonbitstack/moonvec",
+}
+
+// Values
+pub fn register(@moondask.Registry) -> Unit
+
+// Errors
+
+// Types and methods
+pub struct ChunkedArray {
+  chunks : Array[@moonvec.NDArray]
+  chunk_size : Int32
+  total_len : Int32
+  dtype : @moonvec.DType
+}
+pub async fn ChunkedArray::add(Self, Self, &@moondask.Executor) -> Self raise @moondask.Fault
+pub fn ChunkedArray::arange(start~ : Double, stop~ : Double, step? : Double, chunk_size~ : Int32, dtype? : @moonvec.DType) -> Self raise @moondask.Fault
+pub fn ChunkedArray::chunk(Self, Int32) -> @moonvec.NDArray?
+pub async fn ChunkedArray::dot(Self, Self, &@moondask.Executor) -> Double raise @moondask.Fault
+pub fn ChunkedArray::from_array(Array[Double], chunk_size~ : Int32, dtype? : @moonvec.DType) -> Self raise @moondask.Fault
+pub fn ChunkedArray::from_ndarray(@moonvec.NDArray, chunk_size~ : Int32) -> Self raise @moondask.Fault
+pub fn ChunkedArray::len(Self) -> Int32
+pub async fn ChunkedArray::map_blocks(Self, String, &@moondask.Executor, extra_args? : @json.Json) -> Self raise @moondask.Fault
+pub async fn ChunkedArray::max(Self, &@moondask.Executor) -> Double raise @moondask.Fault
+pub async fn ChunkedArray::mean(Self, &@moondask.Executor) -> Double raise @moondask.Fault
+pub async fn ChunkedArray::min(Self, &@moondask.Executor) -> Double raise @moondask.Fault
+pub async fn ChunkedArray::mul(Self, Self, &@moondask.Executor) -> Self raise @moondask.Fault
+pub fn ChunkedArray::num_chunks(Self) -> Int32
+pub fn ChunkedArray::ones(Int32, chunk_size~ : Int32, dtype? : @moonvec.DType) -> Self raise @moondask.Fault
+pub fn ChunkedArray::rechunk(Self, Int32) -> Self raise @moondask.Fault
+pub async fn ChunkedArray::scale(Self, Double, &@moondask.Executor) -> Self raise @moondask.Fault
+pub async fn ChunkedArray::sub(Self, Self, &@moondask.Executor) -> Self raise @moondask.Fault
+pub async fn ChunkedArray::sum(Self, &@moondask.Executor) -> Double raise @moondask.Fault
+pub fn ChunkedArray::to_ndarray(Self) -> @moonvec.NDArray raise @moondask.Fault
+pub fn ChunkedArray::zeros(Int32, chunk_size~ : Int32, dtype? : @moonvec.DType) -> Self raise @moondask.Fault
+
+// Type aliases
+
+// Traits

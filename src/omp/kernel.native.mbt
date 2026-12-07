@@ -36,6 +36,34 @@ extern "C" fn c_axpy(
 extern "C" fn c_monte_carlo_pi(samples : Int64, seed : UInt64) -> Double = "moondask_monte_carlo_pi"
 
 ///|
+#borrow(values)
+extern "C" fn c_min(values : FixedArray[Double]) -> Double = "moondask_min"
+
+///|
+#borrow(values)
+extern "C" fn c_max(values : FixedArray[Double]) -> Double = "moondask_max"
+
+///|
+#borrow(a, b, c, out)
+extern "C" fn c_fma(
+  a : FixedArray[Double],
+  b : FixedArray[Double],
+  c : FixedArray[Double],
+  out : FixedArray[Double],
+) -> Unit = "moondask_fma"
+
+///|
+#borrow(values, out)
+extern "C" fn c_prefix_sum(
+  values : FixedArray[Double],
+  out : FixedArray[Double],
+) -> Unit = "moondask_prefix_sum"
+
+///|
+#borrow(values)
+extern "C" fn c_sort(values : FixedArray[Double]) -> Unit = "moondask_sort"
+
+///|
 extern "C" fn c_set_threads(threads : Int32) -> Unit = "moondask_set_threads"
 
 ///|
@@ -145,4 +173,45 @@ pub fn monte_carlo_pi(
 ) -> Double {
   adjust(knobs)
   c_monte_carlo_pi(samples, seed)
+}
+
+///|
+pub fn min(values : FixedArray[Double], knobs~ : Knobs = knobs) -> Double {
+  adjust(knobs)
+  c_min(values)
+}
+
+///|
+pub fn max(values : FixedArray[Double], knobs~ : Knobs = knobs) -> Double {
+  adjust(knobs)
+  c_max(values)
+}
+
+///|
+pub fn fma(
+  a : FixedArray[Double],
+  b : FixedArray[Double],
+  c : FixedArray[Double],
+  out : FixedArray[Double],
+  knobs~ : Knobs = knobs,
+) -> Unit {
+  adjust(knobs)
+  c_fma(a, b, c, out)
+}
+
+///|
+pub fn prefix_sum(
+  values : FixedArray[Double],
+  knobs~ : Knobs = knobs,
+) -> FixedArray[Double] {
+  adjust(knobs)
+  let out = FixedArray::make(values.length(), 0.0)
+  c_prefix_sum(values, out)
+  out
+}
+
+///|
+pub fn sort(values : FixedArray[Double], knobs~ : Knobs = knobs) -> Unit {
+  adjust(knobs)
+  c_sort(values)
 }

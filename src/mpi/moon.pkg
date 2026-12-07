@@ -1,0 +1,13 @@
+// mpi4py-style point-to-point and collective communication over pluggable Fabric.
+
+import {
+  "moonbitstack/moondask",
+  "moonbitlang/async",
+  "moonbitlang/async/aqueue",
+}
+
+warnings = "-unused_package"
+
+options(
+  targets: { "mpi_async_test.mbt": [ "native", "wasm", "js" ] },
+)

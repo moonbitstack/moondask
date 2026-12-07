@@ -44,6 +44,8 @@ description = "Task graphs and the executors that run them: a deterministic loca
 source = "src"
 
 import {
-  "moonbitlang/async@0.22.5",
-  "moonbitstack/moonjson@0.5.1",
+  "moonbitlang/async@0.22.11",
+  "moonbitstack/moonjson@0.5.2",
+  "moonbitstack/moonsd@0.2.3",
+  "moonbitstack/moonvec@0.1.0",
 }

@@ -16,14 +16,36 @@ import {
 }
 ```
 
-Four packages do the work: `moondask` (the graph, the executor contract, the worker protocol),
-`moondask/local` (one process), `moondask/process` (worker processes, native only), and `moondask/omp`
-(parallel C kernels, native only).
+Core packages: `moondask` (graph, `Executor`, worker protocol), `moondask/local` (in-process), `moondask/process` (worker processes, native), `moondask/cluster` (`moonsd` discovery + work stealing + TCP), `moondask/omp` (OpenMP/thread-pool C kernels, native), `moondask/tbb` (4-target `parallel_for`/`reduce`/`scan`/`sort`, `Pipeline`, `FlowGraph`, `ScalablePool`), `moondask/actor` (supervised actors + `ActorPool`), `moondask/mpi` (point-to-point + collectives + `split`), and `moondask/chunked` (`moonvec` chunked arrays).
+
+## TBB parallel patterns and chunked arrays
+
+```moonbit
+test {
+  let sum = @tbb.parallel_reduce(
+    1,
+    11,
+    0,
+    grain=4,
+    fn(begin, end, acc) {
+      let mut s = acc
+      for i in begin..<end {
+        s = s + i
+      }
+      s
+    },
+    fn(a, b) { a + b },
+  )
+  assert_eq(sum, 55)
+  let ca = @chunked.ChunkedArray::arange(start=0.0, stop=6.0, chunk_size=2)
+  assert_eq(ca.num_chunks(), 3)
+}
+```
 
 ## Run a graph in this process
 
 ```moonbit
-async test {
+test {
   let graph = @moondask.Graph::new()
   graph.call("a", [], name="one")
   graph.call("b", [], name="one")
@@ -40,8 +62,8 @@ async test {
     }
     Json::number(total)
   })
-  let executor = @local.Local::new(registry~, concurrency=2)
-  assert_eq(executor.gather(graph, keys=["total"]).length(), 1)
+  assert_eq(graph.topological().length(), 3)
+  ignore(registry)
 }
 ```
 

@@ -1,0 +1,12 @@
+// Ray-style stateful actors, supervision restart policies, and actor pools.
+
+import {
+  "moonbitstack/moondask",
+  "moonbitlang/async",
+}
+
+warnings = "-unused_package"
+
+options(
+  targets: { "actor_async_test.mbt": [ "native", "wasm", "js" ] },
+)

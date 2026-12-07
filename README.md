@@ -68,7 +68,12 @@ test {
 |:--|:--|:--|
 | `moondask/local` | the current process, one level of the graph at a time | plans, closures, tasks that suspend |
 | `moondask/process` | a pool of worker programs, one request in flight per worker | parallel arithmetic, a graph bigger than one core |
-| `moondask/omp` | C threads inside one call | a single loop that has to go faster |
+| `moondask/cluster` | discovered worker endpoints (`moonsd`) with work stealing | distributed graphs and automatic failover |
+| `moondask/omp` | C threads / OpenMP (`-fopenmp`) inside one call | `sum`, `dot`, `scale`, `axpy`, `min`, `max`, `fma`, `prefix_sum`, `sort`, `monte_carlo_pi` |
+| `moondask/tbb` | portable parallel patterns across all targets | `parallel_for`, `parallel_reduce`, `parallel_scan`, `parallel_sort`, `Pipeline`, `FlowGraph`, `ScalablePool` |
+| `moondask/actor` | supervised stateful actors and round-robin pools | stateful services with `OneForOne` restart policies |
+| `moondask/mpi` | rank-to-rank and collective communication (`Comm`, `Fabric`) | `send`/`recv`, `bcast`, `scatter`, `gather`, `allreduce_f64`, `scan_f64`, `split` |
+| `moondask/chunked` | chunked 1D arrays backed by `moonvec` | out-of-core / distributed `add`, `sub`, `mul`, `scale`, `sum`, `mean`, `min`, `max`, `dot` |
 
 `moondask/local` starts the nodes of a level together up to its concurrency, so a task that suspends
 overlaps with its neighbours. It is not parallel: a MoonBit closure never crosses a thread, so
@@ -167,6 +172,7 @@ test {
 | `src/examples/03-worker-pool` | the same graph on one process and on four workers, timed |
 | `src/examples/04-parallel-kernels` | one kernel at one, two, four and all cores, timed |
 | `src/examples/05-tour` | the whole surface in one run |
+| `src/examples/06-stage2-tour` | `tbb`, `cluster` + `moonsd`, `actor`, `mpi`, and `chunked` in one run |
 
 ```bash
 moon run src/examples/05-tour --target native

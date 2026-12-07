@@ -1,0 +1,2 @@
+// TBB-style parallel patterns (ranges, work-stealing deque, parallel_for/reduce/scan/sort,
+// pipeline, flow graph, and scalable object pool), portable across all four targets.

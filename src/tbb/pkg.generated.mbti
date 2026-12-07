@@ -1,0 +1,111 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondask/tbb"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn parallel_for(Int32, Int32, grain? : Int32, (Int32, Int32) -> Unit) -> Unit
+
+pub fn parallel_for_2d(Int32, Int32, row_grain? : Int32, col_grain? : Int32, (Range2D) -> Unit) -> Unit
+
+pub fn[T] parallel_reduce(Int32, Int32, T, grain? : Int32, (Int32, Int32, T) -> T, (T, T) -> T) -> T
+
+pub fn[T] parallel_scan(Array[T], T, (T, T) -> T, inclusive? : Bool, grain? : Int32) -> Array[T]
+
+pub fn[T] parallel_sort(Array[T], cmp~ : (T, T) -> Int32, grain? : Int32) -> Unit
+
+// Errors
+
+// Types and methods
+pub struct Deque[T] {
+  items : Array[T]
+}
+pub fn[T] Deque::is_empty(Self[T]) -> Bool
+pub fn[T] Deque::length(Self[T]) -> Int32
+pub fn[T] Deque::new() -> Self[T]
+pub fn[T] Deque::pop_bottom(Self[T]) -> T?
+pub fn[T] Deque::push_bottom(Self[T], T) -> Unit
+pub fn[T] Deque::steal_top(Self[T]) -> T?
+
+pub struct FlowGraph[T] {
+  // private fields
+}
+pub fn[T] FlowGraph::add_broadcast(Self[T]) -> NodeId
+pub fn[T] FlowGraph::add_buffer(Self[T]) -> NodeId
+pub fn[T] FlowGraph::add_function(Self[T], (T) -> T) -> NodeId
+pub fn[T] FlowGraph::add_join(Self[T], (T, T) -> T) -> NodeId
+pub fn[T] FlowGraph::add_limiter(Self[T], limit~ : Int32) -> NodeId
+pub fn[T] FlowGraph::connect(Self[T], NodeId, NodeId) -> Unit
+pub fn[T] FlowGraph::drain(Self[T], NodeId) -> Array[T]
+pub fn[T] FlowGraph::new() -> Self[T]
+pub fn[T] FlowGraph::run_all(Self[T]) -> Unit
+pub fn[T] FlowGraph::try_put(Self[T], NodeId, T) -> Bool
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) struct NodeId(Int32)
+
+pub struct Pipeline[T] {
+  stages : Array[Stage[T]]
+  mut processed_count : Int32
+  mut dropped_count : Int32
+}
+pub fn[T] Pipeline::add_stage(Self[T], String, StageMode, (T) -> T?) -> Unit
+pub fn[T] Pipeline::dropped(Self[T]) -> Int32
+pub fn[T] Pipeline::new() -> Self[T]
+pub fn[T] Pipeline::processed(Self[T]) -> Int32
+pub fn[T] Pipeline::run(Self[T], Array[T]) -> Array[T]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Range1D {
+  start : Int32
+  stop : Int32
+  grain : Int32
+}
+pub fn Range1D::is_divisible(Self) -> Bool
+pub fn Range1D::len(Self) -> Int32
+pub fn Range1D::new(Int32, Int32, grain? : Int32) -> Self
+pub fn Range1D::split(Self) -> (Self, Self)?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Range2D {
+  rows : Range1D
+  cols : Range1D
+}
+pub fn Range2D::is_divisible(Self) -> Bool
+pub fn Range2D::new(Range1D, Range1D) -> Self
+pub fn Range2D::split(Self) -> (Self, Self)?
+
+pub struct ScalablePool[T] {
+  factory : () -> T
+  free : Array[T]
+  mut active_count : Int32
+  mut created_count : Int32
+  mut reused_count : Int32
+}
+pub fn[T] ScalablePool::acquire(Self[T]) -> T
+pub fn[T] ScalablePool::created(Self[T]) -> Int32
+pub fn[T] ScalablePool::in_use(Self[T]) -> Int32
+pub fn[T] ScalablePool::new(() -> T) -> Self[T]
+pub fn[T] ScalablePool::pooled(Self[T]) -> Int32
+pub fn[T] ScalablePool::release(Self[T], T) -> Unit
+pub fn[T] ScalablePool::reused(Self[T]) -> Int32
+
+pub struct Stage[T] {
+  name : String
+  mode : StageMode
+  filter : (T) -> T?
+}
+pub fn[T] Stage::new(String, StageMode, (T) -> T?) -> Self[T]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StageMode {
+  SerialInOrder
+  SerialOutOfOrder
+  Parallel
+}
+
+// Type aliases
+
+// Traits

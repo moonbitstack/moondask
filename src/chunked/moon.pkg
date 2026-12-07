@@ -1,0 +1,20 @@
+// Chunked 1D arrays backed by moonbitstack/moonvec and executed over any @moondask.Executor.
+
+import {
+  "moonbitstack/moondask",
+  "moonbitstack/moonvec",
+}
+
+import {
+  "moonbitstack/moondask/local",
+  "moonbitstack/moondask/cluster",
+  "moonbitstack/moonsd",
+  "moonbitstack/moonsd/memory",
+  "moonbitlang/async",
+} for "test"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "chunked_async_test.mbt": [ "native", "wasm", "js" ] },
+)

@@ -346,10 +346,12 @@ static void pool_run(moondask_range_fn fn, void *ctx, int64_t total) {
 typedef struct {
   const double *a;
   const double *b;
+  const double *c;
   double *out;
   double alpha;
   uint64_t seed;
   double partial[MOONDASK_MAX_THREADS];
+  int32_t seen_ext[MOONDASK_MAX_THREADS];
   int64_t hits[MOONDASK_MAX_THREADS];
 } moondask_ctx_t;
 
@@ -405,6 +407,48 @@ static void pi_range(void *raw, int32_t tid, int64_t begin, int64_t end) {
     }
   }
   ctx->hits[tid] += hits;
+}
+
+static void min_range(void *raw, int32_t tid, int64_t begin, int64_t end) {
+  moondask_ctx_t *ctx = (moondask_ctx_t *)raw;
+  if (begin >= end) {
+    return;
+  }
+  double best = ctx->a[begin];
+  for (int64_t i = begin + 1; i < end; i++) {
+    if (ctx->a[i] < best) {
+      best = ctx->a[i];
+    }
+  }
+  if (!ctx->seen_ext[tid] || best < ctx->partial[tid]) {
+    ctx->partial[tid] = best;
+    ctx->seen_ext[tid] = 1;
+  }
+}
+
+static void max_range(void *raw, int32_t tid, int64_t begin, int64_t end) {
+  moondask_ctx_t *ctx = (moondask_ctx_t *)raw;
+  if (begin >= end) {
+    return;
+  }
+  double best = ctx->a[begin];
+  for (int64_t i = begin + 1; i < end; i++) {
+    if (ctx->a[i] > best) {
+      best = ctx->a[i];
+    }
+  }
+  if (!ctx->seen_ext[tid] || best > ctx->partial[tid]) {
+    ctx->partial[tid] = best;
+    ctx->seen_ext[tid] = 1;
+  }
+}
+
+static void fma_range(void *raw, int32_t tid, int64_t begin, int64_t end) {
+  moondask_ctx_t *ctx = (moondask_ctx_t *)raw;
+  (void)tid;
+  for (int64_t i = begin; i < end; i++) {
+    ctx->out[i] = ctx->a[i] * ctx->b[i] + ctx->c[i];
+  }
 }
 
 #endif
@@ -567,4 +611,388 @@ double moondask_monte_carlo_pi(int64_t samples, uint64_t seed) {
   }
   return 4.0 * (double)hits / (double)samples;
 #endif
+}
+
+double moondask_min(double *values) {
+  int32_t len = Moonbit_array_length(values);
+  if (len <= 0) {
+    return 0.0;
+  }
+#if defined(_OPENMP)
+  prepare_omp();
+#if _OPENMP >= 201107
+  double best = values[0];
+  int32_t i;
+#if _OPENMP >= 200805
+#pragma omp parallel for schedule(runtime) reduction(min : best)
+#else
+#pragma omp parallel for reduction(min : best)
+#endif
+  for (i = 0; i < len; i++) {
+    if (values[i] < best) {
+      best = values[i];
+    }
+  }
+  return best;
+#else
+  double partial[MOONDASK_MAX_THREADS];
+  int32_t seen[MOONDASK_MAX_THREADS];
+  memset(seen, 0, sizeof(seen));
+#pragma omp parallel
+  {
+    int32_t tid = omp_get_thread_num();
+    int32_t i;
+    double local_best = values[0];
+    int32_t has = 0;
+#pragma omp for
+    for (i = 0; i < len; i++) {
+      if (!has || values[i] < local_best) {
+        local_best = values[i];
+        has = 1;
+      }
+    }
+    if (tid < MOONDASK_MAX_THREADS && has) {
+      partial[tid] = local_best;
+      seen[tid] = 1;
+    }
+  }
+  double best = values[0];
+  for (int32_t t = 0; t < MOONDASK_MAX_THREADS; t++) {
+    if (seen[t] && partial[t] < best) {
+      best = partial[t];
+    }
+  }
+  return best;
+#endif
+#else
+  moondask_ctx_t ctx;
+  memset(&ctx, 0, sizeof(ctx));
+  ctx.a = values;
+  pool_run(min_range, &ctx, len);
+  double best = values[0];
+  for (int32_t i = 0; i < MOONDASK_MAX_THREADS; i++) {
+    if (ctx.seen_ext[i] && ctx.partial[i] < best) {
+      best = ctx.partial[i];
+    }
+  }
+  return best;
+#endif
+}
+
+double moondask_max(double *values) {
+  int32_t len = Moonbit_array_length(values);
+  if (len <= 0) {
+    return 0.0;
+  }
+#if defined(_OPENMP)
+  prepare_omp();
+#if _OPENMP >= 201107
+  double best = values[0];
+  int32_t i;
+#if _OPENMP >= 200805
+#pragma omp parallel for schedule(runtime) reduction(max : best)
+#else
+#pragma omp parallel for reduction(max : best)
+#endif
+  for (i = 0; i < len; i++) {
+    if (values[i] > best) {
+      best = values[i];
+    }
+  }
+  return best;
+#else
+  double partial[MOONDASK_MAX_THREADS];
+  int32_t seen[MOONDASK_MAX_THREADS];
+  memset(seen, 0, sizeof(seen));
+#pragma omp parallel
+  {
+    int32_t tid = omp_get_thread_num();
+    int32_t i;
+    double local_best = values[0];
+    int32_t has = 0;
+#pragma omp for
+    for (i = 0; i < len; i++) {
+      if (!has || values[i] > local_best) {
+        local_best = values[i];
+        has = 1;
+      }
+    }
+    if (tid < MOONDASK_MAX_THREADS && has) {
+      partial[tid] = local_best;
+      seen[tid] = 1;
+    }
+  }
+  double best = values[0];
+  for (int32_t t = 0; t < MOONDASK_MAX_THREADS; t++) {
+    if (seen[t] && partial[t] > best) {
+      best = partial[t];
+    }
+  }
+  return best;
+#endif
+#else
+  moondask_ctx_t ctx;
+  memset(&ctx, 0, sizeof(ctx));
+  ctx.a = values;
+  pool_run(max_range, &ctx, len);
+  double best = values[0];
+  for (int32_t i = 0; i < MOONDASK_MAX_THREADS; i++) {
+    if (ctx.seen_ext[i] && ctx.partial[i] > best) {
+      best = ctx.partial[i];
+    }
+  }
+  return best;
+#endif
+}
+
+void moondask_fma(double *a, double *b, double *c, double *out) {
+  int32_t len = Moonbit_array_length(a);
+  int32_t lb = Moonbit_array_length(b);
+  int32_t lc = Moonbit_array_length(c);
+  int32_t lo = Moonbit_array_length(out);
+  if (lb < len) len = lb;
+  if (lc < len) len = lc;
+  if (lo < len) len = lo;
+  if (len <= 0) {
+    return;
+  }
+#if defined(_OPENMP)
+  int32_t i;
+  prepare_omp();
+#if _OPENMP >= 201307
+#pragma omp parallel for simd schedule(runtime)
+#elif _OPENMP >= 200805
+#pragma omp parallel for schedule(runtime)
+#else
+#pragma omp parallel for
+#endif
+  for (i = 0; i < len; i++) {
+    out[i] = a[i] * b[i] + c[i];
+  }
+#else
+  moondask_ctx_t ctx;
+  memset(&ctx, 0, sizeof(ctx));
+  ctx.a = a;
+  ctx.b = b;
+  ctx.c = c;
+  ctx.out = out;
+  pool_run(fma_range, &ctx, len);
+#endif
+}
+
+typedef struct {
+  const double *in;
+  double *out;
+  int32_t len;
+  int32_t blocks;
+  double totals[MOONDASK_MAX_THREADS];
+  double offsets[MOONDASK_MAX_THREADS];
+  int32_t phase;
+} moondask_scan_ctx_t;
+
+#if !defined(_OPENMP)
+static void scan_range(void *raw, int32_t tid, int64_t begin, int64_t end) {
+  moondask_scan_ctx_t *ctx = (moondask_scan_ctx_t *)raw;
+  if (ctx->phase == 0) {
+    double acc = 0.0;
+    for (int64_t i = begin; i < end; i++) {
+      acc += ctx->in[i];
+      ctx->out[i] = acc;
+    }
+    ctx->totals[tid] = acc;
+  } else {
+    double off = ctx->offsets[tid];
+    for (int64_t i = begin; i < end; i++) {
+      ctx->out[i] += off;
+    }
+  }
+}
+#endif
+
+void moondask_prefix_sum(double *values, double *out) {
+  int32_t len = Moonbit_array_length(values);
+  int32_t lo = Moonbit_array_length(out);
+  if (lo < len) {
+    len = lo;
+  }
+  if (len <= 0) {
+    return;
+  }
+  int32_t threads = moondask_threads();
+  if (threads <= 1 || len < 64) {
+    double acc = 0.0;
+    for (int32_t i = 0; i < len; i++) {
+      acc += values[i];
+      out[i] = acc;
+    }
+    return;
+  }
+#if defined(_OPENMP)
+  prepare_omp();
+  double totals[MOONDASK_MAX_THREADS];
+  double offsets[MOONDASK_MAX_THREADS];
+  memset(totals, 0, sizeof(totals));
+  memset(offsets, 0, sizeof(offsets));
+#pragma omp parallel
+  {
+    int32_t tid = omp_get_thread_num();
+    int32_t nt = omp_get_num_threads();
+    if (nt > MOONDASK_MAX_THREADS) {
+      nt = MOONDASK_MAX_THREADS;
+    }
+    if (tid < nt) {
+      int64_t begin = (int64_t)len * tid / nt;
+      int64_t end = (int64_t)len * (tid + 1) / nt;
+      double acc = 0.0;
+      for (int64_t i = begin; i < end; i++) {
+        acc += values[i];
+        out[i] = acc;
+      }
+      totals[tid] = acc;
+    }
+#pragma omp barrier
+#pragma omp single
+    {
+      double run = 0.0;
+      for (int32_t t = 0; t < nt; t++) {
+        offsets[t] = run;
+        run += totals[t];
+      }
+    }
+    if (tid > 0 && tid < nt) {
+      int64_t begin = (int64_t)len * tid / nt;
+      int64_t end = (int64_t)len * (tid + 1) / nt;
+      double off = offsets[tid];
+      for (int64_t i = begin; i < end; i++) {
+        out[i] += off;
+      }
+    }
+  }
+#else
+  int32_t saved_sched = g_schedule;
+  g_schedule = 0; /* static split so Pass 1 and Pass 2 share identical boundaries */
+  moondask_scan_ctx_t ctx;
+  memset(&ctx, 0, sizeof(ctx));
+  ctx.in = values;
+  ctx.out = out;
+  ctx.len = len;
+  ctx.phase = 0;
+  pool_run(scan_range, &ctx, len);
+  double run = 0.0;
+  for (int32_t t = 0; t < MOONDASK_MAX_THREADS; t++) {
+    ctx.offsets[t] = run;
+    run += ctx.totals[t];
+  }
+  ctx.phase = 1;
+  pool_run(scan_range, &ctx, len);
+  g_schedule = saved_sched;
+#endif
+}
+
+static int cmp_double_asc(const void *a, const void *b) {
+  double da = *(const double *)a;
+  double db = *(const double *)b;
+  if (da < db) return -1;
+  if (da > db) return 1;
+  return 0;
+}
+
+static void merge_runs(double *arr, double *tmp, int32_t left, int32_t mid,
+                       int32_t right) {
+  int32_t i = left, j = mid, k = left;
+  while (i < mid && j < right) {
+    if (arr[i] <= arr[j]) {
+      tmp[k++] = arr[i++];
+    } else {
+      tmp[k++] = arr[j++];
+    }
+  }
+  while (i < mid) {
+    tmp[k++] = arr[i++];
+  }
+  while (j < right) {
+    tmp[k++] = arr[j++];
+  }
+  memcpy(arr + left, tmp + left, (size_t)(right - left) * sizeof(double));
+}
+
+typedef struct {
+  double *values;
+  int32_t len;
+  int32_t parts;
+} moondask_sort_ctx_t;
+
+#if !defined(_OPENMP)
+static void sort_range(void *raw, int32_t tid, int64_t begin, int64_t end) {
+  moondask_sort_ctx_t *ctx = (moondask_sort_ctx_t *)raw;
+  (void)tid;
+  if (end > begin) {
+    qsort(ctx->values + begin, (size_t)(end - begin), sizeof(double),
+          cmp_double_asc);
+  }
+}
+#endif
+
+void moondask_sort(double *values) {
+  int32_t len = Moonbit_array_length(values);
+  if (len <= 1) {
+    return;
+  }
+  int32_t threads = moondask_threads();
+  if (threads <= 1 || len < 256) {
+    qsort(values, (size_t)len, sizeof(double), cmp_double_asc);
+    return;
+  }
+  int32_t parts = threads > MOONDASK_MAX_THREADS ? MOONDASK_MAX_THREADS : threads;
+  if (parts > len) {
+    parts = len;
+  }
+#if defined(_OPENMP)
+  prepare_omp();
+#pragma omp parallel
+  {
+    int32_t tid = omp_get_thread_num();
+    int32_t nt = omp_get_num_threads();
+    if (tid < nt) {
+      int32_t begin = (int32_t)((int64_t)len * tid / nt);
+      int32_t end = (int32_t)((int64_t)len * (tid + 1) / nt);
+      if (end > begin) {
+        qsort(values + begin, (size_t)(end - begin), sizeof(double),
+              cmp_double_asc);
+      }
+    }
+  }
+  parts = moondask_threads();
+  if (parts > MOONDASK_MAX_THREADS) parts = MOONDASK_MAX_THREADS;
+#else
+  int32_t saved_sched = g_schedule;
+  g_schedule = 0;
+  moondask_sort_ctx_t ctx;
+  ctx.values = values;
+  ctx.len = len;
+  ctx.parts = parts;
+  pool_run(sort_range, &ctx, len);
+  parts = g_pool.threads;
+  g_schedule = saved_sched;
+#endif
+  double *tmp = (double *)malloc((size_t)len * sizeof(double));
+  if (!tmp) {
+    qsort(values, (size_t)len, sizeof(double), cmp_double_asc);
+    return;
+  }
+  int32_t bounds[MOONDASK_MAX_THREADS + 1];
+  for (int32_t t = 0; t <= parts; t++) {
+    bounds[t] = (int32_t)((int64_t)len * t / parts);
+  }
+  for (int32_t step = 1; step < parts; step *= 2) {
+    for (int32_t left = 0; left + step < parts; left += step * 2) {
+      int32_t mid = left + step;
+      int32_t right = left + step * 2;
+      if (right > parts) {
+        right = parts;
+      }
+      merge_runs(values, tmp, bounds[left], bounds[mid], bounds[right]);
+    }
+  }
+  free(tmp);
 }

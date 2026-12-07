@@ -1,0 +1,70 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondask/mpi"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moondask",
+}
+
+// Values
+pub fn apply_reduce(ReduceOp, Array[Double], Array[Double]) -> Array[Double] raise @moondask.Fault
+
+pub fn decode_f64(Bytes) -> Array[Double] raise @moondask.Fault
+
+pub fn encode_f64(Array[Double]) -> Bytes
+
+// Errors
+
+// Types and methods
+pub struct Comm {
+  fabric : &Fabric
+  my_rank : Int32
+  world_ranks : Array[Int32]
+  tag_base : Int32
+}
+pub async fn Comm::allgather(Self, Bytes) -> Array[Bytes] raise @moondask.Fault
+pub async fn Comm::allreduce_f64(Self, Array[Double], ReduceOp) -> Array[Double] raise @moondask.Fault
+pub async fn Comm::alltoall(Self, Array[Bytes]) -> Array[Bytes] raise @moondask.Fault
+pub async fn Comm::barrier(Self) -> Unit raise @moondask.Fault
+pub async fn Comm::bcast(Self, Int32, Bytes) -> Bytes raise @moondask.Fault
+pub async fn Comm::gather(Self, Int32, Bytes) -> Array[Bytes] raise @moondask.Fault
+pub fn Comm::rank(Self) -> Int32
+pub async fn Comm::recv(Self, src? : Int32, tag? : Int32) -> Envelope raise @moondask.Fault
+pub async fn Comm::reduce_f64(Self, Int32, Array[Double], ReduceOp) -> Array[Double] raise @moondask.Fault
+pub async fn Comm::scan_f64(Self, Array[Double], ReduceOp) -> Array[Double] raise @moondask.Fault
+pub async fn Comm::scatter(Self, Int32, Array[Bytes]) -> Bytes raise @moondask.Fault
+pub async fn Comm::send(Self, Int32, Bytes, tag? : Int32) -> Unit raise @moondask.Fault
+pub async fn Comm::sendrecv(Self, Int32, Bytes, src? : Int32, send_tag? : Int32, recv_tag? : Int32) -> Envelope raise @moondask.Fault
+pub fn Comm::size(Self) -> Int32
+pub async fn Comm::split(Self, Int32, key? : Int32) -> Self? raise @moondask.Fault
+pub fn Comm::world(&Fabric, Int32) -> Array[Self]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Envelope {
+  src : Int32
+  dst : Int32
+  tag : Int32
+  payload : Bytes
+}
+
+pub struct MemoryFabric {
+  // private fields
+}
+pub fn MemoryFabric::new(Int32) -> Self
+pub impl Fabric for MemoryFabric
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ReduceOp {
+  Sum
+  Prod
+  Min
+  Max
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait Fabric {
+  async fn send(Self, Envelope) -> Unit raise @moondask.Fault
+  async fn recv(Self, Int32, src? : Int32, tag? : Int32) -> Envelope raise @moondask.Fault
+}
