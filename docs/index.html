@@ -78,13 +78,25 @@
       <div class="glowpool"></div>
       <div class="wrap">
         <div class="hero-mill">
+          <div class="hero-copy">
             <p class="kicker" data-en="Jianshui purple clay, fired indigo · task graphs for MoonBit" data-zh="建水紫陶 · 靛蓝窑变 · MoonBit 任务图">Jianshui purple clay · task graphs for MoonBit</p>
-        <h1><span data-en="Cut the plan once." data-zh="图只刻一次，">Cut the plan once.</span> <em data-en="Run it anywhere." data-zh="在哪儿跑都行。">Run it anywhere.</em></h1>
-        <p class="lede" data-en="Describe the work once: keys, what each one reads, what it does. Then hand the same plan to any executor — one process, a pool of workers, a cluster that finds itself. Queues fill to their bound and the run stays bounded." data-zh="一份计算图，先成图：键、依赖、它做什么。再交给任意执行器——单进程、工作进程池、或自行发现的集群。队列涨到上限就停，运行始终有界。">Describe the work once: keys, what each one reads, what it does. Then hand the same plan to any executor — one process, a pool of workers, a cluster that finds itself. Queues fill to their bound and the run stays bounded.</p>
-        <div class="groove">
-          <code id="install">moon add moonbitstack/moondask</code>
-          <button class="tap" type="button" data-copy="#install" data-en="Copy" data-zh="复制">Copy</button>
-        </div>
+            <h1><span data-en="Cut the plan once." data-zh="图只刻一次，">Cut the plan once.</span> <em data-en="Run it anywhere." data-zh="在哪儿跑都行。">Run it anywhere.</em></h1>
+            <p class="lede" data-en="Describe the work once: keys, what each one reads, what it does. Then hand the same plan to any executor — one process, a pool of workers, a cluster that finds itself. Queues fill to their bound and the run stays bounded." data-zh="一份计算图，先成图：键、依赖、它做什么。再交给任意执行器——单进程、工作进程池、或自行发现的集群。队列涨到上限就停，运行始终有界。">Describe the work once: keys, what each one reads, what it does. Then hand the same plan to any executor — one process, a pool of workers, a cluster that finds itself. Queues fill to their bound and the run stays bounded.</p>
+            <div class="groove">
+              <code id="install">moon add moonbitstack/moondask</code>
+              <button class="tap" type="button" data-copy="#install" data-en="Copy" data-zh="复制">Copy</button>
+            </div>
+          </div>
+          <svg class="hero-dag" viewBox="0 0 260 220" aria-hidden="true" focusable="false">
+            <path class="dag-arc" d="M62 56C94 56 96 42 128 42M62 56C94 56 96 112 128 112M164 42C194 42 196 76 220 76M164 112C194 112 196 76 220 76"/>
+            <rect class="dag-node" x="18" y="38" width="44" height="36" rx="8"/>
+            <rect class="dag-node" x="128" y="24" width="36" height="36" rx="8"/>
+            <rect class="dag-node dag-node--lit" x="128" y="94" width="36" height="36" rx="8"/>
+            <rect class="dag-node" x="216" y="58" width="32" height="36" rx="8"/>
+            <line class="dag-rule" x1="18" y1="162" x2="248" y2="162"/>
+            <rect class="dag-track" x="18" y="176" width="230" height="12" rx="6"/>
+            <rect class="dag-fill" x="20" y="178" width="142" height="8" rx="4"/>
+          </svg>
         </div>
         <div class="tally">
           <div><strong id="m-ver">v0.0.1</strong><span data-en="Kiln firing" data-zh="窑次">Kiln firing</span></div>
