@@ -42,10 +42,10 @@
         <span class="mark-name">moondask</span>
       </a>
       <nav class="nav" aria-label="Primary">
-        <a href="./">Overview</a>
-        <a href="./guide.html">Guide</a>
-        <a href="./lab.html">Lab</a>
-        <a href="./api.html" aria-current="page">API</a>
+        <a href="./" data-en="Overview" data-zh="概览">Overview</a>
+        <a href="./guide.html" data-en="Guide" data-zh="指南">Guide</a>
+        <a href="./lab.html" data-en="Lab" data-zh="实验室">Lab</a>
+        <a href="./api.html" aria-current="page" data-en="API" data-zh="接口">API</a>
       </nav>
       <div class="controls">
         <button class="tap" id="theme-open" type="button" aria-label="Light">
@@ -53,14 +53,14 @@
           <span id="theme-label">Auto</span>
         </button>
         <div class="pop" id="theme-pop" role="dialog" aria-label="Light and timezone">
-          <p class="pop-label">Light</p>
+          <p class="pop-label" data-en="Light" data-zh="光线">Light</p>
           <div class="pop-grid">
-            <button class="pop-opt" type="button" data-theme-opt="system">Auto</button>
-            <button class="pop-opt" type="button" data-theme-opt="light">Raw</button>
-            <button class="pop-opt" type="button" data-theme-opt="dark">Fired</button>
-            <button class="pop-opt" type="button" data-theme-opt="scheduled">Timed</button>
+            <button class="pop-opt" type="button" data-theme-opt="system" data-en="Auto" data-zh="随系统">Auto</button>
+            <button class="pop-opt" type="button" data-theme-opt="light" data-en="Raw" data-zh="素坯">Raw</button>
+            <button class="pop-opt" type="button" data-theme-opt="dark" data-en="Fired" data-zh="窑变">Fired</button>
+            <button class="pop-opt" type="button" data-theme-opt="scheduled" data-en="Timed" data-zh="按时">Timed</button>
           </div>
-          <p class="pop-label">Timezone</p>
+          <p class="pop-label" data-en="Timezone" data-zh="时区">Timezone</p>
           <select class="pop-tz" id="tz" aria-label="Timezone"></select>
         </div>
         <button class="tap" id="lang" type="button">中文</button>
