@@ -10,9 +10,9 @@ fn echoing() -> @moondask.Registry {
       "deps": Json::object(inputs.deps),
     })
   })
-  registry.add("boom", fn(_inputs) raise { raise @moondask.Fault::Stopped })
+  registry.add("boom", fn(_inputs) raise { raise @moondask.Broken::Stopped })
   registry.add("end", fn(_inputs) raise {
-    raise @moondask.Fault::Aborted(reason="test")
+    raise @moondask.Broken::Aborted(reason="test")
   })
   registry
 }

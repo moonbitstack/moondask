@@ -54,7 +54,7 @@ fn add_task(inputs : @moondask.Inputs) -> Json raise {
 ///|
 /// End the worker process, without unwinding anything.
 fn abort_task(_inputs : @moondask.Inputs) -> Json raise {
-  raise @moondask.Fault::Aborted(reason="the task asked to end its worker")
+  raise @moondask.Broken::Aborted(reason="the task asked to end its worker")
 }
 
 ///|
@@ -62,7 +62,7 @@ fn abort_task(_inputs : @moondask.Inputs) -> Json raise {
 /// a retry has something to succeed at.
 fn fragile_task(inputs : @moondask.Inputs) -> Json raise {
   if inputs.attempt <= 1 {
-    raise @moondask.Fault::Aborted(reason="the first attempt ends its worker")
+    raise @moondask.Broken::Aborted(reason="the first attempt ends its worker")
   }
   Json::string("survived")
 }

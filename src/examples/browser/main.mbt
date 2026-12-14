@@ -3,7 +3,7 @@
 /// top of each, and a single reduction that reads them all.
 fn build_plan(
   chunks : Int32,
-) -> (Int32, Array[Array[String]], Array[String]) raise @moondask.Fault {
+) -> (Int32, Array[Array[String]], Array[String]) raise {
   let g = @moondask.Graph::new()
   let mapped : Array[String] = []
   let mut i = 0
@@ -74,7 +74,7 @@ pub fn simulate_vessel(chunks : Int32, workers : Int32) -> String {
       (
         Json::object({
           "ok": Json::boolean(false),
-          "error": Json::string(f.message()),
+          "error": Json::string(@moondask.describe(f)),
         }) : Json).stringify()
     Ok((total_nodes, levels, topo)) => {
       // One deque per level, drained by the pool. The counts are the real

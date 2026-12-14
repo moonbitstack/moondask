@@ -75,7 +75,7 @@
     <section class="lede-band">
       <div class="wrap">
         <div>
-          <p class="kicker kicker--value">v0.0.1 · 11 packages · 258 declarations</p>
+          <p class="kicker kicker--value">v0.1.0 · 12 packages · 294 declarations</p>
           <h1 data-en="Every declaration, cut and filled." data-zh="每一条声明，
 刻而后填。">Every declaration, cut and filled.</h1>
         </div>
@@ -92,10 +92,11 @@
         <a href="#pkg-chunked"><span>moondask/chunked</span><i>22</i></a>
         <a href="#pkg-cluster"><span>moondask/cluster</span><i>17</i></a>
         <a href="#pkg-kernels"><span>moondask/kernels</span><i>4</i></a>
+        <a href="#pkg-laws"><span>moondask/laws</span><i>4</i></a>
         <a href="#pkg-local"><span>moondask/local</span><i>10</i></a>
-        <a href="#pkg-mpi"><span>moondask/mpi</span><i>26</i></a>
-        <a href="#pkg-omp"><span>moondask/omp</span><i>18</i></a>
-        <a href="#pkg-root"><span>moondask</span><i>81</i></a>
+        <a href="#pkg-mpi"><span>moondask/mpi</span><i>31</i></a>
+        <a href="#pkg-omp"><span>moondask/omp</span><i>24</i></a>
+        <a href="#pkg-root"><span>moondask</span><i>102</i></a>
         <a href="#pkg-process"><span>moondask/process</span><i>—</i></a>
         <a href="#pkg-tbb"><span>moondask/tbb</span><i>50</i></a>
         <a href="#pkg-worker"><span>moondask/worker</span><i>4</i></a>
@@ -103,7 +104,7 @@
         <div>
           <div class="api-tools">
             <input class="search" id="search" type="search" placeholder="Filter by name, type or package" data-ph-en="Filter by name, type or package" data-ph-zh="按名称、类型或子包筛选" aria-label="Filter declarations" />
-            <span class="api-count" id="shown">258 shown</span>
+            <span class="api-count" id="shown">294 shown</span>
           </div>
                 <section class="pkg-group" data-pkg="moonbitstack/moondask/actor" id="pkg-actor">
         <div class="pkg-head"><h2>moonbitstack/moondask/actor</h2><span>26 items</span></div>
@@ -115,10 +116,10 @@
           <p class="decl-doc">Handle to a spawned actor.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn ActorHandle::call(Self, String, args? : @json.Json) -&gt; @json.Json raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn ActorHandle::call(Self, String, args? : @json.Json) -&gt; @json.Json raise</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn ActorHandle::cast(Self, String, args? : @json.Json) -&gt; Unit raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn ActorHandle::cast(Self, String, args? : @json.Json) -&gt; Unit raise</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ActorHandle::id(Self) -&gt; String</pre>
@@ -135,7 +136,7 @@
           <p class="decl-doc">Round-robin pool of homogeneous actors (Ray `ActorPool` equivalent).</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ActorPool::map(Self, String, Array[@json.Json]) -&gt; Array[@json.Json] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ActorPool::map(Self, String, Array[@json.Json]) -&gt; Array[@json.Json]</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ActorPool::new(ActorSystem, Int32, ActorSpec) -&gt; Self</pre>
@@ -147,7 +148,7 @@
           <pre class="decl-sig" data-nocheck>pub fn ActorPool::stop_all(Self) -&gt; Unit</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn ActorPool::submit(Self, String, args? : @json.Json) -&gt; @json.Json raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn ActorPool::submit(Self, String, args? : @json.Json) -&gt; @json.Json raise</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct ActorSpec {
@@ -168,10 +169,10 @@
           <p class="decl-doc">In-process actor supervisor and registry.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn ActorSystem::call(Self, String, String, args? : @json.Json) -&gt; @json.Json raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn ActorSystem::call(Self, String, String, args? : @json.Json) -&gt; @json.Json raise</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn ActorSystem::cast(Self, String, String, args? : @json.Json) -&gt; Unit raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn ActorSystem::cast(Self, String, String, args? : @json.Json) -&gt; Unit raise</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ActorSystem::ids(Self) -&gt; Array[String]</pre>
@@ -208,7 +209,7 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(open) trait ActorTransport {
-  async fn invoke(Self, String, String, @json.Json) -&gt; @json.Json raise @moondask.Fault
+  async fn invoke(Self, String, String, @json.Json) -&gt; @json.Json
 }</pre>
           <p class="decl-doc">Transport contract for invoking an actor method by actor ID.</p>
         </div>
@@ -229,64 +230,64 @@
           <p class="decl-doc">A 1D array partitioned into fixed-size `@moonvec.NDArray` chunks for parallel and distributed graph execution.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::add(Self, Self, &amp;@moondask.Executor) -&gt; Self raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::add(Self, Self, &amp;@moondask.Executor) -&gt; Self</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::arange(start~ : Double, stop~ : Double, step? : Double, chunk_size~ : Int32, dtype? : @moonvec.DType) -&gt; Self raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::arange(start~ : Double, stop~ : Double, step? : Double, chunk_size~ : Int32, dtype? : @moonvec.DType) -&gt; Self raise</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::chunk(Self, Int32) -&gt; @moonvec.NDArray?</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::dot(Self, Self, &amp;@moondask.Executor) -&gt; Double raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::dot(Self, Self, &amp;@moondask.Executor) -&gt; Double</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::from_array(Array[Double], chunk_size~ : Int32, dtype? : @moonvec.DType) -&gt; Self raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::from_array(Array[Double], chunk_size~ : Int32, dtype? : @moonvec.DType) -&gt; Self raise</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::from_ndarray(@moonvec.NDArray, chunk_size~ : Int32) -&gt; Self raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::from_ndarray(@moonvec.NDArray, chunk_size~ : Int32) -&gt; Self raise</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::len(Self) -&gt; Int32</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::map_blocks(Self, String, &amp;@moondask.Executor, extra_args? : @json.Json) -&gt; Self raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::map_blocks(Self, String, &amp;@moondask.Executor, extra_args? : @json.Json) -&gt; Self</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::max(Self, &amp;@moondask.Executor) -&gt; Double raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::max(Self, &amp;@moondask.Executor) -&gt; Double</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::mean(Self, &amp;@moondask.Executor) -&gt; Double raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::mean(Self, &amp;@moondask.Executor) -&gt; Double</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::min(Self, &amp;@moondask.Executor) -&gt; Double raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::min(Self, &amp;@moondask.Executor) -&gt; Double</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::mul(Self, Self, &amp;@moondask.Executor) -&gt; Self raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::mul(Self, Self, &amp;@moondask.Executor) -&gt; Self</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::num_chunks(Self) -&gt; Int32</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::ones(Int32, chunk_size~ : Int32, dtype? : @moonvec.DType) -&gt; Self raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::ones(Int32, chunk_size~ : Int32, dtype? : @moonvec.DType) -&gt; Self raise</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::rechunk(Self, Int32) -&gt; Self raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::rechunk(Self, Int32) -&gt; Self raise</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::scale(Self, Double, &amp;@moondask.Executor) -&gt; Self raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::scale(Self, Double, &amp;@moondask.Executor) -&gt; Self</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::sub(Self, Self, &amp;@moondask.Executor) -&gt; Self raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::sub(Self, Self, &amp;@moondask.Executor) -&gt; Self</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::sum(Self, &amp;@moondask.Executor) -&gt; Double raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::sum(Self, &amp;@moondask.Executor) -&gt; Double</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::to_ndarray(Self) -&gt; @moonvec.NDArray raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::to_ndarray(Self) -&gt; @moonvec.NDArray raise</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::zeros(Int32, chunk_size~ : Int32, dtype? : @moonvec.DType) -&gt; Self raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::zeros(Int32, chunk_size~ : Int32, dtype? : @moonvec.DType) -&gt; Self raise</pre>
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/cluster" id="pkg-cluster">
@@ -302,19 +303,19 @@
           <p class="decl-doc">Work-stealing cluster executor backed by `@moonsd.Discovery`.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Cluster::gather(Self, @moondask.Graph, keys~ : Array[String]) -&gt; Array[@json.Json] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Cluster::gather(Self, @moondask.Graph, keys~ : Array[String]) -&gt; Array[@json.Json]</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Cluster::label(Self) -&gt; String</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Cluster::map(Self, Array[@json.Json], name~ : String) -&gt; Array[@json.Json] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Cluster::map(Self, Array[@json.Json], name~ : String) -&gt; Array[@json.Json]</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Cluster::new(&amp;@moonsd.Discovery, service~ : String, transport~ : &amp;Transport, retries? : Int32) -&gt; Self</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Cluster::run(Self, @moondask.Graph, cancel? : @moondask.Cancel) -&gt; @moondask.Outcome raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Cluster::run(Self, @moondask.Graph, cancel? : @moondask.Cancel) -&gt; @moondask.Outcome</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Cluster::stats(Self) -&gt; ClusterStats</pre>
@@ -360,7 +361,7 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(open) trait Transport {
-  async fn call(Self, @moonsd.Endpoint, @moondask.Request) -&gt; @moondask.Reply raise @moondask.Fault
+  async fn call(Self, @moonsd.Endpoint, @moondask.Request) -&gt; @moondask.Reply
 }</pre>
           <p class="decl-doc">Transport contract for dispatching a serialized task request to a discovered worker endpoint.</p>
         </div>
@@ -384,6 +385,25 @@
           <p class="decl-doc">The sum of `sin(i)` for `i` in `[start, start + count)`. The terms stand in for a chunk of a real array: the work grows with `count`, and two chunks added together give the same total as one range, so the sum can be cut up any way an executor likes.</p>
         </div>
       </section>
+      <section class="pkg-group" data-pkg="moonbitstack/moondask/laws" id="pkg-laws">
+        <div class="pkg-head"><h2>moonbitstack/moondask/laws</h2><span>4 items</span></div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn clamp_threads(Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Clamp a requested thread count into `[1, max_threads]`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ring_next_rank(Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Return the next rank in a ring of `world` ranks.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ring_prev_rank(Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Return the previous rank in a ring of `world` ranks.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn tile_byte_offset(Int32, Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Compute the exclusive end byte offset of a non-overlapping tile slice.</p>
+        </div>
+      </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/local" id="pkg-local">
         <div class="pkg-head"><h2>moonbitstack/moondask/local</h2><span>10 items</span></div>
         <div class="decl">
@@ -398,13 +418,13 @@
           <p class="decl-doc">How many tasks of a level run at once.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Local::gather(Self, @moondask.Graph, keys~ : Array[String]) -&gt; Array[@json.Json] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Local::gather(Self, @moondask.Graph, keys~ : Array[String]) -&gt; Array[@json.Json]</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Local::label(Self) -&gt; String</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Local::map(Self, Array[@json.Json], name~ : String) -&gt; Array[@json.Json] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Local::map(Self, Array[@json.Json], name~ : String) -&gt; Array[@json.Json]</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Local::new(registry? : @moondask.Registry, concurrency? : Int32) -&gt; Self</pre>
@@ -415,7 +435,7 @@
           <p class="decl-doc">The registry the executor looks names up in.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Local::run(Self, @moondask.Graph, cancel? : @moondask.Cancel) -&gt; @moondask.Outcome raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Local::run(Self, @moondask.Graph, cancel? : @moondask.Cancel) -&gt; @moondask.Outcome</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub impl @moondask.Executor for Local</pre>
@@ -426,13 +446,17 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/mpi" id="pkg-mpi">
-        <div class="pkg-head"><h2>moonbitstack/moondask/mpi</h2><span>26 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/mpi</h2><span>31 items</span></div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn apply_reduce(ReduceOp, Array[Double], Array[Double]) -&gt; Array[Double] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn apply_reduce(ReduceOp, Array[Double], Array[Double]) -&gt; Array[Double] raise</pre>
           <p class="decl-doc">Elementwise reduction across two `Array[Double]` slices.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn decode_f64(Bytes) -&gt; Array[Double] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn apply_reduce_slice(ReduceOp, @moonvec.DType, @slice.MutByteSlice, BytesView) -&gt; Unit raise</pre>
+          <p class="decl-doc">Elementwise in-place reduction directly on `acc` from `incoming` bytes for `dtype`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn decode_f64(Bytes) -&gt; Array[Double] raise</pre>
           <p class="decl-doc">Decode IEEE-754 little-endian `Bytes` to `Array[Double]`.</p>
         </div>
         <div class="decl">
@@ -449,49 +473,61 @@
           <p class="decl-doc">MPI communicator bound to a rank and world-rank mapping.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::allgather(Self, Bytes) -&gt; Array[Bytes] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::allgather(Self, Bytes) -&gt; Array[Bytes]</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::allreduce_f64(Self, Array[Double], ReduceOp) -&gt; Array[Double] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::allreduce_f64(Self, Array[Double], ReduceOp) -&gt; Array[Double]</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::alltoall(Self, Array[Bytes]) -&gt; Array[Bytes] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::allreduce_ring(Self, @slice.MutByteSlice, @moonvec.DType, ReduceOp) -&gt; Unit</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::barrier(Self) -&gt; Unit raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::allreduce_slice(Self, @slice.MutByteSlice, @moonvec.DType, ReduceOp) -&gt; Unit</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::bcast(Self, Int32, Bytes) -&gt; Bytes raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::alltoall(Self, Array[Bytes]) -&gt; Array[Bytes]</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::gather(Self, Int32, Bytes) -&gt; Array[Bytes] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::barrier(Self) -&gt; Unit</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::bcast(Self, Int32, Bytes) -&gt; Bytes</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::bcast_slice(Self, Int32, @slice.MutByteSlice) -&gt; Unit</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::gather(Self, Int32, Bytes) -&gt; Array[Bytes]</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Comm::rank(Self) -&gt; Int32</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::recv(Self, src? : Int32, tag? : Int32) -&gt; Envelope raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::recv(Self, src? : Int32, tag? : Int32) -&gt; Envelope</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::reduce_f64(Self, Int32, Array[Double], ReduceOp) -&gt; Array[Double] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::reduce_f64(Self, Int32, Array[Double], ReduceOp) -&gt; Array[Double]</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::scan_f64(Self, Array[Double], ReduceOp) -&gt; Array[Double] raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::reduce_scatter(Self, @slice.MutByteSlice, @slice.MutByteSlice, @moonvec.DType, ReduceOp) -&gt; Unit</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::scatter(Self, Int32, Array[Bytes]) -&gt; Bytes raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::scan_f64(Self, Array[Double], ReduceOp) -&gt; Array[Double]</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::send(Self, Int32, Bytes, tag? : Int32) -&gt; Unit raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::scatter(Self, Int32, Array[Bytes]) -&gt; Bytes</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::sendrecv(Self, Int32, Bytes, src? : Int32, send_tag? : Int32, recv_tag? : Int32) -&gt; Envelope raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::send(Self, Int32, Bytes, tag? : Int32) -&gt; Unit</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::sendrecv(Self, Int32, Bytes, src? : Int32, send_tag? : Int32, recv_tag? : Int32) -&gt; Envelope</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Comm::size(Self) -&gt; Int32</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Comm::split(Self, Int32, key? : Int32) -&gt; Self? raise @moondask.Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::split(Self, Int32, key? : Int32) -&gt; Self?</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Comm::world(&amp;Fabric, Int32) -&gt; Array[Self]</pre>
@@ -528,16 +564,20 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(open) trait Fabric {
-  async fn send(Self, Envelope) -&gt; Unit raise @moondask.Fault
-  async fn recv(Self, Int32, src? : Int32, tag? : Int32) -&gt; Envelope raise @moondask.Fault
+  async fn send(Self, Envelope) -&gt; Unit
+  async fn recv(Self, Int32, src? : Int32, tag? : Int32) -&gt; Envelope
 }</pre>
           <p class="decl-doc">Transport fabric for MPI-style rank-to-rank message passing.</p>
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/omp" id="pkg-omp">
-        <div class="pkg-head"><h2>moonbitstack/moondask/omp</h2><span>18 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/omp</h2><span>24 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn axpy_serial(Double, FixedArray[Double], FixedArray[Double]) -&gt; Unit</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn dispatch_grid(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -&gt; Unit raise, knobs? : Knobs) -&gt; Int32 raise</pre>
+          <p class="decl-doc">Dispatch a 3D tile grid over disjoint sub-slices of `out`, returning the number of tiles executed.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn dot_serial(FixedArray[Double], FixedArray[Double]) -&gt; Double</pre>
@@ -585,6 +625,26 @@
           <p class="decl-doc">Which of the three builds the kernels came from.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) struct Grid3 {
+  x : Int32
+  y : Int32
+  z : Int32
+}</pre>
+          <p class="decl-doc">3D tile grid dimensions for portable `dispatch_grid` kernels.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Grid3::linear_to_coord(Self, Int32) -&gt; (Int32, Int32, Int32)</pre>
+          <p class="decl-doc">Convert a linear tile index into `(block_x, block_y, block_z)` coordinates.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Grid3::new(Int32, y? : Int32, z? : Int32) -&gt; Self</pre>
+          <p class="decl-doc">Construct a `Grid3` with default `y = 1, z = 1`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Grid3::total(Self) -&gt; Int32</pre>
+          <p class="decl-doc">Total number of tiles (`x * y * z`) when all dimensions are positive.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) struct Knobs {
   threads : Int32
   schedule : Schedule
@@ -615,9 +675,21 @@
 }</pre>
           <p class="decl-doc">How the work of a parallel loop is split between threads.</p>
         </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) struct TileCtx {
+  block_x : Int32
+  block_y : Int32
+  block_z : Int32
+  linear_id : Int32
+  grid : Grid3
+  byte_offset : Int32
+  byte_len : Int32
+}</pre>
+          <p class="decl-doc">Execution context passed to each tile kernel invocation.</p>
+        </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask" id="pkg-root">
-        <div class="pkg-head"><h2>moonbitstack/moondask</h2><span>81 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask</h2><span>102 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub async fn apply(Registry, Body, Inputs) -&gt; @json.Json</pre>
         </div>
@@ -626,7 +698,7 @@
           <p class="decl-doc">What a node carries as its own arguments, whatever its body is. A named task carries the arguments it was built with; a closure carries none, because it already closes over what it needs.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn decode(StringView) -&gt; @json.Json raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn decode(StringView) -&gt; @json.Json raise Refused</pre>
           <p class="decl-doc">One line of text as a value.</p>
         </div>
         <div class="decl">
@@ -638,7 +710,7 @@
           <p class="decl-doc">A sentence saying what went wrong for any error, including the ones raised by task bodies, whose own rendering carries no field values.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn doubles(@json.Json) -&gt; FixedArray[Double] raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn doubles(@json.Json) -&gt; FixedArray[Double] raise Refused</pre>
           <p class="decl-doc">A JSON array as a vector of doubles. Anything that is not an array of numbers is refused, so a mixed-up call shows up as an error rather than a silent zero.</p>
         </div>
         <div class="decl">
@@ -658,22 +730,44 @@
           <p class="decl-doc">Hand `graph` to `executor`. Nothing runs yet.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub(all) suberror Fault {
-  Duplicate(key~ : String)
-  Missing(key~ : String, dep~ : String)
-  Cycle(keys~ : Array[String])
-  Unknown(name~ : String)
-  NotPortable(key~ : String)
+          <pre class="decl-sig" data-nocheck>pub(all) suberror Broken {
   MissingResult(key~ : String)
   Failed(key~ : String, reason~ : String)
   Aborted(reason~ : String)
   Stopped
 }</pre>
-          <p class="decl-doc">Why a graph could not be built, or a value could not be read out of a run. A task that raises does not raise this: its failure is recorded against its key in the [`Outcome`] and the nodes that depend on it are skipped, so one broken branch does not throw away the rest of the run.</p>
+          <p class="decl-doc">Why a running execution or transport failed.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Fault::message(Self) -&gt; String</pre>
-          <p class="decl-doc">A sentence saying what went wrong, for a report or a log line.</p>
+          <pre class="decl-sig" data-nocheck>pub fn Broken::message(Self) -&gt; String</pre>
+          <p class="decl-doc">A sentence saying what broke during execution.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) suberror Exceeded {
+  Timeout(key~ : String, millis~ : Int32)
+  Retries(key~ : String, attempts~ : Int32)
+  Capacity(limit~ : Int32, got~ : Int32)
+}</pre>
+          <p class="decl-doc">Why an operation exceeded a configured runtime bound.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Exceeded::message(Self) -&gt; String</pre>
+          <p class="decl-doc">A sentence saying which limit was exceeded.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) suberror Refused {
+  Duplicate(key~ : String)
+  Missing(key~ : String, dep~ : String)
+  Cycle(keys~ : Array[String])
+  Unknown(name~ : String)
+  NotPortable(key~ : String)
+  Invalid(reason~ : String)
+}</pre>
+          <p class="decl-doc">Why a plan, request, or argument was rejected before or during execution.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Refused::message(Self) -&gt; String</pre>
+          <p class="decl-doc">A sentence saying why the input or plan was refused.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) enum Body {
@@ -682,6 +776,19 @@
   Async(async (Inputs) -&gt; @json.Json)
 }</pre>
           <p class="decl-doc">What a node does when it runs.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) struct BufferHandle {
+  id : String
+  byte_len : Int32
+  dtype_tag : String
+  data : Bytes
+}</pre>
+          <p class="decl-doc">Descriptor for a shared or out-of-core byte buffer transferred between tasks.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn BufferHandle::new(String, Bytes, dtype_tag? : String) -&gt; Self</pre>
+          <p class="decl-doc">Construct a `BufferHandle` from an identifier, byte payload, and optional dtype tag.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Cancel {
@@ -709,20 +816,20 @@
           <p class="decl-doc">A set of keyed tasks and the dependencies between them: the plan an executor runs. A graph is only a plan. Nothing runs until an executor is handed one, so the same graph can be costed, printed, moved between executors, and run twice.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::add(Self, Task) -&gt; Unit raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Graph::add(Self, Task) -&gt; Unit raise Refused</pre>
           <p class="decl-doc">Add a node. A key may only be used once: two nodes producing the same key would make what a dependent reads depend on execution order.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::async_closure(Self, String, Array[String], async (Inputs) -&gt; @json.Json) -&gt; Unit raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Graph::async_closure(Self, String, Array[String], async (Inputs) -&gt; @json.Json) -&gt; Unit raise Refused</pre>
           <p class="decl-doc">Add a node that runs a closure that may suspend.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::call(Self, String, Array[String], name~ : String, args? : @json.Json) -&gt; Unit raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Graph::call(Self, String, Array[String], name~ : String, args? : @json.Json) -&gt; Unit raise Refused</pre>
           <p class="decl-doc">Add a node that calls a named task. The name is looked up in the registry of whichever executor runs the graph.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::closure(Self, String, Array[String], (Inputs) -&gt; @json.Json raise) -&gt; Unit raise Fault</pre>
-          <p class="decl-doc">Add a node that runs a closure. Only the in-process executor runs it; the others refuse the graph with [`Fault::NotPortable`].</p>
+          <pre class="decl-sig" data-nocheck>pub fn Graph::closure(Self, String, Array[String], (Inputs) -&gt; @json.Json raise) -&gt; Unit raise Refused</pre>
+          <p class="decl-doc">Add a node that runs a closure. Only the in-process executor runs it; the others refuse the graph with [`Refused::NotPortable`].</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Graph::contains(Self, String) -&gt; Bool</pre>
@@ -741,15 +848,15 @@
           <p class="decl-doc">The keys in the order the nodes were added, which is also the order ties are broken in when the graph is ordered.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::levels(Self) -&gt; Array[Array[String]] raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Graph::levels(Self) -&gt; Array[Array[String]] raise Refused</pre>
           <p class="decl-doc">The nodes grouped into levels: level 0 has no dependencies, and every node of level n depends only on nodes of levels below n. A level's nodes can run at the same time; levels themselves are ordered.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::map(Self, String, Array[String], name~ : String, args? : @json.Json) -&gt; Array[String] raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Graph::map(Self, String, Array[String], name~ : String, args? : @json.Json) -&gt; Array[String] raise Refused</pre>
           <p class="decl-doc">Add one node per input, each reading that input under the same key and calling the same named task. The keys come back in input order, ready to be gathered or reduced by a node that depends on them all. test { let graph = @moondask.Graph::new() graph.call("chunk-1", [], name="sum") graph.call("chunk-2", [], name="sum") let squares = graph.map("square", ["chunk-1", "chunk-2"], name="square") inspect(squares.join(", "), content="square:chunk-1, square:chunk-2") }</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::map_with(Self, String, Array[String], (Inputs) -&gt; @json.Json raise) -&gt; Array[String] raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Graph::map_with(Self, String, Array[String], (Inputs) -&gt; @json.Json raise) -&gt; Array[String] raise Refused</pre>
           <p class="decl-doc">Add one closure node per input, the closure counterpart of [`Graph::map`].</p>
         </div>
         <div class="decl">
@@ -761,11 +868,11 @@
           <p class="decl-doc">How many nodes the graph has.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::topological(Self) -&gt; Array[String] raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Graph::topological(Self) -&gt; Array[String] raise Refused</pre>
           <p class="decl-doc">Every key in an order that runs a node after the nodes it depends on. Ties are broken by the order nodes were added, so the same graph always gives the same order, and a local run and a distributed run visit nodes the same way.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::validate(Self) -&gt; Unit raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Graph::validate(Self) -&gt; Unit raise Refused</pre>
           <p class="decl-doc">Whether the graph can be run: every dependency is provided and no cycle blocks the order. Raises the same fault [`Graph::topological`] would.</p>
         </div>
         <div class="decl">
@@ -777,15 +884,15 @@
           <p class="decl-doc">What a task is handed when it runs: its own arguments, and the values of the dependencies it declared, keyed by their names. Values are JSON because that is what crosses a worker boundary, so a task written against this struct runs unchanged under every executor.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Inputs::arg(Self, String) -&gt; @json.Json raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Inputs::arg(Self, String) -&gt; @json.Json raise Refused</pre>
           <p class="decl-doc">A field of the task's own arguments.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Inputs::dep(Self, String) -&gt; @json.Json raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Inputs::dep(Self, String) -&gt; @json.Json raise</pre>
           <p class="decl-doc">The value a dependency produced.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Inputs::integer(Self, String) -&gt; Int64 raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Inputs::integer(Self, String) -&gt; Int64 raise Refused</pre>
           <p class="decl-doc">A field of the task's own arguments, as a whole number. Arguments are JSON numbers, so counts above 2^53 arrive rounded; sample counts and ranges stay far below that.</p>
         </div>
         <div class="decl">
@@ -793,11 +900,11 @@
           <p class="decl-doc">Inputs for a task that has no arguments and no dependencies, or for one built by hand in a test.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Inputs::number(Self, String) -&gt; Double raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Inputs::number(Self, String) -&gt; Double raise Refused</pre>
           <p class="decl-doc">A field of the task's own arguments, as a number.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Inputs::text(Self, String) -&gt; String raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Inputs::text(Self, String) -&gt; String raise Refused</pre>
           <p class="decl-doc">A field of the task's own arguments, as text.</p>
         </div>
         <div class="decl">
@@ -820,11 +927,11 @@
           <p class="decl-doc">The keys that failed, with the reason each gave.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Outcome::gather(Self, Array[String]) -&gt; Array[@json.Json] raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Outcome::gather(Self, Array[String]) -&gt; Array[@json.Json] raise</pre>
           <p class="decl-doc">The values for the given keys, in the order asked for. A key that did not produce a value raises, so a partial run is never mistaken for a whole one.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Outcome::get(Self, String) -&gt; @json.Json raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Outcome::get(Self, String) -&gt; @json.Json raise</pre>
           <p class="decl-doc">The value a key produced.</p>
         </div>
         <div class="decl">
@@ -854,6 +961,39 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Outcome::to_json(Self) -&gt; @json.Json</pre>
           <p class="decl-doc">The whole run as one JSON value: the values, the failures and the skipped keys. Two runs of the same graph produce the same value, which is how an executor swap is checked.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) enum Payload {
+  InMemory(Bytes)
+  Fory(Bytes)
+  BufferRef(BufferHandle)
+  Json(@json.Json)
+}</pre>
+          <p class="decl-doc">Four-state wire/memory payload carried between tasks and executors.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Payload::as_bytes(Self) -&gt; Bytes raise Refused</pre>
+          <p class="decl-doc">Extract raw `Bytes` from `InMemory`, `Fory`, or `BufferRef` payloads.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Payload::as_json(Self) -&gt; @json.Json raise Refused</pre>
+          <p class="decl-doc">Extract `Json` from a `Payload::Json`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Payload::byte_size(Self) -&gt; Int32</pre>
+          <p class="decl-doc">Byte size of the underlying payload representation.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T : @moonfory.Codec] Payload::from_fory_bytes(Self) -&gt; T raise</pre>
+          <p class="decl-doc">Decode a `@moonfory.Codec` value from `Payload::Fory` (or `InMemory` bytes).</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Payload::kind_name(Self) -&gt; String</pre>
+          <p class="decl-doc">Human-readable variant tag of this `Payload`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T : @moonfory.Codec] Payload::to_fory_bytes(T) -&gt; Self raise</pre>
+          <p class="decl-doc">Encode any `@moonfory.Codec` value into a `Payload::Fory`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Registry {
@@ -893,7 +1033,7 @@
           <p class="decl-doc">What the node it was asked about produced.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Reply::from_json(@json.Json) -&gt; Self raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Reply::from_json(@json.Json) -&gt; Self raise Refused</pre>
           <p class="decl-doc">A reply read back from its JSON object.</p>
         </div>
         <div class="decl">
@@ -912,7 +1052,7 @@
           <p class="decl-doc">One node, packed for a worker: its key, the task to call, the arguments it carries, and the values of its dependencies. This is the whole of the wire format between an executor and its workers: one request in, one reply out, one JSON object each, one line each.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Request::from_json(@json.Json) -&gt; Self raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Request::from_json(@json.Json) -&gt; Self raise Refused</pre>
           <p class="decl-doc">A request read back from its JSON object. A field that is missing or of the wrong shape is refused rather than defaulted, so a version mismatch shows up as an error instead of a wrong answer.</p>
         </div>
         <div class="decl">
@@ -920,7 +1060,7 @@
           <p class="decl-doc">The inputs the request describes: its arguments, and its dependencies by name.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Request::of(Int32, Int32, Task, Map[String, @json.Json]) -&gt; Self raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Request::of(Int32, Int32, Task, Map[String, @json.Json]) -&gt; Self raise Refused</pre>
           <p class="decl-doc">A request for one node, with the values its dependencies produced.</p>
         </div>
         <div class="decl">
@@ -945,14 +1085,14 @@
           <p class="decl-doc">The stop flag, for an executor that wants to watch it while running.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Run::gather(Self, Array[String]) -&gt; Array[@json.Json] raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Run::gather(Self, Array[String]) -&gt; Array[@json.Json]</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Run::graph(Self) -&gt; Graph</pre>
           <p class="decl-doc">The plan being assembled, so more nodes can be added before it runs.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Run::wait(Self) -&gt; Outcome raise Fault</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Run::wait(Self) -&gt; Outcome</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) struct Task {
@@ -987,11 +1127,47 @@
           <p class="decl-doc">The name a value is filed under: a node's identity inside a graph, and the name the nodes that depend on it read it by. Keys are plain strings so a whole plan can be written down, compared, logged and sent over a connection without a registry of numeric handles.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(open) trait Codec {
+  fn codec_name(Self) -&gt; String
+  fn to_payload(Self) -&gt; Payload raise
+  fn from_payload(Payload) -&gt; Self raise
+}</pre>
+          <p class="decl-doc">Open serialization contract allowing custom user types to cross task boundaries.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Codec for Int64</pre>
+          <p class="decl-doc">Open serialization contract allowing custom user types to cross task boundaries.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Codec for Double</pre>
+          <p class="decl-doc">Open serialization contract allowing custom user types to cross task boundaries.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Codec for String</pre>
+          <p class="decl-doc">Open serialization contract allowing custom user types to cross task boundaries.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Codec for Bytes</pre>
+          <p class="decl-doc">Open serialization contract allowing custom user types to cross task boundaries.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Codec for Array[Double]</pre>
+          <p class="decl-doc">Open serialization contract allowing custom user types to cross task boundaries.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Codec for @json.Json</pre>
+          <p class="decl-doc">Open serialization contract allowing custom user types to cross task boundaries.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Codec for @moonfory.Value</pre>
+          <p class="decl-doc">Open serialization contract allowing custom user types to cross task boundaries.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(open) trait Executor {
-  async fn run(Self, Graph, cancel? : Cancel) -&gt; Outcome raise Fault
+  async fn run(Self, Graph, cancel? : Cancel) -&gt; Outcome
   fn label(Self) -&gt; String
-  async fn map(Self, Array[@json.Json], name~ : String) -&gt; Array[@json.Json] raise Fault = _
-  async fn gather(Self, Graph, keys~ : Array[String]) -&gt; Array[@json.Json] raise Fault = _
+  async fn map(Self, Array[@json.Json], name~ : String) -&gt; Array[@json.Json] = _
+  async fn gather(Self, Graph, keys~ : Array[String]) -&gt; Array[@json.Json] = _
 }</pre>
           <p class="decl-doc">Something that can run a graph: the one thing every back end provides. An executor is handed a whole graph and runs it. Where the tasks run — the current process, a pool of worker processes, a set of C threads — is the only thing that differs between implementations, and the only thing a program has to change to move from a laptop to a cluster. The contract has five verbs. `submit` hands over a graph, `Run::wait` waits for it, `Run::cancel` stops it, `map` applies one task to many values, and `gather` reads the values of chosen keys. Only `run` has to be written; the rest follow from it.</p>
         </div>
@@ -1222,7 +1398,7 @@
     </section>
 
     <footer class="colophon wrap">
-      <span class="seal"><i>陶</i> moondask · v0.0.1 · Apache-2.0</span>
+      <span class="seal"><i>陶</i> moondask · v0.1.0 · Apache-2.0</span>
       <span data-en="Jianshui purple clay, fired indigo, polished without glaze." data-zh="建水紫泥，窑变靛蓝，无釉磨光。">Jianshui purple clay, polished without glaze.</span>
       <a href="https://github.com/moonbitstack/moondask">github.com/moonbitstack/moondask</a>
     </footer>

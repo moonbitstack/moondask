@@ -112,25 +112,32 @@ program that links it — because the runtime is pulled in at the last link.
 | `Task::call` | `(Key, Array[Key], name~ : String, args~ : Json) -> Task` | a named task: travels |
 | `Task::closure` | `(Key, Array[Key], Handler) -> Task` | a closure: stays in the process |
 | `Graph::new` | `() -> Graph` | an empty plan |
-| `Graph::call` | `(Graph, Key, Array[Key], name~, args~) -> Unit raise Fault` | add a named node |
-| `Graph::map` | `(Graph, String, Array[Key], name~) -> Array[Key] raise Fault` | one node per input |
-| `Graph::topological` | `(Graph) -> Array[Key] raise Fault` | a runnable order, ties by insertion |
-| `Graph::levels` | `(Graph) -> Array[Array[Key]] raise Fault` | the nodes that can run together |
-| `Executor::run` | `(Self, Graph, cancel? : Cancel) -> Outcome raise Fault` | the one method to write |
-| `Executor::map` | `(Self, Array[Json], name~) -> Array[Json] raise Fault` | one task over many values |
-| `Executor::gather` | `(Self, Graph, keys~ : Array[Key]) -> Array[Json] raise Fault` | run, then read |
+| `Graph::call` | `(Graph, Key, Array[Key], name~, args~) -> Unit raise` | add a named node |
+| `Graph::map` | `(Graph, String, Array[Key], name~) -> Array[Key] raise` | one node per input |
+| `Graph::topological` | `(Graph) -> Array[Key] raise` | a runnable order, ties by insertion |
+| `Graph::levels` | `(Graph) -> Array[Array[Key]] raise` | the nodes that can run together |
+| `Executor::run` | `(Self, Graph, cancel? : Cancel) -> Outcome raise` | the one method to write |
+| `Executor::map` | `(Self, Array[Json], name~) -> Array[Json] raise` | one task over many values |
+| `Executor::gather` | `(Self, Graph, keys~ : Array[Key]) -> Array[Json] raise` | run, then read |
 | `submit` | `(&Executor, Graph) -> Run` | a plan and a stop flag |
-| `Run::wait` | `(Run) -> Outcome raise Fault` | run it, once |
+| `Run::wait` | `(Run) -> Outcome raise` | run it, once |
 | `Run::cancel` | `(Run) -> Unit` | stop before the nodes that have not started |
-| `Outcome::get` | `(Outcome, Key) -> Json raise Fault` | a value, or why there is none |
+| `Outcome::get` | `(Outcome, Key) -> Json raise` | a value, or why there is none |
 | `Outcome::to_json` | `(Outcome) -> Json` | the whole run, comparable |
 | `Registry::add` | `(Registry, String, Handler) -> Unit` | the names a worker serves |
-| `Inputs::dep` | `(Inputs, Key) -> Json raise Fault` | a dependency's value |
+| `Inputs::dep` | `(Inputs, Key) -> Json raise` | a dependency's value |
 | `Local::new` | `(registry? : Registry, concurrency? : Int) -> Local` | in-process executor |
 | `Process::new` | `(worker~ : Array[String], workers~ : Int, retries~ : Int, timeout~ : Int) -> Process` | worker processes |
 | `omp.sum` | `(FixedArray[Double], knobs~ : Knobs) -> Double` | a parallel reduction |
 | `omp.Knobs` | `{ threads : Int, schedule : Schedule, affinity : Affinity }` | the knobs |
-| `Fault` | suberror | `Duplicate`, `Missing`, `Cycle`, `Unknown`, `NotPortable`, `MissingResult`, `Failed`, `Aborted`, `Stopped` |
+| `Refused` | suberror | `Duplicate`, `Missing`, `Cycle`, `Unknown`, `NotPortable`, `Invalid` |
+| `Exceeded` | suberror | `Timeout`, `Retries`, `Capacity` |
+| `Broken` | suberror | `MissingResult`, `Failed`, `Aborted`, `Stopped` |
+| `Codec` | trait | Open binary/JSON payload codec (`Json`, `Bytes`, `String`, `Int64`, `Double`, `Array[Double]`, `@moonfory.Value`) |
+| `Payload` | enum | `InMemory`, `Fory`, `BufferRef`, `Json` |
+| `BufferHandle` | struct | Shared zero-copy handle (`id`, `offset`, `length`) |
+| `omp.Grid3` / `omp.TileCtx` | struct | 3D tile grid & disjoint `@slice.MutByteSlice` tile dispatch (`omp.dispatch_grid`) |
+| `mpi.Comm` slice collectives | async fn | `bcast_slice`, `reduce_scatter`, `allreduce_ring`, `allreduce_slice` |
 
 ## What a value is
 
@@ -168,7 +175,7 @@ test {
     graph.validate()
     "no problem"
   } catch {
-    @moondask.Cycle(keys~) => keys.join(", ")
+    @moondask.Refused::Cycle(keys~) => keys.join(", ")
     _ => "another fault"
   }
   assert_eq(why, "a, b")
@@ -207,6 +214,12 @@ moon run src/examples/05-tour --target native
   a value has to fit in a line.
 - Adding terms in a different order changes the last digits of a floating-point reduction. A graph
   gives the same bytes under any executor; splitting a sum differently does not.
+
+## Conformance
+
+- Formal SMT contracts in `src/laws` (`ring_next_rank`, `ring_prev_rank`, `tile_byte_offset`, `clamp_threads`) verified with `moon prove src/laws` (Z3).
+- OpenMP native symbol and ABI checks verified via `python scripts/check_openmp.py`.
+- Cross-target unit and async collective suites run across `native`, `wasm`, `wasm-gc`, and `js`.
 
 ## Licence
 

@@ -28,7 +28,7 @@ async fn worker_command() -> Array[String] {
 ///|
 /// The graph the examples and the tests share: four chunks of a sum, then a node
 /// that adds them up.
-fn chunks(graph : @moondask.Graph) -> Array[String] raise @moondask.Fault {
+fn chunks(graph : @moondask.Graph) -> Array[String] raise {
   let parts = []
   for index in 0..<4 {
     let key = "chunk-\{index}"

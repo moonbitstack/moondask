@@ -15,7 +15,7 @@ async test "stateful actor maintains state and restarts under supervision" {
     (next, next)
   }
   methods["boom"] = fn(_state, _args) raise {
-    raise @moondask.Fault::Aborted(reason="boom")
+    raise @moondask.Broken::Aborted(reason="boom")
   }
   let spec = @actor.ActorSpec::new(
     "counter",

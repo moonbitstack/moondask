@@ -43,9 +43,9 @@ pub fn Graph::get(self : Graph, key : Key) -> Task? {
 ///|
 /// Add a node. A key may only be used once: two nodes producing the same key
 /// would make what a dependent reads depend on execution order.
-pub fn Graph::add(self : Graph, task : Task) -> Unit raise Fault {
+pub fn Graph::add(self : Graph, task : Task) -> Unit raise Refused {
   if self.nodes.contains(task.key) {
-    raise Fault::Duplicate(key=task.key)
+    raise Refused::Duplicate(key=task.key)
   }
   self.nodes[task.key] = task
   self.order.push(task.key)
@@ -60,19 +60,19 @@ pub fn Graph::call(
   deps : Array[Key],
   name~ : String,
   args~ : Json = Json::null(),
-) -> Unit raise Fault {
+) -> Unit raise Refused {
   self.add(Task::call(key, deps, name~, args~))
 }
 
 ///|
 /// Add a node that runs a closure. Only the in-process executor runs it; the
-/// others refuse the graph with [`Fault::NotPortable`].
+/// others refuse the graph with [`Refused::NotPortable`].
 pub fn Graph::closure(
   self : Graph,
   key : Key,
   deps : Array[Key],
   body : Handler,
-) -> Unit raise Fault {
+) -> Unit raise Refused {
   self.add(Task::closure(key, deps, body))
 }
 
@@ -83,7 +83,7 @@ pub fn Graph::async_closure(
   key : Key,
   deps : Array[Key],
   body : AsyncHandler,
-) -> Unit raise Fault {
+) -> Unit raise Refused {
   self.add(Task::async_closure(key, deps, body))
 }
 
@@ -107,7 +107,7 @@ pub fn Graph::map(
   inputs : Array[Key],
   name~ : String,
   args~ : Json = Json::null(),
-) -> Array[Key] raise Fault {
+) -> Array[Key] raise Refused {
   let keys = []
   for input in inputs {
     let key = "\{prefix}:\{input}"
@@ -124,7 +124,7 @@ pub fn Graph::map_with(
   prefix : String,
   inputs : Array[Key],
   body : Handler,
-) -> Array[Key] raise Fault {
+) -> Array[Key] raise Refused {
   let keys = []
   for input in inputs {
     let key = "\{prefix}:\{input}"
@@ -139,12 +139,12 @@ pub fn Graph::map_with(
 ///
 /// Ties are broken by the order nodes were added, so the same graph always gives
 /// the same order, and a local run and a distributed run visit nodes the same way.
-pub fn Graph::topological(self : Graph) -> Array[Key] raise Fault {
+pub fn Graph::topological(self : Graph) -> Array[Key] raise Refused {
   for key in self.order {
     let task = self.nodes.get(key).unwrap()
     for dep in task.deps {
       if !self.nodes.contains(dep) {
-        raise Fault::Missing(key~, dep~)
+        raise Refused::Missing(key~, dep~)
       }
     }
   }
@@ -190,7 +190,7 @@ pub fn Graph::topological(self : Graph) -> Array[Key] raise Fault {
         stuck.push(key)
       }
     }
-    raise Fault::Cycle(keys=stuck)
+    raise Refused::Cycle(keys=stuck)
   }
   order
 }
@@ -199,7 +199,7 @@ pub fn Graph::topological(self : Graph) -> Array[Key] raise Fault {
 /// The nodes grouped into levels: level 0 has no dependencies, and every node of
 /// level n depends only on nodes of levels below n. A level's nodes can run at
 /// the same time; levels themselves are ordered.
-pub fn Graph::levels(self : Graph) -> Array[Array[Key]] raise Fault {
+pub fn Graph::levels(self : Graph) -> Array[Array[Key]] raise Refused {
   let depth : Map[Key, Int32] = Map([])
   for key in self.topological() {
     let mut level = 0
@@ -225,7 +225,7 @@ pub fn Graph::levels(self : Graph) -> Array[Array[Key]] raise Fault {
 ///|
 /// Whether the graph can be run: every dependency is provided and no cycle
 /// blocks the order. Raises the same fault [`Graph::topological`] would.
-pub fn Graph::validate(self : Graph) -> Unit raise Fault {
+pub fn Graph::validate(self : Graph) -> Unit raise Refused {
   self.topological() |> ignore
 }
 

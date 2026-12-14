@@ -31,32 +31,32 @@ pub fn Inputs::new(
 
 ///|
 /// The value a dependency produced.
-pub fn Inputs::dep(self : Inputs, key : Key) -> Json raise Fault {
+pub fn Inputs::dep(self : Inputs, key : Key) -> Json raise {
   match self.deps.get(key) {
     Some(value) => value
-    None => raise Fault::MissingResult(key~)
+    None => raise Broken::MissingResult(key~)
   }
 }
 
 ///|
 /// A field of the task's own arguments.
-pub fn Inputs::arg(self : Inputs, name : String) -> Json raise Fault {
+pub fn Inputs::arg(self : Inputs, name : String) -> Json raise Refused {
   match self.args {
     Object(fields) =>
       match fields.get(name) {
         Some(value) => value
-        None => raise Fault::Unknown(name~)
+        None => raise Refused::Unknown(name~)
       }
-    _ => raise Fault::Unknown(name~)
+    _ => raise Refused::Unknown(name~)
   }
 }
 
 ///|
 /// A field of the task's own arguments, as a number.
-pub fn Inputs::number(self : Inputs, name : String) -> Double raise Fault {
+pub fn Inputs::number(self : Inputs, name : String) -> Double raise Refused {
   match self.arg(name) {
     Number(value, ..) => value
-    _ => raise Fault::Unknown(name~)
+    _ => raise Refused::Unknown(name~)
   }
 }
 
@@ -64,15 +64,15 @@ pub fn Inputs::number(self : Inputs, name : String) -> Double raise Fault {
 /// A field of the task's own arguments, as a whole number. Arguments are JSON
 /// numbers, so counts above 2^53 arrive rounded; sample counts and ranges stay
 /// far below that.
-pub fn Inputs::integer(self : Inputs, name : String) -> Int64 raise Fault {
+pub fn Inputs::integer(self : Inputs, name : String) -> Int64 raise Refused {
   self.number(name).to_int64()
 }
 
 ///|
 /// A field of the task's own arguments, as text.
-pub fn Inputs::text(self : Inputs, name : String) -> String raise Fault {
+pub fn Inputs::text(self : Inputs, name : String) -> String raise Refused {
   match self.arg(name) {
     String(value) => value
-    _ => raise Fault::Unknown(name~)
+    _ => raise Refused::Unknown(name~)
   }
 }

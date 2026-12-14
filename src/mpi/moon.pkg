@@ -2,6 +2,8 @@
 
 import {
   "moonbitstack/moondask",
+  "moonbitstack/moonvar/slice",
+  "moonbitstack/moonvec",
   "moonbitlang/async",
   "moonbitlang/async/aqueue",
 }

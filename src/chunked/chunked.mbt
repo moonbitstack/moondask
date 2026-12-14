@@ -9,8 +9,8 @@ pub struct ChunkedArray {
 }
 
 ///|
-fn vec_fault(op : String, err : Error) -> @moondask.Fault {
-  @moondask.Fault::Failed(key=op, reason=@moondask.describe(err))
+fn vec_fault(op : String, err : Error) -> Error {
+  @moondask.Broken::Failed(key=op, reason=@moondask.describe(err))
 }
 
 ///|
@@ -19,7 +19,7 @@ fn encode_doubles_json(values : Array[Double]) -> Json {
 }
 
 ///|
-fn decode_doubles_json(json : Json) -> Array[Double] raise @moondask.Fault {
+fn decode_doubles_json(json : Json) -> Array[Double] raise {
   let fixed = @moondask.doubles(json)
   let out : Array[Double] = []
   for v in fixed {
@@ -33,7 +33,7 @@ pub fn ChunkedArray::from_array(
   values : Array[Double],
   chunk_size~ : Int32,
   dtype~ : @moonvec.DType = @moonvec.F64,
-) -> ChunkedArray raise @moondask.Fault {
+) -> ChunkedArray raise {
   let cs = if chunk_size < 1 { 1 } else { chunk_size }
   let total = values.length()
   let chunks : Array[@moonvec.NDArray] = []
@@ -57,7 +57,7 @@ pub fn ChunkedArray::from_array(
 pub fn ChunkedArray::from_ndarray(
   nd : @moonvec.NDArray,
   chunk_size~ : Int32,
-) -> ChunkedArray raise @moondask.Fault {
+) -> ChunkedArray raise {
   let vals = nd.to_doubles() catch {
     err => raise vec_fault("chunked.from_ndarray", err)
   }
@@ -69,7 +69,7 @@ pub fn ChunkedArray::zeros(
   len : Int32,
   chunk_size~ : Int32,
   dtype~ : @moonvec.DType = @moonvec.F64,
-) -> ChunkedArray raise @moondask.Fault {
+) -> ChunkedArray raise {
   let n = if len < 0 { 0 } else { len }
   let cs = if chunk_size < 1 { 1 } else { chunk_size }
   let chunks : Array[@moonvec.NDArray] = []
@@ -90,7 +90,7 @@ pub fn ChunkedArray::ones(
   len : Int32,
   chunk_size~ : Int32,
   dtype~ : @moonvec.DType = @moonvec.F64,
-) -> ChunkedArray raise @moondask.Fault {
+) -> ChunkedArray raise {
   let n = if len < 0 { 0 } else { len }
   let cs = if chunk_size < 1 { 1 } else { chunk_size }
   let chunks : Array[@moonvec.NDArray] = []
@@ -113,7 +113,7 @@ pub fn ChunkedArray::arange(
   step~ : Double = 1.0,
   chunk_size~ : Int32,
   dtype~ : @moonvec.DType = @moonvec.F64,
-) -> ChunkedArray raise @moondask.Fault {
+) -> ChunkedArray raise {
   let nd = @moonvec.arange(start~, stop~, step~, dtype~) catch {
     err => raise vec_fault("chunked.arange", err)
   }
@@ -143,9 +143,7 @@ pub fn ChunkedArray::chunk(
 }
 
 ///|
-pub fn ChunkedArray::to_ndarray(
-  self : ChunkedArray,
-) -> @moonvec.NDArray raise @moondask.Fault {
+pub fn ChunkedArray::to_ndarray(self : ChunkedArray) -> @moonvec.NDArray raise {
   if self.chunks.is_empty() {
     return @moonvec.zeros([0], dtype=self.dtype) catch {
       err => raise vec_fault("chunked.to_ndarray", err)
@@ -163,7 +161,7 @@ pub fn ChunkedArray::to_ndarray(
 pub fn ChunkedArray::rechunk(
   self : ChunkedArray,
   chunk_size : Int32,
-) -> ChunkedArray raise @moondask.Fault {
+) -> ChunkedArray raise {
   let nd = self.to_ndarray()
   ChunkedArray::from_ndarray(nd, chunk_size~)
 }
@@ -277,9 +275,9 @@ fn check_compatible(
   a : ChunkedArray,
   b : ChunkedArray,
   op : String,
-) -> Unit raise @moondask.Fault {
+) -> Unit raise {
   if a.total_len != b.total_len || a.chunks.length() != b.chunks.length() {
-    raise @moondask.Fault::Failed(
+    raise @moondask.Broken::Failed(
       key=op,
       reason="shape mismatch: \{a.total_len} (\{a.chunks.length()} chunks) vs \{b.total_len} (\{b.chunks.length()} chunks)",
     )
@@ -292,7 +290,7 @@ async fn binary_chunk_op(
   b : ChunkedArray,
   op : String,
   executor : &@moondask.Executor,
-) -> ChunkedArray raise @moondask.Fault {
+) -> ChunkedArray {
   check_compatible(a, b, op)
   let graph = @moondask.Graph::new()
   let keys : Array[@moondask.Key] = []
@@ -333,7 +331,7 @@ pub async fn ChunkedArray::add(
   self : ChunkedArray,
   other : ChunkedArray,
   executor : &@moondask.Executor,
-) -> ChunkedArray raise @moondask.Fault {
+) -> ChunkedArray {
   binary_chunk_op(self, other, "chunk.add", executor)
 }
 
@@ -342,7 +340,7 @@ pub async fn ChunkedArray::sub(
   self : ChunkedArray,
   other : ChunkedArray,
   executor : &@moondask.Executor,
-) -> ChunkedArray raise @moondask.Fault {
+) -> ChunkedArray {
   binary_chunk_op(self, other, "chunk.sub", executor)
 }
 
@@ -351,7 +349,7 @@ pub async fn ChunkedArray::mul(
   self : ChunkedArray,
   other : ChunkedArray,
   executor : &@moondask.Executor,
-) -> ChunkedArray raise @moondask.Fault {
+) -> ChunkedArray {
   binary_chunk_op(self, other, "chunk.mul", executor)
 }
 
@@ -360,7 +358,7 @@ pub async fn ChunkedArray::scale(
   self : ChunkedArray,
   alpha : Double,
   executor : &@moondask.Executor,
-) -> ChunkedArray raise @moondask.Fault {
+) -> ChunkedArray {
   self.map_blocks(
     "chunk.scale",
     executor,
@@ -374,7 +372,7 @@ pub async fn ChunkedArray::map_blocks(
   task_name : String,
   executor : &@moondask.Executor,
   extra_args~ : Json = Json::null(),
-) -> ChunkedArray raise @moondask.Fault {
+) -> ChunkedArray {
   let graph = @moondask.Graph::new()
   let keys : Array[@moondask.Key] = []
   for i in 0..<self.chunks.length() {
@@ -417,7 +415,7 @@ async fn reduce_scalar(
   map_op : String,
   reduce_op : String,
   executor : &@moondask.Executor,
-) -> Double raise @moondask.Fault {
+) -> Double {
   if arr.total_len == 0 {
     return 0.0
   }
@@ -440,7 +438,7 @@ async fn reduce_scalar(
   let outcome = executor.run(graph)
   match outcome.get("total") {
     Number(v, ..) => v
-    _ => raise @moondask.Fault::Failed(key=reduce_op, reason="expected number")
+    _ => raise @moondask.Broken::Failed(key=reduce_op, reason="expected number")
   }
 }
 
@@ -448,7 +446,7 @@ async fn reduce_scalar(
 pub async fn ChunkedArray::sum(
   self : ChunkedArray,
   executor : &@moondask.Executor,
-) -> Double raise @moondask.Fault {
+) -> Double {
   reduce_scalar(self, "chunk.sum", "chunk.reduce_sum", executor)
 }
 
@@ -456,7 +454,7 @@ pub async fn ChunkedArray::sum(
 pub async fn ChunkedArray::mean(
   self : ChunkedArray,
   executor : &@moondask.Executor,
-) -> Double raise @moondask.Fault {
+) -> Double {
   if self.total_len == 0 {
     return 0.0
   }
@@ -467,7 +465,7 @@ pub async fn ChunkedArray::mean(
 pub async fn ChunkedArray::min(
   self : ChunkedArray,
   executor : &@moondask.Executor,
-) -> Double raise @moondask.Fault {
+) -> Double {
   reduce_scalar(self, "chunk.min", "chunk.reduce_min", executor)
 }
 
@@ -475,7 +473,7 @@ pub async fn ChunkedArray::min(
 pub async fn ChunkedArray::max(
   self : ChunkedArray,
   executor : &@moondask.Executor,
-) -> Double raise @moondask.Fault {
+) -> Double {
   reduce_scalar(self, "chunk.max", "chunk.reduce_max", executor)
 }
 
@@ -484,7 +482,7 @@ pub async fn ChunkedArray::dot(
   self : ChunkedArray,
   other : ChunkedArray,
   executor : &@moondask.Executor,
-) -> Double raise @moondask.Fault {
+) -> Double {
   check_compatible(self, other, "chunk.dot")
   if self.total_len == 0 {
     return 0.0
@@ -515,6 +513,6 @@ pub async fn ChunkedArray::dot(
   match outcome.get("total") {
     Number(v, ..) => v
     _ =>
-      raise @moondask.Fault::Failed(key="chunk.dot", reason="expected number")
+      raise @moondask.Broken::Failed(key="chunk.dot", reason="expected number")
   }
 }

@@ -88,7 +88,7 @@ test {
 ```
 
 Only named tasks cross the boundary: a node built with `Graph::closure` is refused with
-`Fault::NotPortable` before anything runs. A worker that dies holding a task is replaced and the task
+`Refused::NotPortable` before anything runs. A worker that dies holding a task is replaced and the task
 is retried, up to `retries`; `Inputs::attempt` says which try a task is on.
 
 ## Make one loop faster
@@ -109,7 +109,7 @@ test {
 - Every value a node produces is JSON, and a task body has to be `fn(Inputs) -> Json raise`.
 - A node with a dependency that produced nothing is skipped, and so are its dependents; the run still
   finishes and `Outcome::failures()` says what went wrong where.
-- `Graph::call` and `Graph::add` raise `Fault::Duplicate` for a key already in the graph.
+- `Graph::call` and `Graph::add` raise `Refused::Duplicate` for a key already in the graph.
 - `Executor::run` is async: call it from an `async fn`, or use `submit` and `Run::wait`.
 - `moondask/process` and `moondask/omp` are native only; the graph and `moondask/kernels` run
   everywhere.

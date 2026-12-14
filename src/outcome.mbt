@@ -41,13 +41,13 @@ pub fn Outcome::new(elapsed_us~ : Int64 = 0) -> Outcome {
 
 ///|
 /// The value a key produced.
-pub fn Outcome::get(self : Outcome, key : Key) -> Json raise Fault {
+pub fn Outcome::get(self : Outcome, key : Key) -> Json raise {
   match self.results.get(key) {
     Some(value) => value
     None =>
       match self.failures.get(key) {
-        Some(reason) => raise Fault::Failed(key~, reason~)
-        None => raise Fault::MissingResult(key~)
+        Some(reason) => raise Broken::Failed(key~, reason~)
+        None => raise Broken::MissingResult(key~)
       }
   }
 }
@@ -55,10 +55,7 @@ pub fn Outcome::get(self : Outcome, key : Key) -> Json raise Fault {
 ///|
 /// The values for the given keys, in the order asked for. A key that did not
 /// produce a value raises, so a partial run is never mistaken for a whole one.
-pub fn Outcome::gather(
-  self : Outcome,
-  keys : Array[Key],
-) -> Array[Json] raise Fault {
+pub fn Outcome::gather(self : Outcome, keys : Array[Key]) -> Array[Json] raise {
   let values = []
   for key in keys {
     values.push(self.get(key))

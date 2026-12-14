@@ -51,7 +51,7 @@ pub impl @moondask.Executor for Local with fn label(_self) {
 pub extend Local with @moondask.Executor::{label, run, map, gather}
 
 ///|
-pub impl @moondask.Executor for Local with fn run(self, graph, cancel?) -> @moondask.Outcome raise @moondask.Fault {
+pub impl @moondask.Executor for Local with fn run(self, graph, cancel?) -> @moondask.Outcome raise {
   let cancel = cancel.unwrap_or(@moondask.Cancel::new())
   let started = @bench.monotonic_clock_start()
   let outcome = @moondask.Outcome::new()

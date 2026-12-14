@@ -181,7 +181,7 @@ doubles(dep "x").length() = <b>2</b></p>
     graph.validate()
     "no problem"
   } catch {
-    @moondask.Cycle(keys~) =&gt; keys.join(", ")
+    @moondask.Refused::Cycle(keys~) =&gt; keys.join(", ")
     _ =&gt; "another fault"
   }
   assert_eq(why, "a, b")

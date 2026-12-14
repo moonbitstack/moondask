@@ -43,7 +43,7 @@ pub fn Registry::run(
 ) -> Json raise Error {
   match self.table.get(name) {
     Some(handler) => handler(inputs)
-    None => raise Fault::Unknown(name~)
+    None => raise Refused::Unknown(name~)
   }
 }
 

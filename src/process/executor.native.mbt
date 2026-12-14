@@ -1,10 +1,11 @@
 ///|
 using @moondask {
+  type Broken,
   type Cancel,
-  type Fault,
   type Graph,
   type Key,
   type Outcome,
+  type Refused,
   type Reply,
   type Request,
   type Task,
@@ -103,11 +104,11 @@ pub impl Executor for Process with fn label(_self) {
 pub extend Process with Executor::{label, run, map, gather}
 
 ///|
-pub impl Executor for Process with fn run(self, graph, cancel?) -> Outcome raise Fault {
+pub impl Executor for Process with fn run(self, graph, cancel?) -> Outcome raise {
   let cancel = cancel.unwrap_or(Cancel::new())
   for key in graph.keys() {
     if !@moondask.portable(graph.get(key).unwrap().body) {
-      raise Fault::NotPortable(key~)
+      raise Refused::NotPortable(key~)
     }
   }
   let started = @bench.monotonic_clock_start()
@@ -126,8 +127,8 @@ pub impl Executor for Process with fn run(self, graph, cancel?) -> Outcome raise
   let outcome = board.to_outcome()
   outcome.elapsed_us = @bench.monotonic_clock_end(started).to_int64()
   match (grouped, board.fatal) {
-    (Err(error), _) => raise Fault::Unknown(name=@moondask.describe(error))
-    (_, Some(reason)) => raise Fault::Unknown(name=reason)
+    (Err(error), _) => raise Refused::Unknown(name=@moondask.describe(error))
+    (_, Some(reason)) => raise Refused::Unknown(name=reason)
     (_, None) => outcome
   }
 }
@@ -460,7 +461,7 @@ fn Board::finish(self : Board, queue : @aqueue.Queue[Task]) -> Unit {
 
 ///|
 fn Board::close(_self : Board, queue : @aqueue.Queue[Task]) -> Unit {
-  queue.close(error=Fault::Stopped)
+  queue.close(error=Broken::Stopped)
 }
 
 ///|

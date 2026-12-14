@@ -4,7 +4,6 @@ package "moonbitstack/moondask/actor"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
-  "moonbitstack/moondask",
 }
 
 // Values
@@ -16,8 +15,8 @@ pub struct ActorHandle {
   id : String
   system : ActorSystem
 }
-pub fn ActorHandle::call(Self, String, args? : @json.Json) -> @json.Json raise @moondask.Fault
-pub fn ActorHandle::cast(Self, String, args? : @json.Json) -> Unit raise @moondask.Fault
+pub fn ActorHandle::call(Self, String, args? : @json.Json) -> @json.Json raise
+pub fn ActorHandle::cast(Self, String, args? : @json.Json) -> Unit raise
 pub fn ActorHandle::id(Self) -> String
 pub fn ActorHandle::stop(Self) -> Unit
 
@@ -26,11 +25,11 @@ pub struct ActorPool {
   handles : Array[ActorHandle]
   mut cursor : Int32
 }
-pub async fn ActorPool::map(Self, String, Array[@json.Json]) -> Array[@json.Json] raise @moondask.Fault
+pub async fn ActorPool::map(Self, String, Array[@json.Json]) -> Array[@json.Json]
 pub fn ActorPool::new(ActorSystem, Int32, ActorSpec) -> Self
 pub fn ActorPool::size(Self) -> Int32
 pub fn ActorPool::stop_all(Self) -> Unit
-pub fn ActorPool::submit(Self, String, args? : @json.Json) -> @json.Json raise @moondask.Fault
+pub fn ActorPool::submit(Self, String, args? : @json.Json) -> @json.Json raise
 
 pub struct ActorSpec {
   name : String
@@ -43,8 +42,8 @@ pub fn ActorSpec::new(String, () -> @json.Json, Map[String, (@json.Json, @json.J
 pub struct ActorSystem {
   // private fields
 }
-pub fn ActorSystem::call(Self, String, String, args? : @json.Json) -> @json.Json raise @moondask.Fault
-pub fn ActorSystem::cast(Self, String, String, args? : @json.Json) -> Unit raise @moondask.Fault
+pub fn ActorSystem::call(Self, String, String, args? : @json.Json) -> @json.Json raise
+pub fn ActorSystem::cast(Self, String, String, args? : @json.Json) -> Unit raise
 pub fn ActorSystem::ids(Self) -> Array[String]
 pub fn ActorSystem::new() -> Self
 pub fn ActorSystem::restarts(Self, String) -> Int32
@@ -64,5 +63,5 @@ pub type MethodFn = (@json.Json, @json.Json) -> (@json.Json, @json.Json) raise
 
 // Traits
 pub(open) trait ActorTransport {
-  async fn invoke(Self, String, String, @json.Json) -> @json.Json raise @moondask.Fault
+  async fn invoke(Self, String, String, @json.Json) -> @json.Json
 }

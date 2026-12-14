@@ -32,11 +32,11 @@ pub fn Request::of(
   attempt : Int32,
   task : Task,
   values : Map[Key, Json],
-) -> Request raise Fault {
+) -> Request raise Refused {
   match task.body {
     Call(name~, args~) =>
       { id, key: task.key, attempt, name, args, deps: deps_of(task, values), }
-    _ => raise Fault::NotPortable(key=task.key)
+    _ => raise Refused::NotPortable(key=task.key)
   }
 }
 
@@ -67,7 +67,7 @@ pub fn Request::to_json(self : Request) -> Json {
 /// A request read back from its JSON object. A field that is missing or of the
 /// wrong shape is refused rather than defaulted, so a version mismatch shows up
 /// as an error instead of a wrong answer.
-pub fn Request::from_json(json : Json) -> Request raise Fault {
+pub fn Request::from_json(json : Json) -> Request raise Refused {
   let id = number_field(json, "id").to_int()
   let key = text_field(json, "key")
   let name = text_field(json, "name")
@@ -78,7 +78,7 @@ pub fn Request::from_json(json : Json) -> Request raise Fault {
         Some(args) => args
         None => Json::null()
       }
-    _ => raise Fault::Unknown(name="request")
+    _ => raise Refused::Unknown(name="request")
   }
   let deps : Map[Key, Json] = Map([])
   match json {
@@ -88,10 +88,10 @@ pub fn Request::from_json(json : Json) -> Request raise Fault {
           for entry in values.keys() {
             deps[entry] = values.get(entry).unwrap()
           }
-        Some(_) => raise Fault::Unknown(name="deps")
+        Some(_) => raise Refused::Unknown(name="deps")
         None => ()
       }
-    _ => raise Fault::Unknown(name="request")
+    _ => raise Refused::Unknown(name="request")
   }
   { id, key, attempt, name, args, deps, }
 }
@@ -128,16 +128,16 @@ pub fn Reply::to_json(self : Reply) -> Json {
 
 ///|
 /// A reply read back from its JSON object.
-pub fn Reply::from_json(json : Json) -> Reply raise Fault {
+pub fn Reply::from_json(json : Json) -> Reply raise Refused {
   let id = number_field(json, "id").to_int()
   let ok = match json {
     Object(fields) =>
       match fields.get("ok") {
         Some(True) => true
         Some(False) => false
-        _ => raise Fault::Unknown(name="reply")
+        _ => raise Refused::Unknown(name="reply")
       }
-    _ => raise Fault::Unknown(name="reply")
+    _ => raise Refused::Unknown(name="reply")
   }
   if ok {
     let value = match json {
@@ -162,34 +162,34 @@ pub fn encode(value : Json) -> String {
 
 ///|
 /// One line of text as a value.
-pub fn decode(line : StringView) -> Json raise Fault {
+pub fn decode(line : StringView) -> Json raise Refused {
   @moonjson.loads(line, @moonjson.strict) catch {
-    error => raise Fault::Unknown(name=describe(error))
+    error => raise Refused::Unknown(name=describe(error))
   }
 }
 
 ///|
 /// A number field of a JSON object.
-fn number_field(json : Json, name : String) -> Double raise Fault {
+fn number_field(json : Json, name : String) -> Double raise Refused {
   match json {
     Object(fields) =>
       match fields.get(name) {
         Some(Number(value, ..)) => value
-        _ => raise Fault::Unknown(name~)
+        _ => raise Refused::Unknown(name~)
       }
-    _ => raise Fault::Unknown(name~)
+    _ => raise Refused::Unknown(name~)
   }
 }
 
 ///|
 /// A text field of a JSON object.
-fn text_field(json : Json, name : String) -> String raise Fault {
+fn text_field(json : Json, name : String) -> String raise Refused {
   match json {
     Object(fields) =>
       match fields.get(name) {
         Some(String(value)) => value
-        _ => raise Fault::Unknown(name~)
+        _ => raise Refused::Unknown(name~)
       }
-    _ => raise Fault::Unknown(name~)
+    _ => raise Refused::Unknown(name~)
   }
 }

@@ -3,6 +3,11 @@
 // thread. The knobs, and the sequential versions the parallel ones are checked
 // against, are plain MoonBit and stay available on every target.
 
+import {
+  "moonbitstack/moondask",
+  "moonbitstack/moonvar/slice",
+}
+
 options(
   "native-stub": [ "kernel.c" ],
   targets: { "kernel_test.mbt": [ "native" ] },

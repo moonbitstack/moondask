@@ -9,7 +9,7 @@ fn registry() -> @moondask.Registry {
     for key in inputs.deps.keys() {
       match inputs.dep(key) {
         Number(value, ..) => total = total + value
-        _ => raise @moondask.Fault::MissingResult(key="dependency")
+        _ => raise @moondask.Broken::MissingResult(key="dependency")
       }
     }
     Json::number(total)
@@ -42,7 +42,7 @@ async test "a closure node reads the values of its dependencies" {
   graph.closure("double", ["a"], fn(inputs) raise {
     match inputs.dep("a") {
       Number(value, ..) => Json::number(value * 2.0)
-      _ => raise @moondask.Fault::MissingResult(key="a")
+      _ => raise @moondask.Broken::MissingResult(key="a")
     }
   })
   let outcome = @local.Local::new(registry=registry()).run(graph)
@@ -56,7 +56,7 @@ async test "a closure node reads the values of its dependencies" {
 async test "a task that raises costs its own branch only" {
   let graph = @moondask.Graph::new()
   graph.call("good", [], name="one")
-  graph.closure("bad", [], fn(_inputs) raise { raise @moondask.Fault::Stopped })
+  graph.closure("bad", [], fn(_inputs) raise { raise @moondask.Broken::Stopped })
   graph.call("after_bad", ["bad"], name="one")
   graph.call("after_good", ["good"], name="one")
   let outcome = @local.Local::new(registry=registry()).run(graph)

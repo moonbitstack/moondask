@@ -1,7 +1,7 @@
 ///|
 /// Transport contract for invoking an actor method by actor ID.
 pub(open) trait ActorTransport {
-  async fn invoke(Self, id : String, method_name : String, args : Json) -> Json raise @moondask.Fault
+  async fn invoke(Self, id : String, method_name : String, args : Json) -> Json
 }
 
 ///|
@@ -116,18 +116,18 @@ pub fn ActorSystem::call(
   id : String,
   method_name : String,
   args~ : Json = Json::null(),
-) -> Json raise @moondask.Fault {
+) -> Json raise {
   let rec = match self.actors.get(id) {
     Some(r) => r
-    None => raise @moondask.Fault::Unknown(name="actor:\{id}")
+    None => raise @moondask.Refused::Unknown(name="actor:\{id}")
   }
   if !rec.alive {
-    raise @moondask.Fault::Stopped
+    raise @moondask.Broken::Stopped
   }
   let handler = match rec.spec.methods.get(method_name) {
     Some(f) => f
     None =>
-      raise @moondask.Fault::Unknown(name="\{rec.spec.name}.\{method_name}")
+      raise @moondask.Refused::Unknown(name="\{rec.spec.name}.\{method_name}")
   }
   let res = Ok(handler(rec.state, args)) catch {
     error => Err(@moondask.describe(error))
@@ -148,7 +148,7 @@ pub fn ActorSystem::call(
             rec.alive = false
           }
       }
-      raise @moondask.Fault::Failed(key=id, reason~)
+      raise @moondask.Broken::Failed(key=id, reason~)
     }
   }
 }
@@ -159,7 +159,7 @@ pub fn ActorSystem::cast(
   id : String,
   method_name : String,
   args~ : Json = Json::null(),
-) -> Unit raise @moondask.Fault {
+) -> Unit raise {
   ignore(self.call(id, method_name, args~))
 }
 
@@ -169,7 +169,7 @@ pub impl ActorTransport for ActorSystem with fn invoke(
   id : String,
   method_name : String,
   args : Json,
-) -> Json raise @moondask.Fault {
+) -> Json raise {
   self.call(id, method_name, args~)
 }
 
@@ -190,7 +190,7 @@ pub fn ActorHandle::call(
   self : ActorHandle,
   method_name : String,
   args~ : Json = Json::null(),
-) -> Json raise @moondask.Fault {
+) -> Json raise {
   self.system.call(self.id, method_name, args~)
 }
 
@@ -199,7 +199,7 @@ pub fn ActorHandle::cast(
   self : ActorHandle,
   method_name : String,
   args~ : Json = Json::null(),
-) -> Unit raise @moondask.Fault {
+) -> Unit raise {
   self.system.cast(self.id, method_name, args~)
 }
 
@@ -240,7 +240,7 @@ pub fn ActorPool::submit(
   self : ActorPool,
   method_name : String,
   args~ : Json = Json::null(),
-) -> Json raise @moondask.Fault {
+) -> Json raise {
   let idx = self.cursor % self.handles.length()
   self.cursor = self.cursor + 1
   self.handles[idx].call(method_name, args~)
@@ -251,7 +251,7 @@ pub async fn ActorPool::map(
   self : ActorPool,
   method_name : String,
   items : Array[Json],
-) -> Array[Json] raise @moondask.Fault {
+) -> Array[Json] {
   let tasks = items.map(fn(item) {
     let idx = self.cursor % self.handles.length()
     self.cursor = self.cursor + 1
@@ -262,7 +262,7 @@ pub async fn ActorPool::map(
     }
   })
   @async.all(tasks, max_concurrent=self.handles.length()) catch {
-    error => raise @moondask.Fault::Aborted(reason=@moondask.describe(error))
+    error => raise @moondask.Broken::Aborted(reason=@moondask.describe(error))
   }
 }
 

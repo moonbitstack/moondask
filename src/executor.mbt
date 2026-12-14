@@ -45,18 +45,18 @@ pub(open) trait Executor {
   /// is recorded in the outcome and its dependents are skipped; the fault raised
   /// here is about the graph as a whole — a cycle, a missing dependency, a worker
   /// that would not start.
-  async fn run(Self, graph : Graph, cancel? : Cancel) -> Outcome raise Fault
+  async fn run(Self, graph : Graph, cancel? : Cancel) -> Outcome
   ///|
   /// A short name for timing tables and logs.
   fn label(Self) -> String
   ///|
   /// Apply one named task to each value and return the results in the order the
   /// values were given. Each value becomes the arguments of its own node.
-  async fn map(Self, values : Array[Json], name~ : String) -> Array[Json] raise Fault = _
+  async fn map(Self, values : Array[Json], name~ : String) -> Array[Json] = _
   ///|
   /// Run `graph` and read the values of `keys`. The whole graph runs, so a key
   /// that depends on nodes outside `keys` still finds them computed.
-  async fn gather(Self, graph : Graph, keys~ : Array[Key]) -> Array[Json] raise Fault = _
+  async fn gather(Self, graph : Graph, keys~ : Array[Key]) -> Array[Json] = _
 }
 
 ///|
@@ -101,7 +101,7 @@ pub fn submit(executor : &Executor, graph : Graph) -> Run {
 ///|
 /// Run the plan and return its outcome. Asking twice returns the first outcome
 /// rather than running the graph again.
-pub async fn Run::wait(self : Run) -> Outcome raise Fault {
+pub async fn Run::wait(self : Run) -> Outcome {
   match self.outcome.val {
     Some(outcome) => outcome
     None => {
@@ -121,10 +121,7 @@ pub fn Run::cancel(self : Run) -> Unit {
 
 ///|
 /// Wait for the plan and read the values of `keys`.
-pub async fn Run::gather(
-  self : Run,
-  keys : Array[Key],
-) -> Array[Json] raise Fault {
+pub async fn Run::gather(self : Run, keys : Array[Key]) -> Array[Json] {
   let outcome = self.wait()
   outcome.gather(keys)
 }

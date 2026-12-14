@@ -3,5 +3,6 @@
 // scheduling policy lives in the executor packages.
 
 import {
+  "moonbitstack/moonfory",
   "moonbitstack/moonjson",
 }

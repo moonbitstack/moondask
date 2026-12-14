@@ -78,7 +78,7 @@ pub impl Transport for TcpTransport with fn call(
   _self,
   endpoint : @moonsd.Endpoint,
   request : @moondask.Request,
-) -> @moondask.Reply raise @moondask.Fault {
+) -> @moondask.Reply raise {
   let parsed = Ok(@socket.Addr::parse("\{endpoint.host}:\{endpoint.port}")) catch {
     _ => Err(())
   }
@@ -86,14 +86,14 @@ pub impl Transport for TcpTransport with fn call(
     Ok(addr) =>
       @socket.Tcp::connect(addr) catch {
         error =>
-          raise @moondask.Fault::Aborted(
+          raise @moondask.Broken::Aborted(
             reason="connect \{endpoint.address()}: \{error}",
           )
       }
     Err(_) =>
       @socket.Tcp::connect_to_host(endpoint.host, port=endpoint.port) catch {
         error =>
-          raise @moondask.Fault::Aborted(
+          raise @moondask.Broken::Aborted(
             reason="connect \{endpoint.address()}: \{error}",
           )
       }
@@ -102,18 +102,18 @@ pub impl Transport for TcpTransport with fn call(
   conn.write(line) catch {
     error => {
       conn.close()
-      raise @moondask.Fault::Aborted(reason="write \{endpoint.id}: \{error}")
+      raise @moondask.Broken::Aborted(reason="write \{endpoint.id}: \{error}")
     }
   }
   let resp = conn.read_until("\n") catch {
     error => {
       conn.close()
-      raise @moondask.Fault::Aborted(reason="read \{endpoint.id}: \{error}")
+      raise @moondask.Broken::Aborted(reason="read \{endpoint.id}: \{error}")
     }
   }
   conn.close()
   match resp {
-    None => raise @moondask.Fault::Aborted(reason="eof from \{endpoint.id}")
+    None => raise @moondask.Broken::Aborted(reason="eof from \{endpoint.id}")
     Some(text) => @moondask.Reply::from_json(@moondask.decode(text))
   }
 }

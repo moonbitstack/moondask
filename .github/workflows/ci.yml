@@ -49,6 +49,12 @@ jobs:
       - name: moon test (all backends)
         run: moon test --target all
 
+      - name: formal proofs (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y z3
+          moon prove src/laws
+
       # The worker processes are programs of their own, so the examples that start them have to be
       # run, not just built.
       - name: examples run
@@ -105,3 +111,28 @@ jobs:
 
       - name: build and run with OpenMP
         run: python3 scripts/check_openmp.py
+
+  conformance:
+    name: Conformance (laws + openmp + cross-target)
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit and z3
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+          sudo apt-get update && sudo apt-get install -y z3
+
+      - name: moon prove src/laws
+        run: |
+          moon update
+          moon prove src/laws
+
+      - name: openmp conformance
+        run: python3 scripts/check_openmp.py
+
+      - name: cross-target moon test
+        run: moon test --target all

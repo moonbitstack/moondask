@@ -2,7 +2,7 @@
 /// Transport contract for dispatching a serialized task request to a discovered
 /// worker endpoint.
 pub(open) trait Transport {
-  async fn call(Self, endpoint : @moonsd.Endpoint, request : @moondask.Request) -> @moondask.Reply raise @moondask.Fault
+  async fn call(Self, endpoint : @moonsd.Endpoint, request : @moondask.Request) -> @moondask.Reply
 }
 
 ///|
@@ -55,24 +55,24 @@ pub impl Transport for InProcessTransport with fn call(
   self,
   endpoint : @moonsd.Endpoint,
   request : @moondask.Request,
-) -> @moondask.Reply raise @moondask.Fault {
+) -> @moondask.Reply raise {
   if self.failed.get(endpoint.id).unwrap_or(false) {
-    raise @moondask.Fault::Aborted(
+    raise @moondask.Broken::Aborted(
       reason="endpoint \"\{endpoint.id}\" unreachable",
     )
   }
   let delay = self.delays_ms.get(endpoint.id).unwrap_or(0)
   if delay > 0 {
     sleep_ms(delay) catch {
-      error => raise @moondask.Fault::Aborted(reason=@moondask.describe(error))
+      error => raise @moondask.Broken::Aborted(reason=@moondask.describe(error))
     }
   }
   match self.registries.get(endpoint.id) {
     None =>
-      raise @moondask.Fault::Aborted(reason="no worker for \"\{endpoint.id}\"")
+      raise @moondask.Broken::Aborted(reason="no worker for \"\{endpoint.id}\"")
     Some(registry) => {
       let outcome = Ok(registry.run(request.name, request.inputs())) catch {
-        @moondask.Aborted(reason~) => raise @moondask.Fault::Aborted(reason~)
+        @moondask.Aborted(reason~) => raise @moondask.Broken::Aborted(reason~)
         error => Err(@moondask.describe(error))
       }
       { id: request.id, outcome, }
@@ -261,18 +261,18 @@ fn steal_from_busiest(
 }
 
 ///|
-pub impl @moondask.Executor for Cluster with fn run(self, graph, cancel?) -> @moondask.Outcome raise @moondask.Fault {
+pub impl @moondask.Executor for Cluster with fn run(self, graph, cancel?) -> @moondask.Outcome raise {
   let cancel = cancel.unwrap_or(@moondask.Cancel::new())
   for key in graph.keys() {
     if !@moondask.portable(graph.get(key).unwrap().body) {
-      raise @moondask.Fault::NotPortable(key~)
+      raise @moondask.Refused::NotPortable(key~)
     }
   }
   let endpoints = self.discovery.resolve(self.service) catch {
-    error => raise @moondask.Fault::Aborted(reason=@moondask.describe(error))
+    error => raise @moondask.Broken::Aborted(reason=@moondask.describe(error))
   }
   if endpoints.is_empty() {
-    raise @moondask.Fault::Unknown(name="service:\{self.service}")
+    raise @moondask.Refused::Unknown(name="service:\{self.service}")
   }
   let started = @bench.monotonic_clock_start()
   let board = ClusterBoard::new(graph)
@@ -403,7 +403,7 @@ pub impl @moondask.Executor for Cluster with fn run(self, graph, cancel?) -> @mo
       })
     }
   }) catch {
-    error => raise @moondask.Fault::Aborted(reason=@moondask.describe(error))
+    error => raise @moondask.Broken::Aborted(reason=@moondask.describe(error))
   }
   board.outcome.elapsed_us = @bench.monotonic_clock_end(started).to_int64()
   self.last_stats = { dispatches, steals, retries, per_worker, }

@@ -3,13 +3,16 @@ package "moonbitstack/moondask/mpi"
 
 import {
   "moonbitlang/core/debug",
-  "moonbitstack/moondask",
+  "moonbitstack/moonvar/slice",
+  "moonbitstack/moonvec",
 }
 
 // Values
-pub fn apply_reduce(ReduceOp, Array[Double], Array[Double]) -> Array[Double] raise @moondask.Fault
+pub fn apply_reduce(ReduceOp, Array[Double], Array[Double]) -> Array[Double] raise
 
-pub fn decode_f64(Bytes) -> Array[Double] raise @moondask.Fault
+pub fn apply_reduce_slice(ReduceOp, @moonvec.DType, @slice.MutByteSlice, BytesView) -> Unit raise
+
+pub fn decode_f64(Bytes) -> Array[Double] raise
 
 pub fn encode_f64(Array[Double]) -> Bytes
 
@@ -22,21 +25,25 @@ pub struct Comm {
   world_ranks : Array[Int32]
   tag_base : Int32
 }
-pub async fn Comm::allgather(Self, Bytes) -> Array[Bytes] raise @moondask.Fault
-pub async fn Comm::allreduce_f64(Self, Array[Double], ReduceOp) -> Array[Double] raise @moondask.Fault
-pub async fn Comm::alltoall(Self, Array[Bytes]) -> Array[Bytes] raise @moondask.Fault
-pub async fn Comm::barrier(Self) -> Unit raise @moondask.Fault
-pub async fn Comm::bcast(Self, Int32, Bytes) -> Bytes raise @moondask.Fault
-pub async fn Comm::gather(Self, Int32, Bytes) -> Array[Bytes] raise @moondask.Fault
+pub async fn Comm::allgather(Self, Bytes) -> Array[Bytes]
+pub async fn Comm::allreduce_f64(Self, Array[Double], ReduceOp) -> Array[Double]
+pub async fn Comm::allreduce_ring(Self, @slice.MutByteSlice, @moonvec.DType, ReduceOp) -> Unit
+pub async fn Comm::allreduce_slice(Self, @slice.MutByteSlice, @moonvec.DType, ReduceOp) -> Unit
+pub async fn Comm::alltoall(Self, Array[Bytes]) -> Array[Bytes]
+pub async fn Comm::barrier(Self) -> Unit
+pub async fn Comm::bcast(Self, Int32, Bytes) -> Bytes
+pub async fn Comm::bcast_slice(Self, Int32, @slice.MutByteSlice) -> Unit
+pub async fn Comm::gather(Self, Int32, Bytes) -> Array[Bytes]
 pub fn Comm::rank(Self) -> Int32
-pub async fn Comm::recv(Self, src? : Int32, tag? : Int32) -> Envelope raise @moondask.Fault
-pub async fn Comm::reduce_f64(Self, Int32, Array[Double], ReduceOp) -> Array[Double] raise @moondask.Fault
-pub async fn Comm::scan_f64(Self, Array[Double], ReduceOp) -> Array[Double] raise @moondask.Fault
-pub async fn Comm::scatter(Self, Int32, Array[Bytes]) -> Bytes raise @moondask.Fault
-pub async fn Comm::send(Self, Int32, Bytes, tag? : Int32) -> Unit raise @moondask.Fault
-pub async fn Comm::sendrecv(Self, Int32, Bytes, src? : Int32, send_tag? : Int32, recv_tag? : Int32) -> Envelope raise @moondask.Fault
+pub async fn Comm::recv(Self, src? : Int32, tag? : Int32) -> Envelope
+pub async fn Comm::reduce_f64(Self, Int32, Array[Double], ReduceOp) -> Array[Double]
+pub async fn Comm::reduce_scatter(Self, @slice.MutByteSlice, @slice.MutByteSlice, @moonvec.DType, ReduceOp) -> Unit
+pub async fn Comm::scan_f64(Self, Array[Double], ReduceOp) -> Array[Double]
+pub async fn Comm::scatter(Self, Int32, Array[Bytes]) -> Bytes
+pub async fn Comm::send(Self, Int32, Bytes, tag? : Int32) -> Unit
+pub async fn Comm::sendrecv(Self, Int32, Bytes, src? : Int32, send_tag? : Int32, recv_tag? : Int32) -> Envelope
 pub fn Comm::size(Self) -> Int32
-pub async fn Comm::split(Self, Int32, key? : Int32) -> Self? raise @moondask.Fault
+pub async fn Comm::split(Self, Int32, key? : Int32) -> Self?
 pub fn Comm::world(&Fabric, Int32) -> Array[Self]
 
 #derive(Eq, @debug.Debug)
@@ -65,6 +72,6 @@ pub(all) enum ReduceOp {
 
 // Traits
 pub(open) trait Fabric {
-  async fn send(Self, Envelope) -> Unit raise @moondask.Fault
-  async fn recv(Self, Int32, src? : Int32, tag? : Int32) -> Envelope raise @moondask.Fault
+  async fn send(Self, Envelope) -> Unit
+  async fn recv(Self, Int32, src? : Int32, tag? : Int32) -> Envelope
 }
