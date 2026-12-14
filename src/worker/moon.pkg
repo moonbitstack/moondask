@@ -4,6 +4,7 @@
 // native, where an executor starts a worker.
 
 import {
+  "moonbitstack/mooncli",
   "moonbitstack/moondask",
   "moonbitlang/async/io",
   "moonbitlang/core/env",

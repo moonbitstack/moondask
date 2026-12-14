@@ -3,6 +3,8 @@ package "moonbitstack/moondask/worker"
 
 import {
   "moonbitlang/async/io",
+  "moonbitlang/core/debug",
+  "moonbitstack/mooncli",
   "moonbitstack/moondask",
 }
 
@@ -11,7 +13,13 @@ pub fn answer(@moondask.Registry, StringView) -> Answer
 
 pub fn handle(@moondask.Registry, StringView) -> String
 
+pub fn parse_worker_args(ArrayView[String], env? : Map[String, String], config? : Map[String, String]) -> WorkerCliOutcome raise @mooncli.Refused
+
 pub async fn serve(@moondask.Registry, &@io.Reader, &@io.Writer) -> Unit
+
+pub fn worker_cli_spec(version? : String) -> @mooncli.Spec
+
+pub fn worker_completions(@mooncli.Shell) -> String
 
 // Errors
 
@@ -19,6 +27,27 @@ pub async fn serve(@moondask.Registry, &@io.Reader, &@io.Writer) -> Unit
 pub(all) enum Answer {
   Written(String)
   Ended
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WorkerCliOutcome {
+  Run(WorkerConfig)
+  Help(String)
+  Version(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WorkerConfig {
+  mode : WorkerMode
+  name : String
+  concurrency : Int32
+  heartbeat_ms : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WorkerMode {
+  Stdio
+  Tcp(host~ : String, port~ : Int32)
 }
 
 // Type aliases

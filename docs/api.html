@@ -75,7 +75,7 @@
     <section class="lede-band">
       <div class="wrap">
         <div>
-          <p class="kicker kicker--value">v0.1.0 · 12 packages · 294 declarations</p>
+          <p class="kicker kicker--value">v0.1.0 · 12 packages · 300 declarations</p>
           <h1 data-en="Every declaration, cut and filled." data-zh="每一条声明，
 刻而后填。">Every declaration, cut and filled.</h1>
         </div>
@@ -99,12 +99,12 @@
         <a href="#pkg-root"><span>moondask</span><i>102</i></a>
         <a href="#pkg-process"><span>moondask/process</span><i>—</i></a>
         <a href="#pkg-tbb"><span>moondask/tbb</span><i>50</i></a>
-        <a href="#pkg-worker"><span>moondask/worker</span><i>4</i></a>
+        <a href="#pkg-worker"><span>moondask/worker</span><i>10</i></a>
         </aside>
         <div>
           <div class="api-tools">
             <input class="search" id="search" type="search" placeholder="Filter by name, type or package" data-ph-en="Filter by name, type or package" data-ph-zh="按名称、类型或子包筛选" aria-label="Filter declarations" />
-            <span class="api-count" id="shown">294 shown</span>
+            <span class="api-count" id="shown">300 shown</span>
           </div>
                 <section class="pkg-group" data-pkg="moonbitstack/moondask/actor" id="pkg-actor">
         <div class="pkg-head"><h2>moonbitstack/moondask/actor</h2><span>26 items</span></div>
@@ -1372,7 +1372,7 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/worker" id="pkg-worker">
-        <div class="pkg-head"><h2>moonbitstack/moondask/worker</h2><span>4 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/worker</h2><span>10 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn answer(@moondask.Registry, StringView) -&gt; Answer</pre>
           <p class="decl-doc">Answer one request. A task that raises is a reply with `ok` false, except one that asks for its process to end, which ends it.</p>
@@ -1382,7 +1382,19 @@
           <p class="decl-doc">Runs the tasks a worker is asked for, one line at a time. This is the other end of the executor's protocol: a request names a task, the registry turns the name into a function, and the reply carries the value or the reason it raised. A worker holds no state between requests, so a graph split across several workers gives the same answer as one worker, and a worker that dies loses nothing but the request in flight. {"id":1,"key":"a","attempt":1,"name":"sum_range","args":{...},"deps":{}} {"id":1,"ok":true,"value":3.14159} A line that cannot be read is answered with an error rather than ignored, so the executor sees a refusal instead of waiting for a reply that will not come.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn parse_worker_args(ArrayView[String], env? : Map[String, String], config? : Map[String, String]) -&gt; WorkerCliOutcome raise @mooncli.Refused</pre>
+          <p class="decl-doc">Parse worker CLI arguments with layered `Preset &lt; Config &lt; Env &lt; Cli` overrides.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub async fn serve(@moondask.Registry, &amp;@io.Reader, &amp;@io.Writer) -&gt; Unit</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn worker_cli_spec(version? : String) -&gt; @mooncli.Spec</pre>
+          <p class="decl-doc">Declarative `mooncli` specification for the `moondask` worker binary.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn worker_completions(@mooncli.Shell) -&gt; String</pre>
+          <p class="decl-doc">Generate shell completions for `moondask-worker`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) enum Answer {
@@ -1390,6 +1402,30 @@
   Ended
 }</pre>
           <p class="decl-doc">What one request comes to: a line to write back, or the end of this worker because the task asked for it.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) enum WorkerCliOutcome {
+  Run(WorkerConfig)
+  Help(String)
+  Version(String)
+}</pre>
+          <p class="decl-doc">Outcome of parsing worker CLI arguments with `mooncli`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) struct WorkerConfig {
+  mode : WorkerMode
+  name : String
+  concurrency : Int32
+  heartbeat_ms : Int32
+}</pre>
+          <p class="decl-doc">Resolved worker runtime configuration from `Preset &lt; Config &lt; Env &lt; Cli`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) enum WorkerMode {
+  Stdio
+  Tcp(host~ : String, port~ : Int32)
+}</pre>
+          <p class="decl-doc">Transport mode for a `moondask` worker process.</p>
         </div>
       </section>
         </div>

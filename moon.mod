@@ -50,4 +50,5 @@ import {
   "moonbitstack/moonvec@0.2.0",
   "moonbitstack/moonvar@0.3.3",
   "moonbitstack/moonfory@0.2.2",
+  "moonbitstack/mooncli@0.0.1",
 }

@@ -9,6 +9,7 @@ warnings = "-unused_package"
 
 import {
   "moonbitlang/async",
+  "moonbitlang/core/env",
   "moonbitstack/moondask/kernels",
   "moonbitstack/moondask/worker" @serve,
 }
