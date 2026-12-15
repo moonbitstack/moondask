@@ -3,6 +3,7 @@ package "moonbitstack/moondask/omp"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonsync/par",
   "moonbitstack/moonvar/slice",
 }
 
@@ -10,6 +11,8 @@ import {
 pub fn axpy_serial(Double, FixedArray[Double], FixedArray[Double]) -> Unit
 
 pub fn dispatch_grid(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -> Unit raise, knobs? : Knobs) -> Int32 raise
+
+pub fn dispatch_grid_par(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -> Unit raise, knobs? : Knobs) -> Int32 raise
 
 pub fn dot_serial(FixedArray[Double], FixedArray[Double]) -> Double
 
@@ -69,6 +72,7 @@ pub(all) enum Schedule {
   Dynamic(chunk~ : Int32)
   Guided
 }
+pub fn Schedule::to_par_schedule(Self, affinity? : Affinity) -> (@par.ParSchedule, Int32)
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TileCtx {

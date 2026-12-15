@@ -12,9 +12,13 @@ pub fn parallel_for_2d(Int32, Int32, row_grain? : Int32, col_grain? : Int32, (Ra
 
 pub fn[T] parallel_reduce(Int32, Int32, T, grain? : Int32, (Int32, Int32, T) -> T, (T, T) -> T) -> T
 
+pub fn parallel_reduce_det(ArrayView[Double], workers? : Int32) -> Double
+
 pub fn[T] parallel_scan(Array[T], T, (T, T) -> T, inclusive? : Bool, grain? : Int32) -> Array[T]
 
 pub fn[T] parallel_sort(Array[T], cmp~ : (T, T) -> Int32, grain? : Int32) -> Unit
+
+pub fn[T : Compare] parallel_sort_cmp(Array[T]) -> Unit
 
 // Errors
 

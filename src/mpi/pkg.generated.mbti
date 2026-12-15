@@ -3,6 +3,8 @@ package "moonbitstack/moondask/mpi"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonsync/shm",
   "moonbitstack/moonvar/slice",
   "moonbitstack/moonvec",
 }
@@ -67,6 +69,13 @@ pub(all) enum ReduceOp {
   Min
   Max
 }
+
+pub struct ShmFabric {
+  ring : @shm.ShmRing
+  inbox : Array[Envelope]
+}
+pub fn ShmFabric::new(capacity? : Int32, slot_bytes? : Int32) -> Self raise @moonsync.SyncError
+pub impl Fabric for ShmFabric
 
 // Type aliases
 

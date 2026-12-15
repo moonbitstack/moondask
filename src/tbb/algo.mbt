@@ -232,3 +232,18 @@ pub fn[T] parallel_sort(
   let scratch = values.copy()
   sort_range(values, scratch, 0, len, g, cmp)
 }
+
+///|
+/// Deterministic parallel floating-point sum backed by `moonsync/par::par_reduce_det`.
+pub fn parallel_reduce_det(
+  values : ArrayView[Double],
+  workers~ : Int32 = 4,
+) -> Double {
+  @par.par_reduce_det(values, workers~)
+}
+
+///|
+/// Parallel sort for `Compare` types backed by `moonsync/par::par_sort`.
+pub fn[T : Compare] parallel_sort_cmp(values : Array[T]) -> Unit {
+  @par.par_sort(values)
+}
