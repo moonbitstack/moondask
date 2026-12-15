@@ -199,6 +199,19 @@ timed reduction. Nothing on the page recomputes any of it in hand-written JavaSc
 | `src/examples/04-parallel-kernels` | one kernel at one, two, four and all cores, timed |
 | `src/examples/05-tour` | the whole surface in one run |
 | `src/examples/06-stage2-tour` | `tbb`, `cluster` + `moonsd`, `actor`, `mpi`, and `chunked` in one run |
+| `src/examples/07-worker-cli` | `worker_cli_spec`, `parse_worker_args` (`Config < Env < Cli`), and `worker_completions` |
+
+<!-- nocheck -->
+```moonbit native
+test "parse worker CLI args" {
+  let _spec = @worker.worker_cli_spec()
+  let _bash = @worker.worker_completions(@mooncli.Shell::Bash)
+  guard @worker.parse_worker_args(["--concurrency", "2"]) is Run(cfg) else {
+    fail("expected Run")
+  }
+  assert_eq(cfg.concurrency, 2)
+}
+```
 
 ```bash
 moon run src/examples/05-tour --target native

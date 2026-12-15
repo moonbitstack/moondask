@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moondask/worker",
+  "moonbitstack/mooncli",
+}
+
+pkgtype(kind: "executable")

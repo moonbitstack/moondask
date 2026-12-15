@@ -73,7 +73,20 @@ shortcut for work that has no name.
 ## Send the same graph to worker processes
 
 A worker is a program that serves a registry over standard input and output; `moondask/worker` has
-the loop, and `src/cmd/worker` is a working one to copy.
+the loop, `@worker.worker_cli_spec` / `@worker.parse_worker_args` / `@worker.worker_completions`
+handle its CLI (`src/examples/07-worker-cli`), and `src/cmd/worker` is a working one to copy.
+
+<!-- nocheck -->
+```moonbit native
+test "worker CLI spec and completions" {
+  let _ = @worker.worker_cli_spec()
+  let _ = @worker.worker_completions(@mooncli.Shell::Bash)
+  guard @worker.parse_worker_args(["--concurrency", "2"]) is Run(cfg) else {
+    fail("expected Run")
+  }
+  assert_eq(cfg.concurrency, 2)
+}
+```
 
 ```moonbit
 test {
