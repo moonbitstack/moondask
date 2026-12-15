@@ -41,7 +41,7 @@ test "parse_worker_args handles Help, Version, completions, and rejects invalid 
   guard @worker.parse_worker_args(["--version"]) is Version(v) else {
     fail("expected Version")
   }
-  assert_true(v.contains("0.1.0"))
+  assert_true(v.contains("0.1.1"))
   assert_true(
     @worker.worker_completions(@mooncli.Shell::Bash).contains("moondask-worker"),
   )
