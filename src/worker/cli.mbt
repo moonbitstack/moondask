@@ -30,7 +30,7 @@ pub(all) enum WorkerCliOutcome {
 
 ///|
 /// Declarative `mooncli` specification for the `moondask` worker binary.
-pub fn worker_cli_spec(version~ : String = "0.1.0") -> @mooncli.Spec {
+pub fn worker_cli_spec(version~ : String = "0.1.1") -> @mooncli.Spec {
   @mooncli.Spec::of(
     "moondask-worker",
     version~,
