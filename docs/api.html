@@ -75,7 +75,7 @@
     <section class="lede-band">
       <div class="wrap">
         <div>
-          <p class="kicker kicker--value">v0.1.1 · 12 packages · 300 declarations</p>
+          <p class="kicker kicker--value">v0.1.2 · 12 packages · 307 declarations</p>
           <h1 data-en="Every declaration, cut and filled." data-zh="每一条声明，
 刻而后填。">Every declaration, cut and filled.</h1>
         </div>
@@ -94,17 +94,17 @@
         <a href="#pkg-kernels"><span>moondask/kernels</span><i>4</i></a>
         <a href="#pkg-laws"><span>moondask/laws</span><i>4</i></a>
         <a href="#pkg-local"><span>moondask/local</span><i>10</i></a>
-        <a href="#pkg-mpi"><span>moondask/mpi</span><i>31</i></a>
-        <a href="#pkg-omp"><span>moondask/omp</span><i>24</i></a>
+        <a href="#pkg-mpi"><span>moondask/mpi</span><i>34</i></a>
+        <a href="#pkg-omp"><span>moondask/omp</span><i>26</i></a>
         <a href="#pkg-root"><span>moondask</span><i>102</i></a>
         <a href="#pkg-process"><span>moondask/process</span><i>—</i></a>
-        <a href="#pkg-tbb"><span>moondask/tbb</span><i>50</i></a>
+        <a href="#pkg-tbb"><span>moondask/tbb</span><i>52</i></a>
         <a href="#pkg-worker"><span>moondask/worker</span><i>10</i></a>
         </aside>
         <div>
           <div class="api-tools">
             <input class="search" id="search" type="search" placeholder="Filter by name, type or package" data-ph-en="Filter by name, type or package" data-ph-zh="按名称、类型或子包筛选" aria-label="Filter declarations" />
-            <span class="api-count" id="shown">300 shown</span>
+            <span class="api-count" id="shown">307 shown</span>
           </div>
                 <section class="pkg-group" data-pkg="moonbitstack/moondask/actor" id="pkg-actor">
         <div class="pkg-head"><h2>moonbitstack/moondask/actor</h2><span>26 items</span></div>
@@ -446,7 +446,7 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/mpi" id="pkg-mpi">
-        <div class="pkg-head"><h2>moonbitstack/moondask/mpi</h2><span>31 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/mpi</h2><span>34 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn apply_reduce(ReduceOp, Array[Double], Array[Double]) -&gt; Array[Double] raise</pre>
           <p class="decl-doc">Elementwise reduction across two `Array[Double]` slices.</p>
@@ -563,6 +563,21 @@
 }</pre>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct ShmFabric {
+  ring : @shm.ShmRing
+  inbox : Array[Envelope]
+}</pre>
+          <p class="decl-doc">Shared-memory `Fabric` implementation backed by `moonsync/shm::ShmRing`. Enables zero-copy ring-buffer IPC across `native`, `wasm`, `wasm-gc`, and `js`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ShmFabric::new(capacity? : Int32, slot_bytes? : Int32) -&gt; Self raise @moonsync.SyncError</pre>
+          <p class="decl-doc">Create a `ShmFabric` with the given ring `capacity` and `slot_bytes`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Fabric for ShmFabric</pre>
+          <p class="decl-doc">Transport fabric for MPI-style rank-to-rank message passing.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(open) trait Fabric {
   async fn send(Self, Envelope) -&gt; Unit
   async fn recv(Self, Int32, src? : Int32, tag? : Int32) -&gt; Envelope
@@ -571,13 +586,17 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/omp" id="pkg-omp">
-        <div class="pkg-head"><h2>moonbitstack/moondask/omp</h2><span>24 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/omp</h2><span>26 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn axpy_serial(Double, FixedArray[Double], FixedArray[Double]) -&gt; Unit</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn dispatch_grid(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -&gt; Unit raise, knobs? : Knobs) -&gt; Int32 raise</pre>
           <p class="decl-doc">Dispatch a 3D tile grid over disjoint sub-slices of `out`, returning the number of tiles executed.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn dispatch_grid_par(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -&gt; Unit raise, knobs? : Knobs) -&gt; Int32 raise</pre>
+          <p class="decl-doc">Dispatch a 3D tile grid over `@par.par_for` using `knobs.schedule` and `knobs.affinity`. Produces byte-for-byte identical output slices to `dispatch_grid`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn dot_serial(FixedArray[Double], FixedArray[Double]) -&gt; Double</pre>
@@ -674,6 +693,10 @@
   Guided
 }</pre>
           <p class="decl-doc">How the work of a parallel loop is split between threads.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Schedule::to_par_schedule(Self, affinity? : Affinity) -&gt; (@par.ParSchedule, Int32)</pre>
+          <p class="decl-doc">Map an OpenMP `Schedule` + `Affinity` pair onto `@par.ParSchedule` and grain size.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) struct TileCtx {
@@ -1177,7 +1200,7 @@
 
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/tbb" id="pkg-tbb">
-        <div class="pkg-head"><h2>moonbitstack/moondask/tbb</h2><span>50 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/tbb</h2><span>52 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn parallel_for(Int32, Int32, grain? : Int32, (Int32, Int32) -&gt; Unit) -&gt; Unit</pre>
           <p class="decl-doc">Execute `body(begin, end)` across `[start, stop)` split by `grain`.</p>
@@ -1191,12 +1214,20 @@
           <p class="decl-doc">Balanced binary-tree reduction over `[start, stop)`.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn parallel_reduce_det(ArrayView[Double], workers? : Int32) -&gt; Double</pre>
+          <p class="decl-doc">Deterministic parallel floating-point sum backed by `moonsync/par::par_reduce_det`.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[T] parallel_scan(Array[T], T, (T, T) -&gt; T, inclusive? : Bool, grain? : Int32) -&gt; Array[T]</pre>
           <p class="decl-doc">Blocked two-pass parallel prefix scan (`inclusive=true` by default).</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[T] parallel_sort(Array[T], cmp~ : (T, T) -&gt; Int32, grain? : Int32) -&gt; Unit</pre>
           <p class="decl-doc">Grain-split merge sort using comparator `cmp(a, b)`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T : Compare] parallel_sort_cmp(Array[T]) -&gt; Unit</pre>
+          <p class="decl-doc">Parallel sort for `Compare` types backed by `moonsync/par::par_sort`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Deque[T] {
@@ -1434,7 +1465,7 @@
     </section>
 
     <footer class="colophon wrap">
-      <span class="seal"><i>陶</i> moondask · v0.1.1 · Apache-2.0</span>
+      <span class="seal"><i>陶</i> moondask · v0.1.2 · Apache-2.0</span>
       <span data-en="Jianshui purple clay, fired indigo, polished without glaze." data-zh="建水紫泥，窑变靛蓝，无釉磨光。">Jianshui purple clay, polished without glaze.</span>
       <a href="https://github.com/moonbitstack/moondask">github.com/moonbitstack/moondask</a>
     </footer>
