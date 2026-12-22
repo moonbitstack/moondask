@@ -57,6 +57,76 @@ pub(all) struct TileCtx {
 }
 
 ///|
+/// Interleave bits of `(x, y)` into a 2D Morton Z-order code (16 bits per axis).
+pub fn morton_encode_2d(x : Int32, y : Int32) -> Int32 {
+  let mut code = 0
+  for bit in 0..<15 {
+    code = code | (((x >> bit) & 1) << (bit * 2))
+    code = code | (((y >> bit) & 1) << (bit * 2 + 1))
+  }
+  code
+}
+
+///|
+/// Decode a 2D Morton Z-order code back into `(x, y)` coordinates.
+pub fn morton_decode_2d(code : Int32) -> (Int32, Int32) {
+  let mut x = 0
+  let mut y = 0
+  for bit in 0..<15 {
+    x = x | (((code >> (bit * 2)) & 1) << bit)
+    y = y | (((code >> (bit * 2 + 1)) & 1) << bit)
+  }
+  (x, y)
+}
+
+///|
+/// Interleave bits of `(x, y, z)` into a 3D Morton Z-order code (10 bits per axis).
+pub fn morton_encode_3d(x : Int32, y : Int32, z : Int32) -> Int32 {
+  let mut code = 0
+  for bit in 0..<10 {
+    code = code | (((x >> bit) & 1) << (bit * 3))
+    code = code | (((y >> bit) & 1) << (bit * 3 + 1))
+    code = code | (((z >> bit) & 1) << (bit * 3 + 2))
+  }
+  code
+}
+
+///|
+/// Decode a 3D Morton Z-order code back into `(x, y, z)` coordinates.
+pub fn morton_decode_3d(code : Int32) -> (Int32, Int32, Int32) {
+  let mut x = 0
+  let mut y = 0
+  let mut z = 0
+  for bit in 0..<10 {
+    x = x | (((code >> (bit * 3)) & 1) << bit)
+    y = y | (((code >> (bit * 3 + 1)) & 1) << bit)
+    z = z | (((code >> (bit * 3 + 2)) & 1) << bit)
+  }
+  (x, y, z)
+}
+
+///|
+/// Return a permutation of `0..<self.total()` ordered by Morton Z-order key.
+pub fn Grid3::morton_order(self : Grid3) -> Array[Int32] {
+  let total = self.total()
+  if total <= 0 {
+    return []
+  }
+  let pairs : Array[(Int32, Int32)] = []
+  for id in 0..<total {
+    let (bx, by, bz) = self.linear_to_coord(id)
+    let key = if self.z <= 1 {
+      morton_encode_2d(bx, by)
+    } else {
+      morton_encode_3d(bx, by, bz)
+    }
+    pairs.push((key, id))
+  }
+  pairs.sort_by(fn(a, b) { if a.0 != b.0 { a.0 - b.0 } else { a.1 - b.1 } })
+  pairs.map(fn(p) { p.1 })
+}
+
+///|
 /// Dispatch a 3D tile grid over disjoint sub-slices of `out`, returning the number of tiles executed.
 pub fn dispatch_grid(
   grid : Grid3,
@@ -64,6 +134,7 @@ pub fn dispatch_grid(
   tile_bytes~ : Int32,
   body : (TileCtx, @slice.MutByteSlice) -> Unit raise,
   knobs~ : Knobs = knobs,
+  order~ : TileOrder = RowMajor,
 ) -> Int32 raise {
   if grid.x < 0 || grid.y < 0 || grid.z < 0 {
     raise @moondask.Refused::Invalid(reason="negative grid dimension")
@@ -83,6 +154,10 @@ pub fn dispatch_grid(
       reason="grid requires \{need64} bytes, slice has \{out.length()}",
     )
   }
+  let perm : Array[Int32] = match order {
+    Morton => grid.morton_order()
+    RowMajor => []
+  }
   let workers = if knobs.threads > 0 { knobs.threads } else { 1 }
   let chunk = match knobs.schedule {
     Dynamic(chunk~) => if chunk > 0 { chunk } else { 1 }
@@ -98,7 +173,11 @@ pub fn dispatch_grid(
   let mut start = 0
   while start < total {
     let stop = if start + chunk < total { start + chunk } else { total }
-    for idx in start..<stop {
+    for step in start..<stop {
+      let idx = match order {
+        Morton => perm[step]
+        RowMajor => step
+      }
       let (bx, by, bz) = grid.linear_to_coord(idx)
       let off = idx * tile_bytes
       let sub = out.sub(off, end=off + tile_bytes)

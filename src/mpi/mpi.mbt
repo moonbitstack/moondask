@@ -166,6 +166,23 @@ pub struct Comm {
 }
 
 ///|
+/// Construct a single rank communicator handle bound to a local `Fabric`
+/// (used by multi-process/TCP ranks where each node owns its own `TcpFabric`).
+pub fn Comm::of_rank(
+  fabric : &Fabric,
+  rank : Int32,
+  size : Int32,
+  tag_base~ : Int32 = 0,
+) -> Comm {
+  let n = if size < 1 { 1 } else { size }
+  let ranks : Array[Int32] = []
+  for r in 0..<n {
+    ranks.push(r)
+  }
+  { fabric, my_rank: rank, world_ranks: ranks, tag_base, }
+}
+
+///|
 /// Construct the `COMM_WORLD` communicator handles for `0..<size`.
 pub fn Comm::world(fabric : &Fabric, size : Int32) -> Array[Comm] {
   let n = if size < 1 { 1 } else { size }

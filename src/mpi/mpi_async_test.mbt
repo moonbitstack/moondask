@@ -197,3 +197,108 @@ async test "mpi allreduce_ring 1, 3, and 4 ranks even and non-multiple counts cr
     assert_eq(ring4[r], [30, 31, 32, 33, 34, 35, 36])
   }
 }
+
+///|
+async test "mpi allreduce_tree, bcast_tree, and non-blocking isend/irecv" {
+  // 4 ranks power-of-two Rabenseifner allreduce_tree matches allreduce_ring
+  let f4 = @mpi.MemoryFabric::new(4)
+  let c4 = @mpi.Comm::world(f4, 4)
+  let tree4 : Array[Array[Double]] = Array::make(4, [])
+  let ring4 : Array[Array[Double]] = Array::make(4, [])
+  let steps4 : Array[Int32] = Array::make(4, 0)
+  let bcast4 : Array[Int32] = Array::make(4, 0)
+  @async.with_task_group(group => {
+    for r in 0..<4 {
+      group.spawn_bg(async fn() {
+        let comm = c4[r]
+        let buf = @slice.MutByteSlice::alloc(8 * 8)
+        let rbuf = @slice.MutByteSlice::alloc(8 * 8)
+        for i in 0..<8 {
+          let v = ((r + 1) * 10 + i).to_double()
+          buf.put_f64(i * 8, v)
+          rbuf.put_f64(i * 8, v)
+        }
+        steps4[r] = comm.allreduce_tree(buf, @moonvec.F64, @mpi.Sum)
+        comm.allreduce_ring(rbuf, @moonvec.F64, @mpi.Sum)
+        let gt : Array[Double] = []
+        let gr : Array[Double] = []
+        for i in 0..<8 {
+          gt.push(buf.get_f64(i * 8))
+          gr.push(rbuf.get_f64(i * 8))
+        }
+        tree4[r] = gt
+        ring4[r] = gr
+
+        let bb = @slice.MutByteSlice::alloc(4)
+        if r == 0 {
+          bb.put_i32(0, 4242)
+        }
+        comm.bcast_tree(0, bb)
+        bcast4[r] = bb.get_i32(0)
+      })
+    }
+  })
+  for r in 0..<4 {
+    assert_eq(tree4[r], ring4[r])
+    assert_true(steps4[r] <= 4) // 2 * log2(4) == 4
+    assert_eq(bcast4[r], 4242)
+  }
+
+  // 3 ranks non-power-of-two allreduce_tree (small tensor uses doubling)
+  let f3 = @mpi.MemoryFabric::new(3)
+  let c3 = @mpi.Comm::world(f3, 3)
+  let tree3 : Array[Array[Int32]] = Array::make(3, [])
+  @async.with_task_group(group => {
+    for r in 0..<3 {
+      group.spawn_bg(async fn() {
+        let buf = @slice.MutByteSlice::alloc(8)
+        buf.put_i32(0, r + 1)
+        buf.put_i32(4, (r + 1) * 10)
+        ignore(c3[r].allreduce_tree(buf, @moonvec.I32, @mpi.Sum))
+        tree3[r] = [buf.get_i32(0), buf.get_i32(4)]
+      })
+    }
+  })
+  for r in 0..<3 {
+    assert_eq(tree3[r], [6, 60])
+  }
+
+  // Non-blocking bilateral isend/irecv + wait_all (deadlock-free)
+  let f2 = @mpi.MemoryFabric::new(2)
+  let c2 = @mpi.Comm::world(f2, 2)
+  let s0 = c2[0].isend(1, b"ping", tag=7)
+  let r0 = c2[0].irecv(src=1, tag=7)
+  let s1 = c2[1].isend(0, b"pong", tag=7)
+  let r1 = c2[1].irecv(src=0, tag=7)
+  let res = @mpi.wait_all([s0, r0, s1, r1])
+  assert_true(s0.is_done() && r0.is_done() && s1.is_done() && r1.is_done())
+  assert_eq(res[1].unwrap().payload, b"pong")
+  assert_eq(res[3].unwrap().payload, b"ping")
+}
+
+///|
+async test "mpi wire framing and LoopbackFrameFabric roundtrip" {
+  let env : @mpi.Envelope = { src: 1, dst: 2, tag: 99, payload: b"tensor", }
+  let frame = @mpi.encode_frame(env)
+  let (decoded, consumed) = @mpi.decode_frame(frame[:])
+  assert_eq(consumed, frame.length())
+  assert_eq(decoded, env)
+
+  let bad = Ok(@mpi.decode_frame(frame[:4])) catch { e => Err(e) }
+  assert_true(bad is Err(_))
+
+  let fabric = @mpi.LoopbackFrameFabric::new(2)
+  let comms = @mpi.Comm::world(fabric, 2)
+  let out : Array[Int32] = Array::make(2, 0)
+  @async.with_task_group(group => {
+    for r in 0..<2 {
+      group.spawn_bg(async fn() {
+        let buf = @slice.MutByteSlice::alloc(4)
+        buf.put_i32(0, if r == 0 { 11 } else { 31 })
+        comms[r].allreduce_ring(buf, @moonvec.I32, @mpi.Sum)
+        out[r] = buf.get_i32(0)
+      })
+    }
+  })
+  assert_eq(out, [42, 42])
+}

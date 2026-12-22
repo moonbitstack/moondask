@@ -75,7 +75,7 @@
     <section class="lede-band">
       <div class="wrap">
         <div>
-          <p class="kicker kicker--value">v0.1.5 · 12 packages · 307 declarations</p>
+          <p class="kicker kicker--value">v0.1.6 · 12 packages · 373 declarations</p>
           <h1 data-en="Every declaration, cut and filled." data-zh="每一条声明，
 刻而后填。">Every declaration, cut and filled.</h1>
         </div>
@@ -88,15 +88,15 @@
       <div class="chapters">
         <aside class="index-slip scroll">
           <p class="pop-label">Packages</p>
-          <a href="#pkg-actor"><span>moondask/actor</span><i>26</i></a>
-        <a href="#pkg-chunked"><span>moondask/chunked</span><i>22</i></a>
+          <a href="#pkg-actor"><span>moondask/actor</span><i>45</i></a>
+        <a href="#pkg-chunked"><span>moondask/chunked</span><i>35</i></a>
         <a href="#pkg-cluster"><span>moondask/cluster</span><i>17</i></a>
         <a href="#pkg-kernels"><span>moondask/kernels</span><i>4</i></a>
         <a href="#pkg-laws"><span>moondask/laws</span><i>4</i></a>
         <a href="#pkg-local"><span>moondask/local</span><i>10</i></a>
-        <a href="#pkg-mpi"><span>moondask/mpi</span><i>34</i></a>
-        <a href="#pkg-omp"><span>moondask/omp</span><i>26</i></a>
-        <a href="#pkg-root"><span>moondask</span><i>102</i></a>
+        <a href="#pkg-mpi"><span>moondask/mpi</span><i>50</i></a>
+        <a href="#pkg-omp"><span>moondask/omp</span><i>32</i></a>
+        <a href="#pkg-root"><span>moondask</span><i>114</i></a>
         <a href="#pkg-process"><span>moondask/process</span><i>—</i></a>
         <a href="#pkg-tbb"><span>moondask/tbb</span><i>52</i></a>
         <a href="#pkg-worker"><span>moondask/worker</span><i>10</i></a>
@@ -104,10 +104,10 @@
         <div>
           <div class="api-tools">
             <input class="search" id="search" type="search" placeholder="Filter by name, type or package" data-ph-en="Filter by name, type or package" data-ph-zh="按名称、类型或子包筛选" aria-label="Filter declarations" />
-            <span class="api-count" id="shown">307 shown</span>
+            <span class="api-count" id="shown">373 shown</span>
           </div>
                 <section class="pkg-group" data-pkg="moonbitstack/moondask/actor" id="pkg-actor">
-        <div class="pkg-head"><h2>moonbitstack/moondask/actor</h2><span>26 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/actor</h2><span>45 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct ActorHandle {
   id : String
@@ -204,6 +204,86 @@
           <p class="decl-doc">Supervision policy when an actor method raises an error.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct TypedActor[S, M, R] {
+  // private fields
+}</pre>
+          <p class="decl-doc">Strongly-typed stateful actor keeping state `S` in memory without JSON boxing on the hot path, while optionally checkpointing through `@moondask.Codec` and `@moondask.Payload`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActor::call(Self[S, M, R], M) -&gt; R raise</pre>
+          <p class="decl-doc">Invoke the actor directly in memory with zero JSON boxing.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S : @moondask.Codec, M, R] TypedActor::call_checked(Self[S, M, R], M) -&gt; R raise</pre>
+          <p class="decl-doc">Invoke a checkpoint-aware actor directly in memory, restoring the latest saved `@moondask.Payload` snapshot on failure when available.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S : @moondask.Codec, M : @moondask.Codec, R : @moondask.Codec] TypedActor::call_payload(Self[S, M, R], @moondask.Payload) -&gt; @moondask.Payload raise</pre>
+          <p class="decl-doc">Invoke the actor through a `@moondask.Payload` boundary using `Codec` without requiring JSON intermediate objects.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActor::cast(Self[S, M, R], M) -&gt; Unit raise</pre>
+          <p class="decl-doc">Fire-and-forget message send discarding the reply value.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S : @moondask.Codec, M, R] TypedActor::checkpoint(Self[S, M, R]) -&gt; @moondask.Payload raise</pre>
+          <p class="decl-doc">Save a zero-JSON `@moondask.Payload` snapshot of the current state for crash recovery.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActor::is_alive(Self[S, M, R]) -&gt; Bool</pre>
+          <p class="decl-doc">Return true while the actor is accepting messages.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActor::name(Self[S, M, R]) -&gt; String</pre>
+          <p class="decl-doc">Actor name label.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActor::new(String, () -&gt; S, (S, M) -&gt; (S, R) raise, policy? : RestartPolicy) -&gt; Self[S, M, R]</pre>
+          <p class="decl-doc">Spawn a new `TypedActor` with an initial state factory, transition handler, and supervision restart policy.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActor::restarts(Self[S, M, R]) -&gt; Int32</pre>
+          <p class="decl-doc">Total number of `OneForOne` restarts triggered so far.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActor::state(Self[S, M, R]) -&gt; S</pre>
+          <p class="decl-doc">Current typed actor state.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActor::stop(Self[S, M, R]) -&gt; Unit</pre>
+          <p class="decl-doc">Stop the actor so subsequent calls raise `Broken::Stopped`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct TypedActorPool[S, M, R] {
+  // private fields
+}</pre>
+          <p class="decl-doc">Round-robin pool of homogeneous `TypedActor` instances.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActorPool::map(Self[S, M, R], Array[M]) -&gt; Array[R] raise</pre>
+          <p class="decl-doc">Dispatch a batch of messages across the actor pool in order.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActorPool::new(Int32, String, () -&gt; S, (S, M) -&gt; (S, R) raise, policy? : RestartPolicy) -&gt; Self[S, M, R]</pre>
+          <p class="decl-doc">Create a pool of `size` independent `TypedActor` workers.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActorPool::size(Self[S, M, R]) -&gt; Int32</pre>
+          <p class="decl-doc">Number of actors in the pool.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActorPool::stop_all(Self[S, M, R]) -&gt; Unit</pre>
+          <p class="decl-doc">Stop every actor in the pool.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActorPool::submit(Self[S, M, R], M) -&gt; R raise</pre>
+          <p class="decl-doc">Submit a single message to the next actor in round-robin order.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActorPool::total_restarts(Self[S, M, R]) -&gt; Int32</pre>
+          <p class="decl-doc">Sum of restarts across all actors in the pool.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub type MethodFn = (@json.Json, @json.Json) -&gt; (@json.Json, @json.Json) raise</pre>
           <p class="decl-doc">Pure state transition handler `(state, args) -&gt; (new_state, reply)`.</p>
         </div>
@@ -215,10 +295,19 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/chunked" id="pkg-chunked">
-        <div class="pkg-head"><h2>moonbitstack/moondask/chunked</h2><span>22 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/chunked</h2><span>35 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn register(@moondask.Registry) -&gt; Unit</pre>
           <p class="decl-doc">Register portable JSON-backed chunk kernels for `Local`, `Process`, and `Cluster`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) enum Boundary {
+  Zero
+  Clamp
+  Reflect
+  Periodic
+}</pre>
+          <p class="decl-doc">Boundary padding mode used when `ChunkedGrid::map_overlap` fetches halo elements beyond the global tensor edges.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct ChunkedArray {
@@ -288,6 +377,56 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::zeros(Int32, chunk_size~ : Int32, dtype? : @moonvec.DType) -&gt; Self raise</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct ChunkedGrid {
+  // private fields
+}</pre>
+          <p class="decl-doc">N-dimensional chunked grid tensor backed by `@moonvec.NDArray` blocks. Supports halo ghost exchange (`map_overlap`), blocked `matmul`, and tall-skinny `tsqr` decomposition.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::block(Self, Array[Int32]) -&gt; @moonvec.NDArray?</pre>
+          <p class="decl-doc">Fetch a block by its grid coordinates, or `None` if out of range.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::chunk_shape(Self) -&gt; Array[Int32]</pre>
+          <p class="decl-doc">Nominal per-block shape (edge blocks may be smaller).</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::from_ndarray(@moonvec.NDArray, chunk_shape~ : Array[Int32]) -&gt; Self raise</pre>
+          <p class="decl-doc">Build a `ChunkedGrid` by partitioning an N-D `@moonvec.NDArray` into blocks of at most `chunk_shape`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::grid_dims(Self) -&gt; Array[Int32]</pre>
+          <p class="decl-doc">Number of blocks along each axis.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::map_overlap(Self, depth~ : Array[Int32], boundary? : Boundary, (@moonvec.NDArray) -&gt; @moonvec.NDArray raise) -&gt; Self raise</pre>
+          <p class="decl-doc">Apply `op` to every block after expanding it with `depth` ghost halo cells exchanged from neighboring blocks (or filled according to `boundary`), then trim the halo back to the block's interior shape.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::matmul(Self, Self) -&gt; Self raise</pre>
+          <p class="decl-doc">2D block matrix multiplication `C = A @ B` over compatible `ChunkedGrid`s.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::num_blocks(Self) -&gt; Int32</pre>
+          <p class="decl-doc">Total number of blocks in the grid.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::shape(Self) -&gt; Array[Int32]</pre>
+          <p class="decl-doc">Global tensor shape.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::to_ndarray(Self) -&gt; @moonvec.NDArray raise</pre>
+          <p class="decl-doc">Assemble all blocks back into a contiguous `@moonvec.NDArray`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::tsqr(Self) -&gt; (Self, @moonvec.NDArray) raise</pre>
+          <p class="decl-doc">Blocked Tall-Skinny QR (TSQR) decomposition for a 2D column-unsplit `ChunkedGrid` (`grid_dims[1] == 1`), returning `(Q_grid, R)` with `Q^T Q ≈ I` and `Q R ≈ A`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::zeros(Array[Int32], chunk_shape~ : Array[Int32], dtype? : @moonvec.DType) -&gt; Self raise</pre>
+          <p class="decl-doc">Construct an all-zero N-D `ChunkedGrid`.</p>
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/cluster" id="pkg-cluster">
@@ -446,7 +585,7 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/mpi" id="pkg-mpi">
-        <div class="pkg-head"><h2>moonbitstack/moondask/mpi</h2><span>34 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/mpi</h2><span>50 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn apply_reduce(ReduceOp, Array[Double], Array[Double]) -&gt; Array[Double] raise</pre>
           <p class="decl-doc">Elementwise reduction across two `Array[Double]` slices.</p>
@@ -460,8 +599,22 @@
           <p class="decl-doc">Decode IEEE-754 little-endian `Bytes` to `Array[Double]`.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn decode_frame(BytesView) -&gt; (Envelope, Int32) raise</pre>
+          <p class="decl-doc">Decode a single length-prefixed binary wire frame from `bytes`, returning `(envelope, bytes_consumed)`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn discover_ranks(&amp;@moonsd.Discovery, service~ : String, expected_size~ : Int32) -&gt; Array[RankEndpoint]</pre>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn encode_f64(Array[Double]) -&gt; Bytes</pre>
           <p class="decl-doc">Encode `Array[Double]` to IEEE-754 little-endian `Bytes`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn encode_frame(Envelope) -&gt; Bytes</pre>
+          <p class="decl-doc">Encode an `Envelope` as a length-prefixed binary wire frame: `[u32_le body_len][i32_le src][i32_le dst][i32_le tag][payload...]`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn wait_all(Array[RequestHandle]) -&gt; Array[Envelope?]</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Comm {
@@ -485,6 +638,9 @@
           <pre class="decl-sig" data-nocheck>pub async fn Comm::allreduce_slice(Self, @slice.MutByteSlice, @moonvec.DType, ReduceOp) -&gt; Unit</pre>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::allreduce_tree(Self, @slice.MutByteSlice, @moonvec.DType, ReduceOp) -&gt; Int32</pre>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub async fn Comm::alltoall(Self, Array[Bytes]) -&gt; Array[Bytes]</pre>
         </div>
         <div class="decl">
@@ -497,7 +653,22 @@
           <pre class="decl-sig" data-nocheck>pub async fn Comm::bcast_slice(Self, Int32, @slice.MutByteSlice) -&gt; Unit</pre>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn Comm::bcast_tree(Self, Int32, @slice.MutByteSlice) -&gt; Unit</pre>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub async fn Comm::gather(Self, Int32, Bytes) -&gt; Array[Bytes]</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Comm::irecv(Self, src? : Int32, tag? : Int32) -&gt; RequestHandle raise</pre>
+          <p class="decl-doc">Initiate a non-blocking point-to-point receive.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Comm::isend(Self, Int32, Bytes, tag? : Int32) -&gt; RequestHandle raise</pre>
+          <p class="decl-doc">Initiate a non-blocking point-to-point send.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Comm::of_rank(&amp;Fabric, Int32, Int32, tag_base? : Int32) -&gt; Self</pre>
+          <p class="decl-doc">Construct a single rank communicator handle bound to a local `Fabric` (used by multi-process/TCP ranks where each node owns its own `TcpFabric`).</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Comm::rank(Self) -&gt; Int32</pre>
@@ -542,6 +713,20 @@
 }</pre>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct LoopbackFrameFabric {
+  // private fields
+}</pre>
+          <p class="decl-doc">Portable framed in-process loopback `Fabric` validating `encode_frame` and `decode_frame` on every target (`native`, `wasm`, `wasm-gc`, `js`).</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn LoopbackFrameFabric::new(Int32) -&gt; Self</pre>
+          <p class="decl-doc">Create a `LoopbackFrameFabric` for `size` ranks.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl Fabric for LoopbackFrameFabric</pre>
+          <p class="decl-doc">Transport fabric for MPI-style rank-to-rank message passing.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct MemoryFabric {
   // private fields
 }</pre>
@@ -555,12 +740,33 @@
           <p class="decl-doc">Transport fabric for MPI-style rank-to-rank message passing.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) struct RankEndpoint {
+  rank : Int32
+  host : String
+  port : Int32
+}</pre>
+          <p class="decl-doc">Resolved network address for one MPI rank discovered via `@moonsd`.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) enum ReduceOp {
   Sum
   Prod
   Min
   Max
 }</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct RequestHandle {
+  // private fields
+}</pre>
+          <p class="decl-doc">Non-blocking MPI communication handle returned by `Comm::isend` and `Comm::irecv` for compute-communication overlap.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn RequestHandle::is_done(Self) -&gt; Bool</pre>
+          <p class="decl-doc">Return true once `wait` has completed for this request.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn RequestHandle::wait(Self) -&gt; Envelope?</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct ShmFabric {
@@ -586,16 +792,16 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/omp" id="pkg-omp">
-        <div class="pkg-head"><h2>moonbitstack/moondask/omp</h2><span>26 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/omp</h2><span>32 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn axpy_serial(Double, FixedArray[Double], FixedArray[Double]) -&gt; Unit</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn dispatch_grid(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -&gt; Unit raise, knobs? : Knobs) -&gt; Int32 raise</pre>
+          <pre class="decl-sig" data-nocheck>pub fn dispatch_grid(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -&gt; Unit raise, knobs? : Knobs, order? : TileOrder) -&gt; Int32 raise</pre>
           <p class="decl-doc">Dispatch a 3D tile grid over disjoint sub-slices of `out`, returning the number of tiles executed.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn dispatch_grid_par(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -&gt; Unit raise, knobs? : Knobs) -&gt; Int32 raise</pre>
+          <pre class="decl-sig" data-nocheck>pub fn dispatch_grid_par(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -&gt; Unit raise, knobs? : Knobs, order? : TileOrder) -&gt; Int32 raise</pre>
           <p class="decl-doc">Dispatch a 3D tile grid over `@par.par_for` using `knobs.schedule` and `knobs.affinity`. Produces byte-for-byte identical output slices to `dispatch_grid`.</p>
         </div>
         <div class="decl">
@@ -613,6 +819,22 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn min_serial(FixedArray[Double]) -&gt; Double</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn morton_decode_2d(Int32) -&gt; (Int32, Int32)</pre>
+          <p class="decl-doc">Decode a 2D Morton Z-order code back into `(x, y)` coordinates.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn morton_decode_3d(Int32) -&gt; (Int32, Int32, Int32)</pre>
+          <p class="decl-doc">Decode a 3D Morton Z-order code back into `(x, y, z)` coordinates.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn morton_encode_2d(Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Interleave bits of `(x, y)` into a 2D Morton Z-order code (16 bits per axis).</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn morton_encode_3d(Int32, Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Interleave bits of `(x, y, z)` into a 3D Morton Z-order code (10 bits per axis).</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn prefix_sum_serial(FixedArray[Double]) -&gt; FixedArray[Double]</pre>
@@ -654,6 +876,10 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Grid3::linear_to_coord(Self, Int32) -&gt; (Int32, Int32, Int32)</pre>
           <p class="decl-doc">Convert a linear tile index into `(block_x, block_y, block_z)` coordinates.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Grid3::morton_order(Self) -&gt; Array[Int32]</pre>
+          <p class="decl-doc">Return a permutation of `0..&lt;self.total()` ordered by Morton Z-order key.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Grid3::new(Int32, y? : Int32, z? : Int32) -&gt; Self</pre>
@@ -710,9 +936,16 @@
 }</pre>
           <p class="decl-doc">Execution context passed to each tile kernel invocation.</p>
         </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) enum TileOrder {
+  RowMajor
+  Morton
+}</pre>
+          <p class="decl-doc">Traversal order for 2D/3D tile grids.</p>
+        </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask" id="pkg-root">
-        <div class="pkg-head"><h2>moonbitstack/moondask</h2><span>102 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask</h2><span>114 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub async fn apply(Registry, Body, Inputs) -&gt; @json.Json</pre>
         </div>
@@ -747,6 +980,9 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn portable(Body) -&gt; Bool</pre>
           <p class="decl-doc">Whether a body can be sent to another process: only a name and its arguments can, because a closure is code, not data.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn recompute_lineage(Graph, Array[String], CheckpointCache, &amp;Executor, cancel? : Cancel) -&gt; Outcome</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn submit(&amp;Executor, Graph) -&gt; Run</pre>
@@ -832,6 +1068,44 @@
           <p class="decl-doc">Ask the run to stop. Nodes already running finish; nodes not started do not.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct CheckpointCache {
+  // private fields
+}</pre>
+          <p class="decl-doc">In-memory checkpoint store supporting lazy lineage fault recovery by remembering computed task outputs and tracking cache hits vs recomputes.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::evict(Self, String) -&gt; Unit</pre>
+          <p class="decl-doc">Evict `key` from the cache so downstream queries recompute only its minimal lineage chain.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::get(Self, String) -&gt; @json.Json?</pre>
+          <p class="decl-doc">Fetch the cached result for `key` if present.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::has(Self, String) -&gt; Bool</pre>
+          <p class="decl-doc">Whether `key` is currently present in the cache.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::hits(Self) -&gt; Int32</pre>
+          <p class="decl-doc">Number of target/dependency cache hits recorded so far.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::new() -&gt; Self</pre>
+          <p class="decl-doc">Create an empty checkpoint cache.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::put(Self, String, @json.Json) -&gt; Unit</pre>
+          <p class="decl-doc">Store or overwrite the cached result for `key`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::recomputes(Self) -&gt; Int32</pre>
+          <p class="decl-doc">Number of task nodes recomputed across `recompute_lineage` calls.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::seed_from(Self, Outcome) -&gt; Unit</pre>
+          <p class="decl-doc">Populate the cache with every successful result from `outcome`.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Graph {
   order : Array[String]
   nodes : Map[String, Task]
@@ -841,6 +1115,10 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Graph::add(Self, Task) -&gt; Unit raise Refused</pre>
           <p class="decl-doc">Add a node. A key may only be used once: two nodes producing the same key would make what a dependent reads depend on execution order.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::ancestors(Self, Array[String]) -&gt; Array[String] raise Refused</pre>
+          <p class="decl-doc">Collect the minimal ancestor keys required to produce `targets`, returned in topological execution order.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Graph::async_closure(Self, String, Array[String], async (Inputs) -&gt; @json.Json) -&gt; Unit raise Refused</pre>
@@ -873,6 +1151,10 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Graph::levels(Self) -&gt; Array[Array[String]] raise Refused</pre>
           <p class="decl-doc">The nodes grouped into levels: level 0 has no dependencies, and every node of level n depends only on nodes of levels below n. A level's nodes can run at the same time; levels themselves are ordered.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::lineage_subgraph(Self, Array[String], available? : Map[String, @json.Json]) -&gt; Self raise Refused</pre>
+          <p class="decl-doc">Extract the minimal lineage subgraph needed to recompute `targets`, stopping traversal at any dependency already present in `available` and substituting a constant stub node for those cached boundary keys.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Graph::map(Self, String, Array[String], name~ : String, args? : @json.Json) -&gt; Array[String] raise Refused</pre>
@@ -1231,27 +1513,33 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Deque[T] {
-  items : Array[T]
+  // private fields
 }</pre>
-          <p class="decl-doc">Chase-Lev style work-stealing deque: owner pushes/pops at the bottom, thieves steal from the top.</p>
+          <p class="decl-doc">Chase-Lev style work-stealing deque delegating to `@conc.WorkStealingDeque`. Owner pushes/pops at the bottom; thieves steal from the top.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[T] Deque::is_empty(Self[T]) -&gt; Bool</pre>
+          <p class="decl-doc">Return true when the deque holds no elements.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[T] Deque::length(Self[T]) -&gt; Int32</pre>
+          <p class="decl-doc">Current number of elements stored in the deque.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[T] Deque::new() -&gt; Self[T]</pre>
+          <pre class="decl-sig" data-nocheck>pub fn[T] Deque::new(capacity? : Int32) -&gt; Self[T]</pre>
+          <p class="decl-doc">Create an empty work-stealing deque backed by `moonsync/conc`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[T] Deque::pop_bottom(Self[T]) -&gt; T?</pre>
+          <p class="decl-doc">Pop an item from the owner's bottom end (LIFO).</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[T] Deque::push_bottom(Self[T], T) -&gt; Unit</pre>
+          <p class="decl-doc">Push an item onto the owner's bottom end.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[T] Deque::steal_top(Self[T]) -&gt; T?</pre>
+          <p class="decl-doc">Steal an item from the top end (FIFO).</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct FlowGraph[T] {
@@ -1465,7 +1753,7 @@
     </section>
 
     <footer class="colophon wrap">
-      <span class="seal"><i>陶</i> moondask · v0.1.5 · Apache-2.0</span>
+      <span class="seal"><i>陶</i> moondask · v0.1.6 · Apache-2.0</span>
       <span data-en="Jianshui purple clay, fired indigo, polished without glaze." data-zh="建水紫泥，窑变靛蓝，无釉磨光。">Jianshui purple clay, polished without glaze.</span>
       <a href="https://github.com/moonbitstack/moondask">github.com/moonbitstack/moondask</a>
     </footer>

@@ -1,4 +1,47 @@
 ///|
+/// Chase-Lev style work-stealing deque delegating to `@conc.WorkStealingDeque`.
+/// Owner pushes/pops at the bottom; thieves steal from the top.
+pub struct Deque[T] {
+  priv inner : @conc.WorkStealingDeque[T]
+}
+
+///|
+/// Create an empty work-stealing deque backed by `moonsync/conc`.
+pub fn[T] Deque::new(capacity~ : Int32 = 64) -> Deque[T] {
+  { inner: @conc.WorkStealingDeque::new(capacity~), }
+}
+
+///|
+/// Current number of elements stored in the deque.
+pub fn[T] Deque::length(self : Deque[T]) -> Int32 {
+  self.inner.len()
+}
+
+///|
+/// Return true when the deque holds no elements.
+pub fn[T] Deque::is_empty(self : Deque[T]) -> Bool {
+  self.inner.is_empty()
+}
+
+///|
+/// Push an item onto the owner's bottom end.
+pub fn[T] Deque::push_bottom(self : Deque[T], item : T) -> Unit {
+  self.inner.push_bottom(item)
+}
+
+///|
+/// Pop an item from the owner's bottom end (LIFO).
+pub fn[T] Deque::pop_bottom(self : Deque[T]) -> T? {
+  self.inner.pop_bottom()
+}
+
+///|
+/// Steal an item from the top end (FIFO).
+pub fn[T] Deque::steal_top(self : Deque[T]) -> T? {
+  self.inner.steal_top()
+}
+
+///|
 /// Reusable slab/free-list object pool (TBB scalable_allocator equivalent).
 pub struct ScalablePool[T] {
   factory : () -> T

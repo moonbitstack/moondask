@@ -27,6 +27,8 @@ pub fn numbers(FixedArray[Double]) -> @json.Json
 
 pub fn portable(Body) -> Bool
 
+pub async fn recompute_lineage(Graph, Array[String], CheckpointCache, &Executor, cancel? : Cancel) -> Outcome
+
 pub fn submit(&Executor, Graph) -> Run
 
 // Errors
@@ -81,11 +83,24 @@ pub fn Cancel::is_stopped(Self) -> Bool
 pub fn Cancel::new() -> Self
 pub fn Cancel::stop(Self) -> Unit
 
+pub struct CheckpointCache {
+  // private fields
+}
+pub fn CheckpointCache::evict(Self, String) -> Unit
+pub fn CheckpointCache::get(Self, String) -> @json.Json?
+pub fn CheckpointCache::has(Self, String) -> Bool
+pub fn CheckpointCache::hits(Self) -> Int32
+pub fn CheckpointCache::new() -> Self
+pub fn CheckpointCache::put(Self, String, @json.Json) -> Unit
+pub fn CheckpointCache::recomputes(Self) -> Int32
+pub fn CheckpointCache::seed_from(Self, Outcome) -> Unit
+
 pub struct Graph {
   order : Array[String]
   nodes : Map[String, Task]
 }
 pub fn Graph::add(Self, Task) -> Unit raise Refused
+pub fn Graph::ancestors(Self, Array[String]) -> Array[String] raise Refused
 pub fn Graph::async_closure(Self, String, Array[String], async (Inputs) -> @json.Json) -> Unit raise Refused
 pub fn Graph::call(Self, String, Array[String], name~ : String, args? : @json.Json) -> Unit raise Refused
 pub fn Graph::closure(Self, String, Array[String], (Inputs) -> @json.Json raise) -> Unit raise Refused
@@ -94,6 +109,7 @@ pub fn Graph::copy(Self) -> Self
 pub fn Graph::get(Self, String) -> Task?
 pub fn Graph::keys(Self) -> Array[String]
 pub fn Graph::levels(Self) -> Array[Array[String]] raise Refused
+pub fn Graph::lineage_subgraph(Self, Array[String], available? : Map[String, @json.Json]) -> Self raise Refused
 pub fn Graph::map(Self, String, Array[String], name~ : String, args? : @json.Json) -> Array[String] raise Refused
 pub fn Graph::map_with(Self, String, Array[String], (Inputs) -> @json.Json raise) -> Array[String] raise Refused
 pub fn Graph::new() -> Self

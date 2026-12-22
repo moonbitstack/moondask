@@ -2,5 +2,6 @@
 // pipeline, flow graph, and scalable object pool), portable across all four targets.
 
 import {
+  "moonbitstack/moonsync/conc",
   "moonbitstack/moonsync/par",
 }

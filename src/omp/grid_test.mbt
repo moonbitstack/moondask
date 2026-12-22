@@ -31,3 +31,29 @@ test "dispatch_grid executes 1D/2D/3D tile grids over disjoint MutByteSlice tile
   }
   assert_true(bad is Err(_))
 }
+
+///|
+test "morton encoding roundtrips and yields a bijection over Grid3" {
+  for y in 0..<8 {
+    for x in 0..<8 {
+      let code = @omp.morton_encode_2d(x, y)
+      assert_eq(@omp.morton_decode_2d(code), (x, y))
+    }
+  }
+  for z in 0..<4 {
+    for y in 0..<4 {
+      for x in 0..<4 {
+        let code = @omp.morton_encode_3d(x, y, z)
+        assert_eq(@omp.morton_decode_3d(code), (x, y, z))
+      }
+    }
+  }
+  let g2 = @omp.Grid3::new(4, y=3)
+  let perm = g2.morton_order()
+  assert_eq(perm.length(), 12)
+  let seen = Array::make(12, false)
+  for id in perm {
+    assert_true(id >= 0 && id < 12 && !seen[id])
+    seen[id] = true
+  }
+}

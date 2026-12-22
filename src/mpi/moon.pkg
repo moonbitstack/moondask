@@ -2,7 +2,9 @@
 
 import {
   "moonbitlang/core/buffer",
+  "moonbitlang/core/string",
   "moonbitstack/moondask",
+  "moonbitstack/moonsd",
   "moonbitstack/moonsync",
   "moonbitstack/moonsync/shm",
   "moonbitstack/moonvar/slice",
@@ -11,11 +13,21 @@ import {
   "moonbitlang/async/aqueue",
 }
 
+#cfg(target = "native")
+import {
+  "moonbitlang/async/socket",
+}
+
+import {
+  "moonbitstack/moonsd/memory",
+} for "test"
+
 warnings = "-unused_package"
 
 options(
   targets: {
     "mpi_async_test.mbt": [ "native", "wasm", "js" ],
-    "shm_fabric_test.mbt": [ "native", "wasm", "js" ],
+    "shm_test.mbt": [ "native", "wasm", "js" ],
+    "net_test.mbt": [ "native" ],
   },
 )

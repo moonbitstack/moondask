@@ -1,6 +1,6 @@
 name = "moonbitstack/moondask"
 
-version = "0.1.5"
+version = "0.1.6"
 
 readme = "README.md"
 
@@ -37,6 +37,10 @@ keywords = [
   "dask",
   "ray",
   "mpi",
+  "nccl",
+  "rabenseifner",
+  "actor",
+  "lineage",
 ]
 
 description = "Task graphs and the executors that run them: a deterministic local scheduler, worker processes that cross a JSON boundary, and OpenMP-style C kernels behind a thread pool."
@@ -47,7 +51,7 @@ import {
   "moonbitlang/async@0.22.11",
   "moonbitstack/moonjson@0.5.5",
   "moonbitstack/moonsd@0.2.7",
-  "moonbitstack/moonvec@0.2.4",
+  "moonbitstack/moonvec@0.2.5",
   "moonbitstack/moonvar@0.3.5",
   "moonbitstack/moonsync@0.2.1",
   "moonbitstack/moonfory@0.2.4",

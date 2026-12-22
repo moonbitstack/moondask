@@ -10,9 +10,9 @@ import {
 // Values
 pub fn axpy_serial(Double, FixedArray[Double], FixedArray[Double]) -> Unit
 
-pub fn dispatch_grid(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -> Unit raise, knobs? : Knobs) -> Int32 raise
+pub fn dispatch_grid(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -> Unit raise, knobs? : Knobs, order? : TileOrder) -> Int32 raise
 
-pub fn dispatch_grid_par(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -> Unit raise, knobs? : Knobs) -> Int32 raise
+pub fn dispatch_grid_par(Grid3, @slice.MutByteSlice, tile_bytes~ : Int32, (TileCtx, @slice.MutByteSlice) -> Unit raise, knobs? : Knobs, order? : TileOrder) -> Int32 raise
 
 pub fn dot_serial(FixedArray[Double], FixedArray[Double]) -> Double
 
@@ -23,6 +23,14 @@ pub let knobs : Knobs
 pub fn max_serial(FixedArray[Double]) -> Double
 
 pub fn min_serial(FixedArray[Double]) -> Double
+
+pub fn morton_decode_2d(Int32) -> (Int32, Int32)
+
+pub fn morton_decode_3d(Int32) -> (Int32, Int32, Int32)
+
+pub fn morton_encode_2d(Int32, Int32) -> Int32
+
+pub fn morton_encode_3d(Int32, Int32, Int32) -> Int32
 
 pub fn prefix_sum_serial(FixedArray[Double]) -> FixedArray[Double]
 
@@ -54,6 +62,7 @@ pub(all) struct Grid3 {
   z : Int32
 }
 pub fn Grid3::linear_to_coord(Self, Int32) -> (Int32, Int32, Int32)
+pub fn Grid3::morton_order(Self) -> Array[Int32]
 pub fn Grid3::new(Int32, y? : Int32, z? : Int32) -> Self
 pub fn Grid3::total(Self) -> Int32
 
@@ -83,6 +92,12 @@ pub(all) struct TileCtx {
   grid : Grid3
   byte_offset : Int32
   byte_len : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TileOrder {
+  RowMajor
+  Morton
 }
 
 // Type aliases

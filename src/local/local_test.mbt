@@ -166,3 +166,57 @@ async test "gather runs the whole graph and reads the keys asked for" {
     _ => inspect("not a number", content="2")
   }
 }
+
+///|
+async test "recompute_lineage only reruns evicted ancestor chain" {
+  let runs : Map[String, Int32] = Map([])
+  let bump = fn(key : String) -> Unit {
+    runs[key] = runs.get(key).unwrap_or(0) + 1
+  }
+  let graph = @moondask.Graph::new()
+  graph.closure("left", [], fn(_inputs) {
+    bump("left")
+    Json::number(10.0)
+  })
+  graph.closure("right", [], fn(_inputs) {
+    bump("right")
+    Json::number(20.0)
+  })
+  graph.closure("mid", ["left"], fn(inputs) raise {
+    bump("mid")
+    match inputs.dep("left") {
+      Number(v, ..) => Json::number(v + 5.0)
+      _ => raise @moondask.Broken::MissingResult(key="left")
+    }
+  })
+  graph.closure("top", ["mid", "right"], fn(inputs) raise {
+    bump("top")
+    match (inputs.dep("mid"), inputs.dep("right")) {
+      (Number(a, ..), Number(b, ..)) => Json::number(a + b)
+      _ => raise @moondask.Broken::MissingResult(key="top")
+    }
+  })
+  let runner = @local.Local::new()
+  let cache = @moondask.CheckpointCache::new()
+  let first = @moondask.recompute_lineage(graph, ["top"], cache, runner)
+  assert_eq(first.get("top"), Json::number(35.0))
+  assert_eq(runs.get("left").unwrap(), 1)
+  assert_eq(runs.get("right").unwrap(), 1)
+  assert_eq(runs.get("mid").unwrap(), 1)
+  assert_eq(runs.get("top").unwrap(), 1)
+
+  // Full cache hit reruns zero nodes.
+  let hit = @moondask.recompute_lineage(graph, ["top"], cache, runner)
+  assert_eq(hit.get("top"), Json::number(35.0))
+  assert_eq(runs.get("mid").unwrap(), 1)
+
+  // Evict mid + top: only mid and top must rerun; left and right stay cached!
+  cache.evict("mid")
+  cache.evict("top")
+  let recovered = @moondask.recompute_lineage(graph, ["top"], cache, runner)
+  assert_eq(recovered.get("top"), Json::number(35.0))
+  assert_eq(runs.get("left").unwrap(), 1)
+  assert_eq(runs.get("right").unwrap(), 1)
+  assert_eq(runs.get("mid").unwrap(), 2)
+  assert_eq(runs.get("top").unwrap(), 2)
+}

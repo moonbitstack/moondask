@@ -91,3 +91,15 @@ pub(all) enum Backend {
   /// Compiled with `-fopenmp`, so the loops are OpenMP's.
   Openmp
 }
+
+///|
+/// Traversal order for 2D/3D tile grids.
+#derive(Eq, Debug)
+pub(all) enum TileOrder {
+  ///
+  /// Standard row-major `(x, y, z)` order.
+  RowMajor
+  ///
+  /// Cache-friendly Morton Z-order space-filling traversal.
+  Morton
+}

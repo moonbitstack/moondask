@@ -35,4 +35,16 @@ test "dispatch_grid_par matches dispatch_grid across schedules" {
       assert_eq(try! slice_par.get_f64(i * 8), try! slice_seq.get_f64(i * 8))
     }
   }
+  let slice_morton = try! @slice.MutByteSlice::alloc(total * tile_bytes)
+  let n_morton = try! @omp.dispatch_grid_par(
+    grid,
+    slice_morton,
+    tile_bytes~,
+    fill,
+    order=@omp.TileOrder::Morton,
+  )
+  assert_eq(n_morton, n_seq)
+  for i in 0..<total {
+    assert_eq(try! slice_morton.get_f64(i * 8), try! slice_seq.get_f64(i * 8))
+  }
 }

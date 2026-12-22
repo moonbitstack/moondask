@@ -28,6 +28,7 @@ pub fn dispatch_grid_par(
   tile_bytes~ : Int32,
   body : (TileCtx, @slice.MutByteSlice) -> Unit raise,
   knobs~ : Knobs = knobs,
+  order~ : TileOrder = RowMajor,
 ) -> Int32 raise {
   if grid.x < 0 || grid.y < 0 || grid.z < 0 {
     raise @moondask.Refused::Invalid(reason="negative grid dimension")
@@ -47,11 +48,19 @@ pub fn dispatch_grid_par(
       reason="grid requires \{need64} bytes, slice has \{out.length()}",
     )
   }
+  let perm : Array[Int32] = match order {
+    Morton => grid.morton_order()
+    RowMajor => []
+  }
   let (sched, grain) = knobs.schedule.to_par_schedule(affinity=knobs.affinity)
   let err_ref : Ref[Error?] = { val: None, }
-  @par.par_for(total, schedule=sched, grain~, id => {
+  @par.par_for(total, schedule=sched, grain~, step => {
     if err_ref.val is Some(_) {
       return
+    }
+    let id = match order {
+      Morton => perm[step]
+      RowMajor => step
     }
     let (bx, by, bz) = grid.linear_to_coord(id)
     let off = id * tile_bytes

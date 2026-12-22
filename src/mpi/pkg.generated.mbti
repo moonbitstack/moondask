@@ -3,6 +3,7 @@ package "moonbitstack/moondask/mpi"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonsd",
   "moonbitstack/moonsync",
   "moonbitstack/moonsync/shm",
   "moonbitstack/moonvar/slice",
@@ -16,7 +17,15 @@ pub fn apply_reduce_slice(ReduceOp, @moonvec.DType, @slice.MutByteSlice, BytesVi
 
 pub fn decode_f64(Bytes) -> Array[Double] raise
 
+pub fn decode_frame(BytesView) -> (Envelope, Int32) raise
+
+pub async fn discover_ranks(&@moonsd.Discovery, service~ : String, expected_size~ : Int32) -> Array[RankEndpoint]
+
 pub fn encode_f64(Array[Double]) -> Bytes
+
+pub fn encode_frame(Envelope) -> Bytes
+
+pub async fn wait_all(Array[RequestHandle]) -> Array[Envelope?]
 
 // Errors
 
@@ -31,11 +40,16 @@ pub async fn Comm::allgather(Self, Bytes) -> Array[Bytes]
 pub async fn Comm::allreduce_f64(Self, Array[Double], ReduceOp) -> Array[Double]
 pub async fn Comm::allreduce_ring(Self, @slice.MutByteSlice, @moonvec.DType, ReduceOp) -> Unit
 pub async fn Comm::allreduce_slice(Self, @slice.MutByteSlice, @moonvec.DType, ReduceOp) -> Unit
+pub async fn Comm::allreduce_tree(Self, @slice.MutByteSlice, @moonvec.DType, ReduceOp) -> Int32
 pub async fn Comm::alltoall(Self, Array[Bytes]) -> Array[Bytes]
 pub async fn Comm::barrier(Self) -> Unit
 pub async fn Comm::bcast(Self, Int32, Bytes) -> Bytes
 pub async fn Comm::bcast_slice(Self, Int32, @slice.MutByteSlice) -> Unit
+pub async fn Comm::bcast_tree(Self, Int32, @slice.MutByteSlice) -> Unit
 pub async fn Comm::gather(Self, Int32, Bytes) -> Array[Bytes]
+pub fn Comm::irecv(Self, src? : Int32, tag? : Int32) -> RequestHandle raise
+pub fn Comm::isend(Self, Int32, Bytes, tag? : Int32) -> RequestHandle raise
+pub fn Comm::of_rank(&Fabric, Int32, Int32, tag_base? : Int32) -> Self
 pub fn Comm::rank(Self) -> Int32
 pub async fn Comm::recv(Self, src? : Int32, tag? : Int32) -> Envelope
 pub async fn Comm::reduce_f64(Self, Int32, Array[Double], ReduceOp) -> Array[Double]
@@ -56,11 +70,24 @@ pub(all) struct Envelope {
   payload : Bytes
 }
 
+pub struct LoopbackFrameFabric {
+  // private fields
+}
+pub fn LoopbackFrameFabric::new(Int32) -> Self
+pub impl Fabric for LoopbackFrameFabric
+
 pub struct MemoryFabric {
   // private fields
 }
 pub fn MemoryFabric::new(Int32) -> Self
 pub impl Fabric for MemoryFabric
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RankEndpoint {
+  rank : Int32
+  host : String
+  port : Int32
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ReduceOp {
@@ -69,6 +96,12 @@ pub(all) enum ReduceOp {
   Min
   Max
 }
+
+pub struct RequestHandle {
+  // private fields
+}
+pub fn RequestHandle::is_done(Self) -> Bool
+pub async fn RequestHandle::wait(Self) -> Envelope?
 
 pub struct ShmFabric {
   ring : @shm.ShmRing
