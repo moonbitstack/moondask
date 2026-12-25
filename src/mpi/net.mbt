@@ -122,9 +122,9 @@ pub async fn discover_ranks(
 ///|
 /// Portable framed in-process loopback `Fabric` validating `encode_frame` and
 /// `decode_frame` on every target (`native`, `wasm`, `wasm-gc`, `js`).
-pub struct LoopbackFrameFabric {
-  priv mailboxes : Map[Int32, @aqueue.Queue[Bytes]]
-  priv stash : Map[Int32, Array[Envelope]]
+struct LoopbackFrameFabric {
+  mailboxes : Map[Int32, @aqueue.Queue[Bytes]]
+  stash : Map[Int32, Array[Envelope]]
 }
 
 ///|

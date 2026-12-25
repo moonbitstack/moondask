@@ -1,8 +1,8 @@
 ///|
 /// Chase-Lev style work-stealing deque delegating to `@conc.WorkStealingDeque`.
 /// Owner pushes/pops at the bottom; thieves steal from the top.
-pub struct Deque[T] {
-  priv inner : @conc.WorkStealingDeque[T]
+struct Deque[T] {
+  inner : @conc.WorkStealingDeque[T]
 }
 
 ///|

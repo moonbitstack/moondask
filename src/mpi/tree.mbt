@@ -10,11 +10,11 @@ priv enum PendingOp {
 ///|
 /// Non-blocking MPI communication handle returned by `Comm::isend` and
 /// `Comm::irecv` for compute-communication overlap.
-pub struct RequestHandle {
-  priv comm : Comm
-  priv op : PendingOp
-  priv mut completed : Bool
-  priv mut result : Envelope?
+struct RequestHandle {
+  comm : Comm
+  op : PendingOp
+  mut completed : Bool
+  mut result : Envelope?
 }
 
 ///|

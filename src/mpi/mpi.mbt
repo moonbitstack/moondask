@@ -25,9 +25,9 @@ pub(open) trait Fabric {
 
 ///|
 /// In-memory multi-rank fabric supporting out-of-order selective `(src, tag)` receive.
-pub struct MemoryFabric {
-  priv mailboxes : Map[Int32, @aqueue.Queue[Envelope]]
-  priv stash : Map[Int32, Array[Envelope]]
+struct MemoryFabric {
+  mailboxes : Map[Int32, @aqueue.Queue[Envelope]]
+  stash : Map[Int32, Array[Envelope]]
 }
 
 ///|

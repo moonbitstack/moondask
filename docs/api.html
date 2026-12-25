@@ -75,7 +75,7 @@
     <section class="lede-band">
       <div class="wrap">
         <div>
-          <p class="kicker kicker--value">v0.1.6 · 12 packages · 373 declarations</p>
+          <p class="kicker kicker--value">v0.1.7 · 12 packages · 363 declarations</p>
           <h1 data-en="Every declaration, cut and filled." data-zh="每一条声明，
 刻而后填。">Every declaration, cut and filled.</h1>
         </div>
@@ -88,26 +88,26 @@
       <div class="chapters">
         <aside class="index-slip scroll">
           <p class="pop-label">Packages</p>
-          <a href="#pkg-actor"><span>moondask/actor</span><i>45</i></a>
-        <a href="#pkg-chunked"><span>moondask/chunked</span><i>35</i></a>
+          <a href="#pkg-actor"><span>moondask/actor</span><i>42</i></a>
+        <a href="#pkg-chunked"><span>moondask/chunked</span><i>34</i></a>
         <a href="#pkg-cluster"><span>moondask/cluster</span><i>17</i></a>
         <a href="#pkg-kernels"><span>moondask/kernels</span><i>4</i></a>
         <a href="#pkg-laws"><span>moondask/laws</span><i>4</i></a>
         <a href="#pkg-local"><span>moondask/local</span><i>10</i></a>
-        <a href="#pkg-mpi"><span>moondask/mpi</span><i>50</i></a>
+        <a href="#pkg-mpi"><span>moondask/mpi</span><i>47</i></a>
         <a href="#pkg-omp"><span>moondask/omp</span><i>32</i></a>
-        <a href="#pkg-root"><span>moondask</span><i>114</i></a>
+        <a href="#pkg-root"><span>moondask</span><i>113</i></a>
         <a href="#pkg-process"><span>moondask/process</span><i>—</i></a>
-        <a href="#pkg-tbb"><span>moondask/tbb</span><i>52</i></a>
+        <a href="#pkg-tbb"><span>moondask/tbb</span><i>50</i></a>
         <a href="#pkg-worker"><span>moondask/worker</span><i>10</i></a>
         </aside>
         <div>
           <div class="api-tools">
             <input class="search" id="search" type="search" placeholder="Filter by name, type or package" data-ph-en="Filter by name, type or package" data-ph-zh="按名称、类型或子包筛选" aria-label="Filter declarations" />
-            <span class="api-count" id="shown">373 shown</span>
+            <span class="api-count" id="shown">363 shown</span>
           </div>
                 <section class="pkg-group" data-pkg="moonbitstack/moondask/actor" id="pkg-actor">
-        <div class="pkg-head"><h2>moonbitstack/moondask/actor</h2><span>45 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/actor</h2><span>42 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct ActorHandle {
   id : String
@@ -163,12 +163,6 @@
           <pre class="decl-sig" data-nocheck>pub fn ActorSpec::new(String, () -&gt; @json.Json, Map[String, (@json.Json, @json.Json) -&gt; (@json.Json, @json.Json) raise], policy? : RestartPolicy) -&gt; Self</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct ActorSystem {
-  // private fields
-}</pre>
-          <p class="decl-doc">In-process actor supervisor and registry.</p>
-        </div>
-        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ActorSystem::call(Self, String, String, args? : @json.Json) -&gt; @json.Json raise</pre>
         </div>
         <div class="decl">
@@ -202,12 +196,6 @@
   OneForOne(max_restarts~ : Int32)
 }</pre>
           <p class="decl-doc">Supervision policy when an actor method raises an error.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct TypedActor[S, M, R] {
-  // private fields
-}</pre>
-          <p class="decl-doc">Strongly-typed stateful actor keeping state `S` in memory without JSON boxing on the hot path, while optionally checkpointing through `@moondask.Codec` and `@moondask.Payload`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActor::call(Self[S, M, R], M) -&gt; R raise</pre>
@@ -254,12 +242,6 @@
           <p class="decl-doc">Stop the actor so subsequent calls raise `Broken::Stopped`.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct TypedActorPool[S, M, R] {
-  // private fields
-}</pre>
-          <p class="decl-doc">Round-robin pool of homogeneous `TypedActor` instances.</p>
-        </div>
-        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[S, M, R] TypedActorPool::map(Self[S, M, R], Array[M]) -&gt; Array[R] raise</pre>
           <p class="decl-doc">Dispatch a batch of messages across the actor pool in order.</p>
         </div>
@@ -295,7 +277,7 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/chunked" id="pkg-chunked">
-        <div class="pkg-head"><h2>moonbitstack/moondask/chunked</h2><span>35 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/chunked</h2><span>34 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn register(@moondask.Registry) -&gt; Unit</pre>
           <p class="decl-doc">Register portable JSON-backed chunk kernels for `Local`, `Process`, and `Cluster`.</p>
@@ -377,12 +359,6 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::zeros(Int32, chunk_size~ : Int32, dtype? : @moonvec.DType) -&gt; Self raise</pre>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct ChunkedGrid {
-  // private fields
-}</pre>
-          <p class="decl-doc">N-dimensional chunked grid tensor backed by `@moonvec.NDArray` blocks. Supports halo ghost exchange (`map_overlap`), blocked `matmul`, and tall-skinny `tsqr` decomposition.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::block(Self, Array[Int32]) -&gt; @moonvec.NDArray?</pre>
@@ -585,7 +561,7 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/mpi" id="pkg-mpi">
-        <div class="pkg-head"><h2>moonbitstack/moondask/mpi</h2><span>50 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/mpi</h2><span>47 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn apply_reduce(ReduceOp, Array[Double], Array[Double]) -&gt; Array[Double] raise</pre>
           <p class="decl-doc">Elementwise reduction across two `Array[Double]` slices.</p>
@@ -713,24 +689,12 @@
 }</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct LoopbackFrameFabric {
-  // private fields
-}</pre>
-          <p class="decl-doc">Portable framed in-process loopback `Fabric` validating `encode_frame` and `decode_frame` on every target (`native`, `wasm`, `wasm-gc`, `js`).</p>
-        </div>
-        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn LoopbackFrameFabric::new(Int32) -&gt; Self</pre>
           <p class="decl-doc">Create a `LoopbackFrameFabric` for `size` ranks.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub impl Fabric for LoopbackFrameFabric</pre>
           <p class="decl-doc">Transport fabric for MPI-style rank-to-rank message passing.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct MemoryFabric {
-  // private fields
-}</pre>
-          <p class="decl-doc">In-memory multi-rank fabric supporting out-of-order selective `(src, tag)` receive.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn MemoryFabric::new(Int32) -&gt; Self</pre>
@@ -754,12 +718,6 @@
   Min
   Max
 }</pre>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct RequestHandle {
-  // private fields
-}</pre>
-          <p class="decl-doc">Non-blocking MPI communication handle returned by `Comm::isend` and `Comm::irecv` for compute-communication overlap.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn RequestHandle::is_done(Self) -&gt; Bool</pre>
@@ -945,7 +903,7 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask" id="pkg-root">
-        <div class="pkg-head"><h2>moonbitstack/moondask</h2><span>114 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask</h2><span>113 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub async fn apply(Registry, Body, Inputs) -&gt; @json.Json</pre>
         </div>
@@ -1066,12 +1024,6 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Cancel::stop(Self) -&gt; Unit</pre>
           <p class="decl-doc">Ask the run to stop. Nodes already running finish; nodes not started do not.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct CheckpointCache {
-  // private fields
-}</pre>
-          <p class="decl-doc">In-memory checkpoint store supporting lazy lineage fault recovery by remembering computed task outputs and tracking cache hits vs recomputes.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::evict(Self, String) -&gt; Unit</pre>
@@ -1482,7 +1434,7 @@
 
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/tbb" id="pkg-tbb">
-        <div class="pkg-head"><h2>moonbitstack/moondask/tbb</h2><span>52 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/tbb</h2><span>50 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn parallel_for(Int32, Int32, grain? : Int32, (Int32, Int32) -&gt; Unit) -&gt; Unit</pre>
           <p class="decl-doc">Execute `body(begin, end)` across `[start, stop)` split by `grain`.</p>
@@ -1512,12 +1464,6 @@
           <p class="decl-doc">Parallel sort for `Compare` types backed by `moonsync/par::par_sort`.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct Deque[T] {
-  // private fields
-}</pre>
-          <p class="decl-doc">Chase-Lev style work-stealing deque delegating to `@conc.WorkStealingDeque`. Owner pushes/pops at the bottom; thieves steal from the top.</p>
-        </div>
-        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[T] Deque::is_empty(Self[T]) -&gt; Bool</pre>
           <p class="decl-doc">Return true when the deque holds no elements.</p>
         </div>
@@ -1540,12 +1486,6 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[T] Deque::steal_top(Self[T]) -&gt; T?</pre>
           <p class="decl-doc">Steal an item from the top end (FIFO).</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct FlowGraph[T] {
-  // private fields
-}</pre>
-          <p class="decl-doc">Dataflow graph supporting broadcast, function, buffer, limiter, and 2-input join nodes.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[T] FlowGraph::add_broadcast(Self[T]) -&gt; NodeId</pre>
@@ -1753,7 +1693,7 @@
     </section>
 
     <footer class="colophon wrap">
-      <span class="seal"><i>陶</i> moondask · v0.1.6 · Apache-2.0</span>
+      <span class="seal"><i>陶</i> moondask · v0.1.7 · Apache-2.0</span>
       <span data-en="Jianshui purple clay, fired indigo, polished without glaze." data-zh="建水紫泥，窑变靛蓝，无釉磨光。">Jianshui purple clay, polished without glaze.</span>
       <a href="https://github.com/moonbitstack/moondask">github.com/moonbitstack/moondask</a>
     </footer>

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moondask/chunked"
 
 import {
@@ -49,9 +49,7 @@ pub async fn ChunkedArray::sum(Self, &@moondask.Executor) -> Double
 pub fn ChunkedArray::to_ndarray(Self) -> @moonvec.NDArray raise
 pub fn ChunkedArray::zeros(Int32, chunk_size~ : Int32, dtype? : @moonvec.DType) -> Self raise
 
-pub struct ChunkedGrid {
-  // private fields
-}
+type ChunkedGrid
 pub fn ChunkedGrid::block(Self, Array[Int32]) -> @moonvec.NDArray?
 pub fn ChunkedGrid::chunk_shape(Self) -> Array[Int32]
 pub fn ChunkedGrid::from_ndarray(@moonvec.NDArray, chunk_shape~ : Array[Int32]) -> Self raise

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moondask"
 
 import {
@@ -83,9 +83,7 @@ pub fn Cancel::is_stopped(Self) -> Bool
 pub fn Cancel::new() -> Self
 pub fn Cancel::stop(Self) -> Unit
 
-pub struct CheckpointCache {
-  // private fields
-}
+type CheckpointCache
 pub fn CheckpointCache::evict(Self, String) -> Unit
 pub fn CheckpointCache::get(Self, String) -> @json.Json?
 pub fn CheckpointCache::has(Self, String) -> Bool

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moondask/mpi"
 
 import {
@@ -70,15 +70,11 @@ pub(all) struct Envelope {
   payload : Bytes
 }
 
-pub struct LoopbackFrameFabric {
-  // private fields
-}
+type LoopbackFrameFabric
 pub fn LoopbackFrameFabric::new(Int32) -> Self
 pub impl Fabric for LoopbackFrameFabric
 
-pub struct MemoryFabric {
-  // private fields
-}
+type MemoryFabric
 pub fn MemoryFabric::new(Int32) -> Self
 pub impl Fabric for MemoryFabric
 
@@ -97,9 +93,7 @@ pub(all) enum ReduceOp {
   Max
 }
 
-pub struct RequestHandle {
-  // private fields
-}
+type RequestHandle
 pub fn RequestHandle::is_done(Self) -> Bool
 pub async fn RequestHandle::wait(Self) -> Envelope?
 

@@ -5,15 +5,15 @@
 /// Strongly-typed stateful actor keeping state `S` in memory without JSON
 /// boxing on the hot path, while optionally checkpointing through
 /// `@moondask.Codec` and `@moondask.Payload`.
-pub struct TypedActor[S, M, R] {
-  priv name : String
-  priv init : () -> S
-  priv mut state : S
-  priv handler : (S, M) -> (S, R) raise
-  priv policy : RestartPolicy
-  priv mut restarts : Int32
-  priv mut alive : Bool
-  priv mut snapshot : @moondask.Payload?
+struct TypedActor[S, M, R] {
+  name : String
+  init : () -> S
+  mut state : S
+  handler : (S, M) -> (S, R) raise
+  policy : RestartPolicy
+  mut restarts : Int32
+  mut alive : Bool
+  mut snapshot : @moondask.Payload?
 }
 
 ///|
@@ -171,9 +171,9 @@ pub fn[S : @moondask.Codec, M : @moondask.Codec, R : @moondask.Codec] TypedActor
 
 ///|
 /// Round-robin pool of homogeneous `TypedActor` instances.
-pub struct TypedActorPool[S, M, R] {
-  priv actors : Array[TypedActor[S, M, R]]
-  priv mut cursor : Int32
+struct TypedActorPool[S, M, R] {
+  actors : Array[TypedActor[S, M, R]]
+  mut cursor : Int32
 }
 
 ///|

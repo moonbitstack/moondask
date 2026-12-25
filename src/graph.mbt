@@ -335,10 +335,10 @@ pub fn Graph::lineage_subgraph(
 ///|
 /// In-memory checkpoint store supporting lazy lineage fault recovery by
 /// remembering computed task outputs and tracking cache hits vs recomputes.
-pub struct CheckpointCache {
-  priv values : Map[Key, Json]
-  priv mut hits : Int32
-  priv mut recomputes : Int32
+struct CheckpointCache {
+  values : Map[Key, Json]
+  mut hits : Int32
+  mut recomputes : Int32
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moondask/tbb"
 
 import {
@@ -23,9 +23,7 @@ pub fn[T : Compare] parallel_sort_cmp(Array[T]) -> Unit
 // Errors
 
 // Types and methods
-pub struct Deque[T] {
-  // private fields
-}
+type Deque[T]
 pub fn[T] Deque::is_empty(Self[T]) -> Bool
 pub fn[T] Deque::length(Self[T]) -> Int32
 pub fn[T] Deque::new(capacity? : Int32) -> Self[T]
@@ -33,9 +31,7 @@ pub fn[T] Deque::pop_bottom(Self[T]) -> T?
 pub fn[T] Deque::push_bottom(Self[T], T) -> Unit
 pub fn[T] Deque::steal_top(Self[T]) -> T?
 
-pub struct FlowGraph[T] {
-  // private fields
-}
+type FlowGraph[T]
 pub fn[T] FlowGraph::add_broadcast(Self[T]) -> NodeId
 pub fn[T] FlowGraph::add_buffer(Self[T]) -> NodeId
 pub fn[T] FlowGraph::add_function(Self[T], (T) -> T) -> NodeId

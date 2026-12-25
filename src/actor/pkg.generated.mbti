@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moondask/actor"
 
 import {
@@ -40,9 +40,7 @@ pub struct ActorSpec {
 }
 pub fn ActorSpec::new(String, () -> @json.Json, Map[String, (@json.Json, @json.Json) -> (@json.Json, @json.Json) raise], policy? : RestartPolicy) -> Self
 
-pub struct ActorSystem {
-  // private fields
-}
+type ActorSystem
 pub fn ActorSystem::call(Self, String, String, args? : @json.Json) -> @json.Json raise
 pub fn ActorSystem::cast(Self, String, String, args? : @json.Json) -> Unit raise
 pub fn ActorSystem::ids(Self) -> Array[String]
@@ -59,9 +57,7 @@ pub(all) enum RestartPolicy {
   OneForOne(max_restarts~ : Int32)
 }
 
-pub struct TypedActor[S, M, R] {
-  // private fields
-}
+type TypedActor[S, M, R]
 pub fn[S, M, R] TypedActor::call(Self[S, M, R], M) -> R raise
 pub fn[S : @moondask.Codec, M, R] TypedActor::call_checked(Self[S, M, R], M) -> R raise
 pub fn[S : @moondask.Codec, M : @moondask.Codec, R : @moondask.Codec] TypedActor::call_payload(Self[S, M, R], @moondask.Payload) -> @moondask.Payload raise
@@ -74,9 +70,7 @@ pub fn[S, M, R] TypedActor::restarts(Self[S, M, R]) -> Int32
 pub fn[S, M, R] TypedActor::state(Self[S, M, R]) -> S
 pub fn[S, M, R] TypedActor::stop(Self[S, M, R]) -> Unit
 
-pub struct TypedActorPool[S, M, R] {
-  // private fields
-}
+type TypedActorPool[S, M, R]
 pub fn[S, M, R] TypedActorPool::map(Self[S, M, R], Array[M]) -> Array[R] raise
 pub fn[S, M, R] TypedActorPool::new(Int32, String, () -> S, (S, M) -> (S, R) raise, policy? : RestartPolicy) -> Self[S, M, R]
 pub fn[S, M, R] TypedActorPool::size(Self[S, M, R]) -> Int32

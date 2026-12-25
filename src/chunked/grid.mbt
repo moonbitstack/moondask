@@ -20,12 +20,12 @@ pub(all) enum Boundary {
 /// N-dimensional chunked grid tensor backed by `@moonvec.NDArray` blocks.
 /// Supports halo ghost exchange (`map_overlap`), blocked `matmul`, and
 /// tall-skinny `tsqr` decomposition.
-pub struct ChunkedGrid {
-  priv shape : Array[Int32]
-  priv chunk_shape : Array[Int32]
-  priv grid_dims : Array[Int32]
-  priv blocks : Array[@moonvec.NDArray]
-  priv dtype : @moonvec.DType
+struct ChunkedGrid {
+  shape : Array[Int32]
+  chunk_shape : Array[Int32]
+  grid_dims : Array[Int32]
+  blocks : Array[@moonvec.NDArray]
+  dtype : @moonvec.DType
 }
 
 ///|

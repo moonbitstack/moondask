@@ -25,8 +25,8 @@ priv struct FlowNode[T] {
 
 ///|
 /// Dataflow graph supporting broadcast, function, buffer, limiter, and 2-input join nodes.
-pub struct FlowGraph[T] {
-  priv nodes : Array[FlowNode[T]]
+struct FlowGraph[T] {
+  nodes : Array[FlowNode[T]]
 }
 
 ///|

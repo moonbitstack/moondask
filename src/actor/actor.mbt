@@ -45,9 +45,9 @@ priv struct ActorRecord {
 
 ///|
 /// In-process actor supervisor and registry.
-pub struct ActorSystem {
-  priv actors : Map[String, ActorRecord]
-  priv mut next_id : Int32
+struct ActorSystem {
+  actors : Map[String, ActorRecord]
+  mut next_id : Int32
 }
 
 ///|

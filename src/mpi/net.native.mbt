@@ -4,15 +4,15 @@
 ///|
 /// Native TCP `Fabric` transporting length-prefixed binary `Envelope` frames
 /// between ranks discovered through `@moonsd`.
-pub struct TcpFabric {
-  priv server : @socket.TcpServer
-  priv my_rank : Int32
-  priv endpoint : @moonsd.Endpoint
-  priv registrar : &@moonsd.Registrar
-  priv mut lease : @moonsd.Lease?
-  priv peers : Map[Int32, @moonsd.Endpoint]
-  priv inbox : @aqueue.Queue[Envelope]
-  priv stash : Array[Envelope]
+struct TcpFabric {
+  server : @socket.TcpServer
+  my_rank : Int32
+  endpoint : @moonsd.Endpoint
+  registrar : &@moonsd.Registrar
+  mut lease : @moonsd.Lease?
+  peers : Map[Int32, @moonsd.Endpoint]
+  inbox : @aqueue.Queue[Envelope]
+  stash : Array[Envelope]
 }
 
 ///|
