@@ -7,7 +7,7 @@ priv struct DelayedCounter {
 }
 
 ///|
-let delayed_counter : DelayedCounter = { n: 0L }
+let delayed_counter : DelayedCounter = { n: 0L, }
 
 ///|
 fn next_delayed_key(prefix : String) -> Key {
