@@ -2,298 +2,89 @@
 package "moonbitstack/moondask"
 
 import {
-  "moonbitlang/core/debug",
   "moonbitlang/core/json",
-  "moonbitlang/core/ref",
-  "moonbitstack/moonfory/graph",
-  "moonbitstack/moonknob",
-  "moonbitstack/moonvar/slice",
-  "moonbitstack/moonward",
+  "moonbitstack/moondask/dag",
+  "moonbitstack/moondask/spec",
 }
 
 // Values
-pub async fn apply(Registry, Body, Inputs) -> @json.Json
+pub async fn apply(@spec.Registry, @spec.Body, @spec.Inputs) -> @json.Json
 
-pub fn args_of(Body) -> @json.Json
+pub fn args_of(@spec.Body) -> @json.Json
 
-pub fn cull_graph(Graph, Array[String]) -> Graph raise Refused
+pub fn cull_graph(@dag.Graph, Array[String]) -> @dag.Graph raise @spec.Refused
 
-pub fn decode(StringView) -> @json.Json raise Refused
+pub fn decode(StringView) -> @json.Json raise @spec.Refused
 
-pub fn deps_of(Task, Map[String, @json.Json]) -> Map[String, @json.Json]
+pub fn deps_of(@spec.Task, Map[String, @json.Json]) -> Map[String, @json.Json]
 
 pub fn describe(Error) -> String
 
-pub fn doubles(@json.Json) -> FixedArray[Double] raise Refused
+pub fn doubles(@json.Json) -> FixedArray[Double] raise @spec.Refused
 
 pub fn encode(@json.Json) -> String
 
-pub fn fuse_linear_chains(Graph, targets? : Array[String]) -> Graph raise Refused
+pub fn fuse_linear_chains(@dag.Graph, targets? : Array[String]) -> @dag.Graph raise @spec.Refused
 
 pub fn numbers(FixedArray[Double]) -> @json.Json
 
-pub fn optimize_graph(Graph, Array[String]) -> Graph raise Refused
+pub fn optimize_graph(@dag.Graph, Array[String]) -> @dag.Graph raise @spec.Refused
 
-pub fn portable(Body) -> Bool
+pub fn portable(@spec.Body) -> Bool
 
-pub async fn recompute_lineage(Graph, Array[String], CheckpointCache, &Executor, cancel? : Cancel) -> Outcome
+pub async fn recompute_lineage(@dag.Graph, Array[String], @dag.CheckpointCache, &@dag.Executor, cancel? : @spec.Cancel) -> @spec.Outcome
 
-pub fn submit(&Executor, Graph) -> Run
+pub fn submit(&@dag.Executor, @dag.Graph) -> @dag.Run
 
 // Errors
-#derive(Eq, @debug.Debug)
-pub(all) suberror Broken {
-  MissingResult(key~ : String)
-  Failed(key~ : String, reason~ : String)
-  Aborted(reason~ : String)
-  Stopped
-}
-pub fn Broken::error_class(Self) -> @moonward.ErrorClass
-pub fn Broken::message(Self) -> String
-pub impl @moonward.ErrorClassified for Broken
-
-#derive(Eq, @debug.Debug)
-pub(all) suberror Exceeded {
-  Timeout(key~ : String, millis~ : Int32)
-  Retries(key~ : String, attempts~ : Int32)
-  Capacity(limit~ : Int32, got~ : Int32)
-  MemoryLimit(limit_bytes~ : Int64, got_bytes~ : Int64)
-}
-pub fn Exceeded::error_class(Self) -> @moonward.ErrorClass
-pub fn Exceeded::message(Self) -> String
-pub impl @moonward.ErrorClassified for Exceeded
-
-#derive(Eq, @debug.Debug)
-pub(all) suberror Refused {
-  Duplicate(key~ : String)
-  Missing(key~ : String, dep~ : String)
-  Cycle(keys~ : Array[String])
-  Unknown(name~ : String)
-  NotPortable(key~ : String)
-  Invalid(reason~ : String)
-}
-pub fn Refused::error_class(Self) -> @moonward.ErrorClass
-pub fn Refused::message(Self) -> String
-pub impl @moonward.ErrorClassified for Refused
 
 // Types and methods
-pub(all) enum Body {
-  Call(name~ : String, args~ : @json.Json)
-  Fn((Inputs) -> @json.Json raise)
-  Async(async (Inputs) -> @json.Json)
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct BufferHandle {
-  id : String
-  byte_len : Int32
-  dtype_tag : String
-  data : Bytes
-}
-pub fn BufferHandle::new(String, Bytes, dtype_tag? : String) -> Self
-pub fn BufferHandle::of_slice(String, @slice.MutByteSlice, dtype_tag? : String) -> Self
-pub fn BufferHandle::of_view(String, BytesView, dtype_tag? : String) -> Self
-
-pub struct Cancel {
-  stopped : @ref.Ref[Bool]
-}
-pub fn Cancel::is_stopped(Self) -> Bool
-pub fn Cancel::new() -> Self
-pub fn Cancel::stop(Self) -> Unit
-
-type CheckpointCache
-pub fn CheckpointCache::evict(Self, String) -> Unit
-pub fn CheckpointCache::evict_payload(Self, String) -> Unit
-pub fn CheckpointCache::get(Self, String) -> @json.Json?
-pub fn CheckpointCache::get_payload(Self, String) -> Payload?
-pub fn CheckpointCache::has(Self, String) -> Bool
-pub fn CheckpointCache::has_payload(Self, String) -> Bool
-pub fn CheckpointCache::hits(Self) -> Int32
-pub fn CheckpointCache::new() -> Self
-pub fn CheckpointCache::put(Self, String, @json.Json) -> Unit
-pub fn CheckpointCache::put_payload(Self, String, Payload) -> Unit
-pub fn CheckpointCache::recomputes(Self) -> Int32
-pub fn CheckpointCache::seed_from(Self, Outcome) -> Unit
-pub fn CheckpointCache::seed_payloads_from(Self, Outcome) -> Unit
-
-#derive(Eq, @debug.Debug)
-pub(all) struct ClusterLimits {
-  max_memory_bytes : Int64
-  spill_watermark : Int64
-  evict_target : Int64
-  task_timeout_ms : Int32
-  max_retries : Int32
-  max_concurrency : Int32
-}
-pub fn ClusterLimits::default() -> Self
-pub fn ClusterLimits::new(max_memory_bytes? : Int64, spill_watermark? : Int64, evict_target? : Int64, task_timeout_ms? : Int32, max_retries? : Int32, max_concurrency? : Int32) -> Self
-pub fn ClusterLimits::resolve(base? : Self, max_memory_bytes? : Int64, spill_watermark? : Int64, evict_target? : Int64, task_timeout_ms? : Int32, max_retries? : Int32, max_concurrency? : Int32, wins? : @moonknob.Wins) -> Self
-pub fn ClusterLimits::validate(Self) -> Unit raise Refused
-
-pub struct DaskDelayed[T] {
-  graph : Graph
-  output_key : String
-  decode : (@json.Json) -> T raise
-}
-pub async fn[T] DaskDelayed::compute(Self[T], &Executor) -> T
-pub fn[T, U : Codec] DaskDelayed::flat_map(Self[T], (T) -> Self[U] raise, key? : String) -> Self[U] raise Refused
-pub fn[T] DaskDelayed::graph(Self[T]) -> Graph
-pub fn[T] DaskDelayed::key(Self[T]) -> String
-pub fn[T, U : Codec] DaskDelayed::map(Self[T], (T) -> U raise, key? : String) -> Self[U] raise Refused
-pub fn[T : Codec] DaskDelayed::pure(T, key? : String) -> Self[T] raise
-pub fn[T, U, V : Codec] DaskDelayed::zip(Self[T], Self[U], (T, U) -> V raise, key? : String) -> Self[V] raise Refused
-
-pub struct Graph {
-  order : Array[String]
-  nodes : Map[String, Task]
-}
-pub fn Graph::add(Self, Task) -> Unit raise Refused
-pub fn Graph::ancestors(Self, Array[String]) -> Array[String] raise Refused
-pub fn Graph::async_closure(Self, String, Array[String], async (Inputs) -> @json.Json) -> Unit raise Refused
-pub fn Graph::call(Self, String, Array[String], name~ : String, args? : @json.Json) -> Unit raise Refused
-pub fn Graph::closure(Self, String, Array[String], (Inputs) -> @json.Json raise) -> Unit raise Refused
-pub fn Graph::contains(Self, String) -> Bool
-pub fn Graph::copy(Self) -> Self
-pub fn Graph::critical_path_levels(Self) -> Map[String, Int32] raise Refused
-pub fn Graph::get(Self, String) -> Task?
-pub fn Graph::keys(Self) -> Array[String]
-pub fn Graph::levels(Self) -> Array[Array[String]] raise Refused
-pub fn Graph::lineage_subgraph(Self, Array[String], available? : Map[String, @json.Json]) -> Self raise Refused
-pub fn Graph::map(Self, String, Array[String], name~ : String, args? : @json.Json) -> Array[String] raise Refused
-pub fn Graph::map_with(Self, String, Array[String], (Inputs) -> @json.Json raise) -> Array[String] raise Refused
-pub fn Graph::new() -> Self
-pub fn Graph::size(Self) -> Int32
-pub fn Graph::topological(Self) -> Array[String] raise Refused
-pub fn Graph::validate(Self) -> Unit raise Refused
-
-pub(all) struct Inputs {
-  args : @json.Json
-  deps : Map[String, @json.Json]
-  attempt : Int32
-}
-pub fn Inputs::arg(Self, String) -> @json.Json raise Refused
-pub fn Inputs::arg_payload(Self, String) -> Payload raise Refused
-pub fn Inputs::dep(Self, String) -> @json.Json raise
-pub fn Inputs::dep_payload(Self, String) -> Payload raise
-pub fn Inputs::integer(Self, String) -> Int64 raise Refused
-pub fn Inputs::new(args? : @json.Json, deps? : Map[String, @json.Json], attempt? : Int32) -> Self
-pub fn Inputs::number(Self, String) -> Double raise Refused
-pub fn Inputs::text(Self, String) -> String raise Refused
-
-pub(all) struct Outcome {
-  results : Map[String, @json.Json]
-  failures : Map[String, String]
-  skipped : Array[String]
-  mut cancelled : Bool
-  mut elapsed_us : Int64
-  timings : Map[String, Int64]
-}
-pub fn Outcome::elapsed_us(Self) -> Int64
-pub fn Outcome::failures(Self) -> Map[String, String]
-pub fn Outcome::gather(Self, Array[String]) -> Array[@json.Json] raise
-pub fn Outcome::gather_payloads(Self, Array[String]) -> Array[Payload] raise
-pub fn Outcome::get(Self, String) -> @json.Json raise
-pub fn Outcome::get_payload(Self, String) -> Payload raise
-pub fn Outcome::has(Self, String) -> Bool
-pub fn Outcome::is_ok(Self) -> Bool
-pub fn Outcome::keys(Self) -> Array[String]
-pub fn Outcome::new(elapsed_us? : Int64) -> Self
-pub fn Outcome::put_payload(Self, String, Payload) -> Unit
-pub fn Outcome::skipped(Self) -> Array[String]
-pub fn Outcome::timing_us(Self, String) -> Int64?
-pub fn Outcome::to_json(Self) -> @json.Json
-
-#derive(Eq, @debug.Debug)
-pub(all) enum Payload {
-  InMemory(Bytes)
-  Fory(Bytes)
-  BufferRef(BufferHandle)
-  Json(@json.Json)
-}
-pub fn Payload::as_bytes(Self) -> Bytes raise Refused
-pub fn Payload::as_json(Self) -> @json.Json raise Refused
-pub fn Payload::as_view(Self) -> BytesView raise Refused
-pub fn Payload::byte_size(Self) -> Int32
-pub fn[T : @graph.Codec] Payload::from_fory_bytes(Self) -> T raise
-pub fn Payload::from_slice(@slice.MutByteSlice) -> Self
-pub fn Payload::kind_name(Self) -> String
-pub fn[T : @graph.Codec] Payload::to_fory_bytes(T) -> Self raise
-
-pub struct Registry {
-  table : Map[String, (Inputs) -> @json.Json raise]
-}
-pub fn Registry::add(Self, String, (Inputs) -> @json.Json raise) -> Unit
-pub fn Registry::contains(Self, String) -> Bool
-pub fn Registry::names(Self) -> Array[String]
-pub fn Registry::new() -> Self
-pub fn Registry::of(String, (Inputs) -> @json.Json raise) -> Self
-pub fn Registry::run(Self, String, Inputs) -> @json.Json raise
-
-pub(all) struct Reply {
-  id : Int32
-  outcome : Result[@json.Json, String]
-}
-pub fn Reply::from_json(@json.Json) -> Self raise Refused
-pub fn Reply::to_json(Self) -> @json.Json
-
-pub(all) struct Request {
-  id : Int32
-  key : String
-  attempt : Int32
-  name : String
-  args : @json.Json
-  deps : Map[String, @json.Json]
-}
-pub fn Request::from_json(@json.Json) -> Self raise Refused
-pub fn Request::inputs(Self) -> Inputs
-pub fn Request::of(Int32, Int32, Task, Map[String, @json.Json]) -> Self raise Refused
-pub fn Request::to_json(Self) -> @json.Json
-
-pub struct Run {
-  executor : &Executor
-  graph : Graph
-  cancel : Cancel
-  outcome : @ref.Ref[Outcome?]
-}
-pub fn Run::cancel(Self) -> Unit
-pub fn Run::cancel_flag(Self) -> Cancel
-pub async fn Run::gather(Self, Array[String]) -> Array[@json.Json]
-pub fn Run::graph(Self) -> Graph
-pub async fn Run::wait(Self) -> Outcome
-
-pub(all) struct Task {
-  key : String
-  deps : Array[String]
-  body : Body
-}
-pub fn Task::async_closure(String, Array[String], async (Inputs) -> @json.Json) -> Self
-pub fn Task::call(String, Array[String], name~ : String, args? : @json.Json) -> Self
-pub fn Task::closure(String, Array[String], (Inputs) -> @json.Json raise) -> Self
 
 // Type aliases
-pub type AsyncHandler = async (Inputs) -> @json.Json
+pub type AsyncHandler = async (@spec.Inputs) -> @json.Json
 
-pub type Handler = (Inputs) -> @json.Json raise
+pub using @spec {type Body}
+
+pub using @spec {type Broken}
+
+pub using @spec {type BufferHandle}
+
+pub using @spec {type Cancel}
+
+pub using @dag {type CheckpointCache}
+
+pub using @spec {type ClusterLimits}
+
+pub using @dag {type DaskDelayed}
+
+pub using @spec {type Exceeded}
+
+pub using @dag {type Graph}
+
+pub type Handler = (@spec.Inputs) -> @json.Json raise
+
+pub using @spec {type Inputs}
 
 pub type Key = String
 
-// Traits
-pub(open) trait Codec {
-  fn codec_name(Self) -> String
-  fn to_payload(Self) -> Payload raise
-  fn from_payload(Payload) -> Self raise
-}
-pub impl Codec for Int64
-pub impl Codec for Double
-pub impl Codec for String
-pub impl Codec for Bytes
-pub impl Codec for Array[Double]
-pub impl Codec for @json.Json
-pub impl Codec for @graph.Value
+pub using @spec {type Outcome}
 
-pub(open) trait Executor {
-  async fn run(Self, Graph, cancel? : Cancel) -> Outcome
-  fn label(Self) -> String
-  async fn map(Self, Array[@json.Json], name~ : String) -> Array[@json.Json] = _
-  async fn gather(Self, Graph, keys~ : Array[String]) -> Array[@json.Json] = _
-}
+pub using @spec {type Payload}
+
+pub using @spec {type Refused}
+
+pub using @spec {type Registry}
+
+pub using @spec {type Reply}
+
+pub using @spec {type Request}
+
+pub using @dag {type Run}
+
+pub using @spec {type Task}
+
+pub using @spec {trait Codec}
+
+pub using @dag {trait Executor}
+
+// Traits

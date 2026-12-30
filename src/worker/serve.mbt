@@ -72,7 +72,7 @@ fn attempt(
   request : @moondask.Request,
 ) -> Attempt {
   let value = Ok(registry.run(request.name, request.inputs())) catch {
-    @moondask.Aborted(_) => return Over
+    @moondask.Broken::Aborted(_) => return Over
     error => Err(@moondask.describe(error))
   }
   Done(value)

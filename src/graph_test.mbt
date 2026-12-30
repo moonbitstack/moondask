@@ -17,7 +17,7 @@ test "a key may only be added once" {
     graph.call("a", [], name="two")
     None
   } catch {
-    @moondask.Duplicate(key~) => Some(key)
+    @moondask.Refused::Duplicate(key~) => Some(key)
     _ => None
   }
   debug_inspect(second, content="Some(\"a\")")
@@ -31,7 +31,7 @@ test "a dependency must be provided" {
     graph.topological() |> ignore
     ""
   } catch {
-    @moondask.Missing(key~, dep~) => "\{key} <- \{dep}"
+    @moondask.Refused::Missing(key~, dep~) => "\{key} <- \{dep}"
     error => @moondask.describe(error)
   }
   inspect(fault, content="b <- a")
@@ -65,7 +65,7 @@ test "a cycle is reported with the keys in it" {
     graph.topological() |> ignore
     ""
   } catch {
-    @moondask.Cycle(keys~) => keys.join(",")
+    @moondask.Refused::Cycle(keys~) => keys.join(",")
     _ => "none"
   }
   inspect(stuck, content="a,b,c")
@@ -79,7 +79,7 @@ test "a node that depends on itself is a cycle" {
     graph.validate()
     false
   } catch {
-    @moondask.Cycle(_) => true
+    @moondask.Refused::Cycle(_) => true
     _ => false
   }
   inspect(stuck, content="true")

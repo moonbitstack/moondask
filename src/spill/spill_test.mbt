@@ -31,7 +31,7 @@ test "spill manager enforces memory budget and restores cold blocks" {
   try
     mgr.store("huge", @moondask.Payload::InMemory(Bytes::make(500, b'\x09')))
   catch {
-    @moondask.MemoryLimit(..) => oom = true
+    @moondask.Exceeded::MemoryLimit(..) => oom = true
     _ => ()
   } noraise {
     _ => ()

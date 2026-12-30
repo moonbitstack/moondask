@@ -5,17 +5,17 @@ import {
   "moonbitlang/async/io",
   "moonbitlang/core/debug",
   "moonbitstack/mooncli",
-  "moonbitstack/moondask",
+  "moonbitstack/moondask/spec",
 }
 
 // Values
-pub fn answer(@moondask.Registry, StringView) -> Answer
+pub fn answer(@spec.Registry, StringView) -> Answer
 
-pub fn handle(@moondask.Registry, StringView) -> String
+pub fn handle(@spec.Registry, StringView) -> String
 
 pub fn parse_worker_args(ArrayView[String], env? : Map[String, String], config? : Map[String, String]) -> WorkerCliOutcome raise @mooncli.Refused
 
-pub async fn serve(@moondask.Registry, &@io.Reader, &@io.Writer) -> Unit
+pub async fn serve(@spec.Registry, &@io.Reader, &@io.Writer) -> Unit
 
 pub fn worker_cli_spec(version? : String) -> @mooncli.Spec
 

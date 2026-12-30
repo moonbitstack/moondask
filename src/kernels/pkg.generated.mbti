@@ -2,7 +2,7 @@
 package "moonbitstack/moondask/kernels"
 
 import {
-  "moonbitstack/moondask",
+  "moonbitstack/moondask/spec",
 }
 
 // Values
@@ -10,7 +10,7 @@ pub fn dot(FixedArray[Double], FixedArray[Double]) -> Double
 
 pub fn monte_carlo_pi(Int64, UInt64) -> Double
 
-pub fn registry() -> @moondask.Registry
+pub fn registry() -> @spec.Registry
 
 pub fn sum_range(Int64, Int64) -> Double
 

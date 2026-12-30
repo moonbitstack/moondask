@@ -94,7 +94,7 @@ pub fn Graph::async_closure(
 ///
 /// ```mbt check
 /// test {
-///   let graph = @moondask.Graph::new()
+///   let graph = @dag.Graph::new()
 ///   graph.call("chunk-1", [], name="sum")
 ///   graph.call("chunk-2", [], name="sum")
 ///   let squares = graph.map("square", ["chunk-1", "chunk-2"], name="square")

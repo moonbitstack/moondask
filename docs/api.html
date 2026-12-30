@@ -75,7 +75,7 @@
     <section class="lede-band">
       <div class="wrap">
         <div>
-          <p class="kicker kicker--value">v0.2.1 · 14 packages · 462 declarations</p>
+          <p class="kicker kicker--value">v0.3.0 · 16 packages · 501 declarations</p>
           <h1 data-en="Every declaration, cut and filled." data-zh="每一条声明，
 刻而后填。">Every declaration, cut and filled.</h1>
         </div>
@@ -92,13 +92,15 @@
         <a href="#pkg-bag"><span>moondask/bag</span><i>14</i></a>
         <a href="#pkg-chunked"><span>moondask/chunked</span><i>36</i></a>
         <a href="#pkg-cluster"><span>moondask/cluster</span><i>17</i></a>
+        <a href="#pkg-dag"><span>moondask/dag</span><i>52</i></a>
         <a href="#pkg-kernels"><span>moondask/kernels</span><i>4</i></a>
         <a href="#pkg-laws"><span>moondask/laws</span><i>14</i></a>
         <a href="#pkg-local"><span>moondask/local</span><i>10</i></a>
         <a href="#pkg-mpi"><span>moondask/mpi</span><i>47</i></a>
         <a href="#pkg-omp"><span>moondask/omp</span><i>33</i></a>
-        <a href="#pkg-root"><span>moondask</span><i>150</i></a>
+        <a href="#pkg-root"><span>moondask</span><i>37</i></a>
         <a href="#pkg-process"><span>moondask/process</span><i>—</i></a>
+        <a href="#pkg-spec"><span>moondask/spec</span><i>100</i></a>
         <a href="#pkg-spill"><span>moondask/spill</span><i>35</i></a>
         <a href="#pkg-tbb"><span>moondask/tbb</span><i>50</i></a>
         <a href="#pkg-worker"><span>moondask/worker</span><i>10</i></a>
@@ -106,7 +108,7 @@
         <div>
           <div class="api-tools">
             <input class="search" id="search" type="search" placeholder="Filter by name, type or package" data-ph-en="Filter by name, type or package" data-ph-zh="按名称、类型或子包筛选" aria-label="Filter declarations" />
-            <span class="api-count" id="shown">462 shown</span>
+            <span class="api-count" id="shown">501 shown</span>
           </div>
                 <section class="pkg-group" data-pkg="moonbitstack/moondask/actor" id="pkg-actor">
         <div class="pkg-head"><h2>moonbitstack/moondask/actor</h2><span>42 items</span></div>
@@ -204,11 +206,11 @@
           <p class="decl-doc">Invoke the actor directly in memory with zero JSON boxing.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[S : @moondask.Codec, M, R] TypedActor::call_checked(Self[S, M, R], M) -&gt; R raise</pre>
+          <pre class="decl-sig" data-nocheck>pub fn[S : @spec.Codec, M, R] TypedActor::call_checked(Self[S, M, R], M) -&gt; R raise</pre>
           <p class="decl-doc">Invoke a checkpoint-aware actor directly in memory, restoring the latest saved `@moondask.Payload` snapshot on failure when available.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[S : @moondask.Codec, M : @moondask.Codec, R : @moondask.Codec] TypedActor::call_payload(Self[S, M, R], @moondask.Payload) -&gt; @moondask.Payload raise</pre>
+          <pre class="decl-sig" data-nocheck>pub fn[S : @spec.Codec, M : @spec.Codec, R : @spec.Codec] TypedActor::call_payload(Self[S, M, R], @spec.Payload) -&gt; @spec.Payload raise</pre>
           <p class="decl-doc">Invoke the actor through a `@moondask.Payload` boundary using `Codec` without requiring JSON intermediate objects.</p>
         </div>
         <div class="decl">
@@ -216,7 +218,7 @@
           <p class="decl-doc">Fire-and-forget message send discarding the reply value.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[S : @moondask.Codec, M, R] TypedActor::checkpoint(Self[S, M, R]) -&gt; @moondask.Payload raise</pre>
+          <pre class="decl-sig" data-nocheck>pub fn[S : @spec.Codec, M, R] TypedActor::checkpoint(Self[S, M, R]) -&gt; @spec.Payload raise</pre>
           <p class="decl-doc">Save a zero-JSON `@moondask.Payload` snapshot of the current state for crash recovery.</p>
         </div>
         <div class="decl">
@@ -303,10 +305,10 @@
           <p class="decl-doc">Map each element to an array and flatten within each partition.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn[T, K : Eq + Hash, V] DaskBag::fold_by_key(Self[T], (T) -&gt; K, (T) -&gt; V, (V, V) -&gt; V, &amp;@moondask.Executor) -&gt; Map[K, V]</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn[T, K : Eq + Hash, V] DaskBag::fold_by_key(Self[T], (T) -&gt; K, (T) -&gt; V, (V, V) -&gt; V, &amp;@dag.Executor) -&gt; Map[K, V]</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn[T : Eq + Hash] DaskBag::frequencies(Self[T], &amp;@moondask.Executor) -&gt; Map[T, Int32]</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn[T : Eq + Hash] DaskBag::frequencies(Self[T], &amp;@dag.Executor) -&gt; Map[T, Int32]</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn[T] DaskBag::from_array(Array[T], partition_size? : Int32) -&gt; Self[T]</pre>
@@ -333,14 +335,14 @@
           <p class="decl-doc">Take up to the first `n` elements across partitions in order.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[T : @json.ToJson] DaskBag::to_delayed(Self[T], key? : String) -&gt; @moondask.DaskDelayed[@json.Json] raise</pre>
+          <pre class="decl-sig" data-nocheck>pub fn[T : @json.ToJson] DaskBag::to_delayed(Self[T], key? : String) -&gt; @dag.DaskDelayed[@json.Json] raise</pre>
           <p class="decl-doc">Convert the flattened bag into a `DaskDelayed[Json]` node.</p>
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/chunked" id="pkg-chunked">
         <div class="pkg-head"><h2>moonbitstack/moondask/chunked</h2><span>36 items</span></div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn register(@moondask.Registry) -&gt; Unit</pre>
+          <pre class="decl-sig" data-nocheck>pub fn register(@spec.Registry) -&gt; Unit</pre>
           <p class="decl-doc">Register portable chunk kernels for `Local`, `Process`, and `Cluster`.</p>
         </div>
         <div class="decl">
@@ -362,7 +364,7 @@
           <p class="decl-doc">A 1D array partitioned into fixed-size `@moonvec.NDArray` chunks for parallel and distributed graph execution.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::add(Self, Self, &amp;@moondask.Executor) -&gt; Self</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::add(Self, Self, &amp;@dag.Executor) -&gt; Self</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::arange(start~ : Double, stop~ : Double, step? : Double, chunk_size~ : Int32, dtype? : @moonvec.DType) -&gt; Self raise</pre>
@@ -371,7 +373,7 @@
           <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::chunk(Self, Int32) -&gt; @moonvec.NDArray?</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::dot(Self, Self, &amp;@moondask.Executor) -&gt; Double</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::dot(Self, Self, &amp;@dag.Executor) -&gt; Double</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::from_array(Array[Double], chunk_size~ : Int32, dtype? : @moonvec.DType) -&gt; Self raise</pre>
@@ -383,19 +385,19 @@
           <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::len(Self) -&gt; Int32</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::map_blocks(Self, String, &amp;@moondask.Executor, extra_args? : @json.Json) -&gt; Self</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::map_blocks(Self, String, &amp;@dag.Executor, extra_args? : @json.Json) -&gt; Self</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::max(Self, &amp;@moondask.Executor) -&gt; Double</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::max(Self, &amp;@dag.Executor) -&gt; Double</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::mean(Self, &amp;@moondask.Executor) -&gt; Double</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::mean(Self, &amp;@dag.Executor) -&gt; Double</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::min(Self, &amp;@moondask.Executor) -&gt; Double</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::min(Self, &amp;@dag.Executor) -&gt; Double</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::mul(Self, Self, &amp;@moondask.Executor) -&gt; Self</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::mul(Self, Self, &amp;@dag.Executor) -&gt; Self</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::num_chunks(Self) -&gt; Int32</pre>
@@ -407,13 +409,13 @@
           <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::rechunk(Self, Int32) -&gt; Self raise</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::scale(Self, Double, &amp;@moondask.Executor) -&gt; Self</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::scale(Self, Double, &amp;@dag.Executor) -&gt; Self</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::sub(Self, Self, &amp;@moondask.Executor) -&gt; Self</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::sub(Self, Self, &amp;@dag.Executor) -&gt; Self</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::sum(Self, &amp;@moondask.Executor) -&gt; Double</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn ChunkedArray::sum(Self, &amp;@dag.Executor) -&gt; Double</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ChunkedArray::to_ndarray(Self) -&gt; @moonvec.NDArray raise</pre>
@@ -487,7 +489,7 @@
           <p class="decl-doc">Work-stealing cluster executor backed by `@moonsd.Discovery`.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Cluster::gather(Self, @moondask.Graph, keys~ : Array[String]) -&gt; Array[@json.Json]</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Cluster::gather(Self, @dag.Graph, keys~ : Array[String]) -&gt; Array[@json.Json]</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Cluster::label(Self) -&gt; String</pre>
@@ -499,13 +501,13 @@
           <pre class="decl-sig" data-nocheck>pub fn Cluster::new(&amp;@moonsd.Discovery, service~ : String, transport~ : &amp;Transport, retries? : Int32) -&gt; Self</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Cluster::run(Self, @moondask.Graph, cancel? : @moondask.Cancel) -&gt; @moondask.Outcome</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Cluster::run(Self, @dag.Graph, cancel? : @spec.Cancel) -&gt; @spec.Outcome</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Cluster::stats(Self) -&gt; ClusterStats</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub impl @moondask.Executor for Cluster</pre>
+          <pre class="decl-sig" data-nocheck>pub impl @dag.Executor for Cluster</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) struct ClusterStats {
@@ -521,7 +523,7 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct InProcessTransport {
-  registries : Map[String, @moondask.Registry]
+  registries : Map[String, @spec.Registry]
   failed : Map[String, Bool]
   delays_ms : Map[String, Int32]
 }</pre>
@@ -531,7 +533,7 @@
           <pre class="decl-sig" data-nocheck>pub fn InProcessTransport::new() -&gt; Self</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn InProcessTransport::register(Self, String, @moondask.Registry) -&gt; Unit</pre>
+          <pre class="decl-sig" data-nocheck>pub fn InProcessTransport::register(Self, String, @spec.Registry) -&gt; Unit</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn InProcessTransport::set_delay(Self, String, Int32) -&gt; Unit</pre>
@@ -545,9 +547,233 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(open) trait Transport {
-  async fn call(Self, @moonsd.Endpoint, @moondask.Request) -&gt; @moondask.Reply
+  async fn call(Self, @moonsd.Endpoint, @spec.Request) -&gt; @spec.Reply
 }</pre>
           <p class="decl-doc">Transport contract for dispatching a serialized task request to a discovered worker endpoint.</p>
+        </div>
+      </section>
+      <section class="pkg-group" data-pkg="moonbitstack/moondask/dag" id="pkg-dag">
+        <div class="pkg-head"><h2>moonbitstack/moondask/dag</h2><span>52 items</span></div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn cull_graph(Graph, Array[String]) -&gt; Graph raise @spec.Refused</pre>
+          <p class="decl-doc">Prune all nodes unreachable from `targets`, preserving original insertion order and dependency relationships.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn fuse_linear_chains(Graph, targets? : Array[String]) -&gt; Graph raise @spec.Refused</pre>
+          <p class="decl-doc">Fuse single-consumer linear chains of closure nodes into a single composite closure node, eliminating intermediate task scheduling and storage overhead. Keys listed in `targets` are always retained as observable outputs.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn optimize_graph(Graph, Array[String]) -&gt; Graph raise @spec.Refused</pre>
+          <p class="decl-doc">Optimize a `Graph` for `targets` by pruning unreachable dead nodes and fusing single-consumer linear chains of closure tasks.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn recompute_lineage(Graph, Array[String], CheckpointCache, &amp;Executor, cancel? : @spec.Cancel) -&gt; @spec.Outcome</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn submit(&amp;Executor, Graph) -&gt; Run</pre>
+          <p class="decl-doc">Hand `graph` to `executor`. Nothing runs yet.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::evict(Self, String) -&gt; Unit</pre>
+          <p class="decl-doc">Evict `key` from the cache so downstream queries recompute only its minimal lineage chain.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::evict_payload(Self, String) -&gt; Unit</pre>
+          <p class="decl-doc">Evict `key` from both native `Payload` and JSON cache maps.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::get(Self, String) -&gt; @json.Json?</pre>
+          <p class="decl-doc">Fetch the cached result for `key` if present.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::get_payload(Self, String) -&gt; @spec.Payload?</pre>
+          <p class="decl-doc">Fetch the cached `Payload` for `key`, preferring native `Payload` storage and wrapping JSON entries when present.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::has(Self, String) -&gt; Bool</pre>
+          <p class="decl-doc">Whether `key` is currently present in the cache.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::has_payload(Self, String) -&gt; Bool</pre>
+          <p class="decl-doc">Whether `key` is currently present as a native `Payload` or JSON entry.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::hits(Self) -&gt; Int32</pre>
+          <p class="decl-doc">Number of target/dependency cache hits recorded so far.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::new() -&gt; Self</pre>
+          <p class="decl-doc">Create an empty checkpoint cache.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::put(Self, String, @json.Json) -&gt; Unit</pre>
+          <p class="decl-doc">Store or overwrite the cached result for `key`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::put_payload(Self, String, @spec.Payload) -&gt; Unit</pre>
+          <p class="decl-doc">Store or overwrite a native `Payload` for `key` without JSON serialization.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::recomputes(Self) -&gt; Int32</pre>
+          <p class="decl-doc">Number of task nodes recomputed across `recompute_lineage` calls.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::seed_from(Self, @spec.Outcome) -&gt; Unit</pre>
+          <p class="decl-doc">Populate the cache with every successful result from `outcome`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::seed_payloads_from(Self, @spec.Outcome) -&gt; Unit</pre>
+          <p class="decl-doc">Populate native `Payload` cache entries from every successful result in `outcome`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct DaskDelayed[T] {
+  graph : Graph
+  output_key : String
+  decode : (@json.Json) -&gt; T raise
+}</pre>
+          <p class="decl-doc">Strongly typed lazy computation backed by a `Graph` and `Codec`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn[T] DaskDelayed::compute(Self[T], &amp;Executor) -&gt; T</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T, U : @spec.Codec] DaskDelayed::flat_map(Self[T], (T) -&gt; Self[U] raise, key? : String) -&gt; Self[U] raise @spec.Refused</pre>
+          <p class="decl-doc">Monadic bind over `DaskDelayed`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T] DaskDelayed::graph(Self[T]) -&gt; Graph</pre>
+          <p class="decl-doc">Underlying DAG built by this delayed computation.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T] DaskDelayed::key(Self[T]) -&gt; String</pre>
+          <p class="decl-doc">Output key of this delayed node in its graph.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T, U : @spec.Codec] DaskDelayed::map(Self[T], (T) -&gt; U raise, key? : String) -&gt; Self[U] raise @spec.Refused</pre>
+          <p class="decl-doc">Transform the output of a `DaskDelayed[T]` lazily.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T : @spec.Codec] DaskDelayed::pure(T, key? : String) -&gt; Self[T] raise</pre>
+          <p class="decl-doc">Lift a concrete value into a `DaskDelayed[T]` node.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T, U, V : @spec.Codec] DaskDelayed::zip(Self[T], Self[U], (T, U) -&gt; V raise, key? : String) -&gt; Self[V] raise @spec.Refused</pre>
+          <p class="decl-doc">Combine two independent `DaskDelayed` computations into one.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct Graph {
+  order : Array[String]
+  nodes : Map[String, @spec.Task]
+}</pre>
+          <p class="decl-doc">A set of keyed tasks and the dependencies between them: the plan an executor runs. A graph is only a plan. Nothing runs until an executor is handed one, so the same graph can be costed, printed, moved between executors, and run twice.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::add(Self, @spec.Task) -&gt; Unit raise @spec.Refused</pre>
+          <p class="decl-doc">Add a node. A key may only be used once: two nodes producing the same key would make what a dependent reads depend on execution order.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::ancestors(Self, Array[String]) -&gt; Array[String] raise @spec.Refused</pre>
+          <p class="decl-doc">Collect the minimal ancestor keys required to produce `targets`, returned in topological execution order.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::async_closure(Self, String, Array[String], async (@spec.Inputs) -&gt; @json.Json) -&gt; Unit raise @spec.Refused</pre>
+          <p class="decl-doc">Add a node that runs a closure that may suspend.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::call(Self, String, Array[String], name~ : String, args? : @json.Json) -&gt; Unit raise @spec.Refused</pre>
+          <p class="decl-doc">Add a node that calls a named task. The name is looked up in the registry of whichever executor runs the graph.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::closure(Self, String, Array[String], (@spec.Inputs) -&gt; @json.Json raise) -&gt; Unit raise @spec.Refused</pre>
+          <p class="decl-doc">Add a node that runs a closure. Only the in-process executor runs it; the others refuse the graph with [`Refused::NotPortable`].</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::contains(Self, String) -&gt; Bool</pre>
+          <p class="decl-doc">Whether a node with this key is in the graph.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::copy(Self) -&gt; Self</pre>
+          <p class="decl-doc">An independent copy: adding nodes to the copy leaves the original alone.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::critical_path_levels(Self) -&gt; Map[String, Int32] raise @spec.Refused</pre>
+          <p class="decl-doc">Compute the bottom-level critical-path priority for every node: sinks have priority `1`, and every other node has `1 + max(priority(child))`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::get(Self, String) -&gt; @spec.Task?</pre>
+          <p class="decl-doc">The node filed under a key.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::keys(Self) -&gt; Array[String]</pre>
+          <p class="decl-doc">The keys in the order the nodes were added, which is also the order ties are broken in when the graph is ordered.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::levels(Self) -&gt; Array[Array[String]] raise @spec.Refused</pre>
+          <p class="decl-doc">The nodes grouped into levels: level 0 has no dependencies, and every node of level n depends only on nodes of levels below n. A level's nodes can run at the same time; levels themselves are ordered.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::lineage_subgraph(Self, Array[String], available? : Map[String, @json.Json]) -&gt; Self raise @spec.Refused</pre>
+          <p class="decl-doc">Extract the minimal lineage subgraph needed to recompute `targets`, stopping traversal at any dependency already present in `available` and substituting a constant stub node for those cached boundary keys.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::map(Self, String, Array[String], name~ : String, args? : @json.Json) -&gt; Array[String] raise @spec.Refused</pre>
+          <p class="decl-doc">Add one node per input, each reading that input under the same key and calling the same named task. The keys come back in input order, ready to be gathered or reduced by a node that depends on them all. test { let graph = @dag.Graph::new() graph.call("chunk-1", [], name="sum") graph.call("chunk-2", [], name="sum") let squares = graph.map("square", ["chunk-1", "chunk-2"], name="square") inspect(squares.join(", "), content="square:chunk-1, square:chunk-2") }</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::map_with(Self, String, Array[String], (@spec.Inputs) -&gt; @json.Json raise) -&gt; Array[String] raise @spec.Refused</pre>
+          <p class="decl-doc">Add one closure node per input, the closure counterpart of [`Graph::map`].</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::new() -&gt; Self</pre>
+          <p class="decl-doc">An empty graph.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::size(Self) -&gt; Int32</pre>
+          <p class="decl-doc">How many nodes the graph has.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::topological(Self) -&gt; Array[String] raise @spec.Refused</pre>
+          <p class="decl-doc">Every key in an order that runs a node after the nodes it depends on. Ties are broken by the order nodes were added, so the same graph always gives the same order, and a local run and a distributed run visit nodes the same way.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::validate(Self) -&gt; Unit raise @spec.Refused</pre>
+          <p class="decl-doc">Whether the graph can be run: every dependency is provided and no cycle blocks the order. Raises the same fault [`Graph::topological`] would.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct Run {
+  executor : &amp;Executor
+  graph : Graph
+  cancel : @spec.Cancel
+  outcome : @ref.Ref[@spec.Outcome?]
+}</pre>
+          <p class="decl-doc">One hand-off of a graph to an executor: the plan, the stop flag, and the outcome once it has been waited for.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Run::cancel(Self) -&gt; Unit</pre>
+          <p class="decl-doc">Stop the plan: nodes not started are not run.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Run::cancel_flag(Self) -&gt; @spec.Cancel</pre>
+          <p class="decl-doc">The stop flag, for an executor that wants to watch it while running.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn Run::gather(Self, Array[String]) -&gt; Array[@json.Json]</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Run::graph(Self) -&gt; Graph</pre>
+          <p class="decl-doc">The plan being assembled, so more nodes can be added before it runs.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn Run::wait(Self) -&gt; @spec.Outcome</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(open) trait Executor {
+  async fn run(Self, Graph, cancel? : @spec.Cancel) -&gt; @spec.Outcome
+  fn label(Self) -&gt; String
+  async fn map(Self, Array[@json.Json], name~ : String) -&gt; Array[@json.Json] = _
+  async fn gather(Self, Graph, keys~ : Array[String]) -&gt; Array[@json.Json] = _
+}</pre>
+          <p class="decl-doc">Something that can run a graph: the one thing every back end provides.</p>
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/kernels" id="pkg-kernels">
@@ -561,7 +787,7 @@
           <p class="decl-doc">Estimate π by counting points that land inside the quarter circle. Draw `i` starts from `seed + i * φ` rather than from the previous draw, so the count depends on the range of indices and not on how that range was cut: any partition of the samples adds up to the same estimate, which is what lets the estimate be computed in parallel and still match the sequential one exactly. The standard error is about `1.6 / sqrt(samples)`, so a million samples land within about 0.002 of the true value.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn registry() -&gt; @moondask.Registry</pre>
+          <pre class="decl-sig" data-nocheck>pub fn registry() -&gt; @spec.Registry</pre>
           <p class="decl-doc">The kernels the reference worker serves, by name. Every one is a function of its arguments alone, so a graph built on them produces the same values whatever runs it. Two of them exist to exercise the boundary: `abort` ends the worker process outright, and `fragile` does the same on its first attempt only, which is a worker dying in the middle of a task and the retry then succeeding.</p>
         </div>
         <div class="decl">
@@ -632,7 +858,7 @@
         <div class="pkg-head"><h2>moonbitstack/moondask/local</h2><span>10 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Local {
-  registry : @moondask.Registry
+  registry : @spec.Registry
   concurrency : Int32
 }</pre>
           <p class="decl-doc">Runs a graph in the process that holds it. Nodes run level by level: every node of a level has all its dependencies finished, and the nodes of one level start together up to the concurrency, so a task that suspends — waiting on a timer, a file, a socket — overlaps with its neighbours. Nothing here is parallel: a MoonBit closure never crosses a thread, so arithmetic on one core is what this executor gives. For parallel arithmetic use worker processes or the C kernels. Because it runs in one process it also runs the bodies that cannot travel: closures, including the ones that close over local state.</p>
@@ -642,7 +868,7 @@
           <p class="decl-doc">How many tasks of a level run at once.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Local::gather(Self, @moondask.Graph, keys~ : Array[String]) -&gt; Array[@json.Json]</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Local::gather(Self, @dag.Graph, keys~ : Array[String]) -&gt; Array[@json.Json]</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Local::label(Self) -&gt; String</pre>
@@ -651,18 +877,18 @@
           <pre class="decl-sig" data-nocheck>pub async fn Local::map(Self, Array[@json.Json], name~ : String) -&gt; Array[@json.Json]</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Local::new(registry? : @moondask.Registry, concurrency? : Int32) -&gt; Self</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Local::new(registry? : @spec.Registry, concurrency? : Int32) -&gt; Self</pre>
           <p class="decl-doc">`concurrency` is how many tasks of a level may be in flight at once. One is the default: the same graph then runs in the same order every time, which is what makes a failure reproducible.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Local::registry(Self) -&gt; @moondask.Registry</pre>
+          <pre class="decl-sig" data-nocheck>pub fn Local::registry(Self) -&gt; @spec.Registry</pre>
           <p class="decl-doc">The registry the executor looks names up in.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Local::run(Self, @moondask.Graph, cancel? : @moondask.Cancel) -&gt; @moondask.Outcome</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn Local::run(Self, @dag.Graph, cancel? : @spec.Cancel) -&gt; @spec.Outcome</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub impl @moondask.Executor for Local</pre>
+          <pre class="decl-sig" data-nocheck>pub impl @dag.Executor for Local</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub type Done = (String, Result[@json.Json, String], Int64)</pre>
@@ -1016,17 +1242,131 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask" id="pkg-root">
-        <div class="pkg-head"><h2>moonbitstack/moondask</h2><span>150 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask</h2><span>37 items</span></div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn apply(@spec.Registry, @spec.Body, @spec.Inputs) -&gt; @json.Json</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn args_of(@spec.Body) -&gt; @json.Json</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn cull_graph(@dag.Graph, Array[String]) -&gt; @dag.Graph raise @spec.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn decode(StringView) -&gt; @json.Json raise @spec.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn deps_of(@spec.Task, Map[String, @json.Json]) -&gt; Map[String, @json.Json]</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn describe(Error) -&gt; String</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn doubles(@json.Json) -&gt; FixedArray[Double] raise @spec.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn encode(@json.Json) -&gt; String</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn fuse_linear_chains(@dag.Graph, targets? : Array[String]) -&gt; @dag.Graph raise @spec.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn numbers(FixedArray[Double]) -&gt; @json.Json</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn optimize_graph(@dag.Graph, Array[String]) -&gt; @dag.Graph raise @spec.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn portable(@spec.Body) -&gt; Bool</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn recompute_lineage(@dag.Graph, Array[String], @dag.CheckpointCache, &amp;@dag.Executor, cancel? : @spec.Cancel) -&gt; @spec.Outcome</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn submit(&amp;@dag.Executor, @dag.Graph) -&gt; @dag.Run</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub type AsyncHandler = async (@spec.Inputs) -&gt; @json.Json</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type Body}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type Broken}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type BufferHandle}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type Cancel}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @dag {type CheckpointCache}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type ClusterLimits}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @dag {type DaskDelayed}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type Exceeded}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @dag {type Graph}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub type Handler = (@spec.Inputs) -&gt; @json.Json raise</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type Inputs}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub type Key = String</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type Outcome}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type Payload}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type Refused}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type Registry}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type Reply}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type Request}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @dag {type Run}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {type Task}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @spec {trait Codec}</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub using @dag {trait Executor}</pre>
+        </div>
+      </section>
+      <section class="pkg-group" data-pkg="moonbitstack/moondask/process" id="pkg-process">
+        <div class="pkg-head"><h2>moonbitstack/moondask/process</h2><span>no published declarations</span></div>
+
+      </section>
+      <section class="pkg-group" data-pkg="moonbitstack/moondask/spec" id="pkg-spec">
+        <div class="pkg-head"><h2>moonbitstack/moondask/spec</h2><span>100 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub async fn apply(Registry, Body, Inputs) -&gt; @json.Json</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn args_of(Body) -&gt; @json.Json</pre>
-          <p class="decl-doc">What a node carries as its own arguments, whatever its body is. A named task carries the arguments it was built with; a closure carries none, because it already closes over what it needs.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn cull_graph(Graph, Array[String]) -&gt; Graph raise Refused</pre>
-          <p class="decl-doc">Prune all nodes unreachable from `targets`, preserving original insertion order and dependency relationships.</p>
+          <p class="decl-doc">What a node carries as its own arguments, whatever its body is.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn decode(StringView) -&gt; @json.Json raise Refused</pre>
@@ -1034,7 +1374,7 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn deps_of(Task, Map[String, @json.Json]) -&gt; Map[String, @json.Json]</pre>
-          <p class="decl-doc">The values a node reads, keyed by dependency name, taken from the values produced so far. A dependency that produced nothing is left out; the caller decides what that means.</p>
+          <p class="decl-doc">The values a node reads, keyed by dependency name.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn describe(Error) -&gt; String</pre>
@@ -1049,27 +1389,20 @@
           <p class="decl-doc">A value as one line of text: no newlines, so a reader can split on them.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn fuse_linear_chains(Graph, targets? : Array[String]) -&gt; Graph raise Refused</pre>
-          <p class="decl-doc">Fuse single-consumer linear chains of closure nodes into a single composite closure node, eliminating intermediate task scheduling and storage overhead. Keys listed in `targets` are always retained as observable outputs.</p>
+          <pre class="decl-sig" data-nocheck>pub fn json_to_payload(@json.Json) -&gt; Payload</pre>
+          <p class="decl-doc">Decode a JSON value back into a `Payload`, unwrapping byte envelopes when present.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn numbers(FixedArray[Double]) -&gt; @json.Json</pre>
           <p class="decl-doc">A vector of doubles as a JSON array.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn optimize_graph(Graph, Array[String]) -&gt; Graph raise Refused</pre>
-          <p class="decl-doc">Optimize a `Graph` for `targets` by pruning unreachable dead nodes and fusing single-consumer linear chains of closure tasks.</p>
+          <pre class="decl-sig" data-nocheck>pub fn payload_to_json(Payload) -&gt; @json.Json</pre>
+          <p class="decl-doc">Encode a `Payload` into a JSON-compatible envelope for legacy JSON buses.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn portable(Body) -&gt; Bool</pre>
-          <p class="decl-doc">Whether a body can be sent to another process: only a name and its arguments can, because a closure is code, not data.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn recompute_lineage(Graph, Array[String], CheckpointCache, &amp;Executor, cancel? : Cancel) -&gt; Outcome</pre>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn submit(&amp;Executor, Graph) -&gt; Run</pre>
-          <p class="decl-doc">Hand `graph` to `executor`. Nothing runs yet.</p>
+          <p class="decl-doc">Whether a body can be sent to another process: only a name and its arguments.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) suberror Broken {
@@ -1166,7 +1499,7 @@
           <pre class="decl-sig" data-nocheck>pub struct Cancel {
   stopped : @ref.Ref[Bool]
 }</pre>
-          <p class="decl-doc">A stop flag shared between the code running a graph and the code that wants it stopped. MoonBit runs one thread of control per event loop, so a plain flag is enough: an executor reads it between nodes and gives up, and the values already produced stay in the outcome.</p>
+          <p class="decl-doc">A stop flag shared between the code running a graph and the code that wants it stopped.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Cancel::is_stopped(Self) -&gt; Bool</pre>
@@ -1179,58 +1512,6 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Cancel::stop(Self) -&gt; Unit</pre>
           <p class="decl-doc">Ask the run to stop. Nodes already running finish; nodes not started do not.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::evict(Self, String) -&gt; Unit</pre>
-          <p class="decl-doc">Evict `key` from the cache so downstream queries recompute only its minimal lineage chain.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::evict_payload(Self, String) -&gt; Unit</pre>
-          <p class="decl-doc">Evict `key` from both native `Payload` and JSON cache maps.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::get(Self, String) -&gt; @json.Json?</pre>
-          <p class="decl-doc">Fetch the cached result for `key` if present.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::get_payload(Self, String) -&gt; Payload?</pre>
-          <p class="decl-doc">Fetch the cached `Payload` for `key`, preferring native `Payload` storage and wrapping JSON entries when present.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::has(Self, String) -&gt; Bool</pre>
-          <p class="decl-doc">Whether `key` is currently present in the cache.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::has_payload(Self, String) -&gt; Bool</pre>
-          <p class="decl-doc">Whether `key` is currently present as a native `Payload` or JSON entry.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::hits(Self) -&gt; Int32</pre>
-          <p class="decl-doc">Number of target/dependency cache hits recorded so far.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::new() -&gt; Self</pre>
-          <p class="decl-doc">Create an empty checkpoint cache.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::put(Self, String, @json.Json) -&gt; Unit</pre>
-          <p class="decl-doc">Store or overwrite the cached result for `key`.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::put_payload(Self, String, Payload) -&gt; Unit</pre>
-          <p class="decl-doc">Store or overwrite a native `Payload` for `key` without JSON serialization.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::recomputes(Self) -&gt; Int32</pre>
-          <p class="decl-doc">Number of task nodes recomputed across `recompute_lineage` calls.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::seed_from(Self, Outcome) -&gt; Unit</pre>
-          <p class="decl-doc">Populate the cache with every successful result from `outcome`.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::seed_payloads_from(Self, Outcome) -&gt; Unit</pre>
-          <p class="decl-doc">Populate native `Payload` cache entries from every successful result in `outcome`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) struct ClusterLimits {
@@ -1260,126 +1541,12 @@
           <p class="decl-doc">Validate the memory hysteresis invariant: `0 &lt; evict_target &lt;= spill_watermark &lt;= max_memory_bytes`.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct DaskDelayed[T] {
-  graph : Graph
-  output_key : String
-  decode : (@json.Json) -&gt; T raise
-}</pre>
-          <p class="decl-doc">Strongly typed lazy computation backed by a `Graph` and `Codec`.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn[T] DaskDelayed::compute(Self[T], &amp;Executor) -&gt; T</pre>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[T, U : Codec] DaskDelayed::flat_map(Self[T], (T) -&gt; Self[U] raise, key? : String) -&gt; Self[U] raise Refused</pre>
-          <p class="decl-doc">Monadic bind over `DaskDelayed`.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[T] DaskDelayed::graph(Self[T]) -&gt; Graph</pre>
-          <p class="decl-doc">Underlying DAG built by this delayed computation.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[T] DaskDelayed::key(Self[T]) -&gt; String</pre>
-          <p class="decl-doc">Output key of this delayed node in its graph.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[T, U : Codec] DaskDelayed::map(Self[T], (T) -&gt; U raise, key? : String) -&gt; Self[U] raise Refused</pre>
-          <p class="decl-doc">Transform the output of a `DaskDelayed[T]` lazily.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[T : Codec] DaskDelayed::pure(T, key? : String) -&gt; Self[T] raise</pre>
-          <p class="decl-doc">Lift a concrete value into a `DaskDelayed[T]` node.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[T, U, V : Codec] DaskDelayed::zip(Self[T], Self[U], (T, U) -&gt; V raise, key? : String) -&gt; Self[V] raise Refused</pre>
-          <p class="decl-doc">Combine two independent `DaskDelayed` computations into one.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct Graph {
-  order : Array[String]
-  nodes : Map[String, Task]
-}</pre>
-          <p class="decl-doc">A set of keyed tasks and the dependencies between them: the plan an executor runs. A graph is only a plan. Nothing runs until an executor is handed one, so the same graph can be costed, printed, moved between executors, and run twice.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::add(Self, Task) -&gt; Unit raise Refused</pre>
-          <p class="decl-doc">Add a node. A key may only be used once: two nodes producing the same key would make what a dependent reads depend on execution order.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::ancestors(Self, Array[String]) -&gt; Array[String] raise Refused</pre>
-          <p class="decl-doc">Collect the minimal ancestor keys required to produce `targets`, returned in topological execution order.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::async_closure(Self, String, Array[String], async (Inputs) -&gt; @json.Json) -&gt; Unit raise Refused</pre>
-          <p class="decl-doc">Add a node that runs a closure that may suspend.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::call(Self, String, Array[String], name~ : String, args? : @json.Json) -&gt; Unit raise Refused</pre>
-          <p class="decl-doc">Add a node that calls a named task. The name is looked up in the registry of whichever executor runs the graph.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::closure(Self, String, Array[String], (Inputs) -&gt; @json.Json raise) -&gt; Unit raise Refused</pre>
-          <p class="decl-doc">Add a node that runs a closure. Only the in-process executor runs it; the others refuse the graph with [`Refused::NotPortable`].</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::contains(Self, String) -&gt; Bool</pre>
-          <p class="decl-doc">Whether a node with this key is in the graph.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::copy(Self) -&gt; Self</pre>
-          <p class="decl-doc">An independent copy: adding nodes to the copy leaves the original alone.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::critical_path_levels(Self) -&gt; Map[String, Int32] raise Refused</pre>
-          <p class="decl-doc">Compute the bottom-level critical-path priority for every node: sinks have priority `1`, and every other node has `1 + max(priority(child))`.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::get(Self, String) -&gt; Task?</pre>
-          <p class="decl-doc">The node filed under a key.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::keys(Self) -&gt; Array[String]</pre>
-          <p class="decl-doc">The keys in the order the nodes were added, which is also the order ties are broken in when the graph is ordered.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::levels(Self) -&gt; Array[Array[String]] raise Refused</pre>
-          <p class="decl-doc">The nodes grouped into levels: level 0 has no dependencies, and every node of level n depends only on nodes of levels below n. A level's nodes can run at the same time; levels themselves are ordered.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::lineage_subgraph(Self, Array[String], available? : Map[String, @json.Json]) -&gt; Self raise Refused</pre>
-          <p class="decl-doc">Extract the minimal lineage subgraph needed to recompute `targets`, stopping traversal at any dependency already present in `available` and substituting a constant stub node for those cached boundary keys.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::map(Self, String, Array[String], name~ : String, args? : @json.Json) -&gt; Array[String] raise Refused</pre>
-          <p class="decl-doc">Add one node per input, each reading that input under the same key and calling the same named task. The keys come back in input order, ready to be gathered or reduced by a node that depends on them all. test { let graph = @moondask.Graph::new() graph.call("chunk-1", [], name="sum") graph.call("chunk-2", [], name="sum") let squares = graph.map("square", ["chunk-1", "chunk-2"], name="square") inspect(squares.join(", "), content="square:chunk-1, square:chunk-2") }</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::map_with(Self, String, Array[String], (Inputs) -&gt; @json.Json raise) -&gt; Array[String] raise Refused</pre>
-          <p class="decl-doc">Add one closure node per input, the closure counterpart of [`Graph::map`].</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::new() -&gt; Self</pre>
-          <p class="decl-doc">An empty graph.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::size(Self) -&gt; Int32</pre>
-          <p class="decl-doc">How many nodes the graph has.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::topological(Self) -&gt; Array[String] raise Refused</pre>
-          <p class="decl-doc">Every key in an order that runs a node after the nodes it depends on. Ties are broken by the order nodes were added, so the same graph always gives the same order, and a local run and a distributed run visit nodes the same way.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Graph::validate(Self) -&gt; Unit raise Refused</pre>
-          <p class="decl-doc">Whether the graph can be run: every dependency is provided and no cycle blocks the order. Raises the same fault [`Graph::topological`] would.</p>
-        </div>
-        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) struct Inputs {
   args : @json.Json
   deps : Map[String, @json.Json]
   attempt : Int32
 }</pre>
-          <p class="decl-doc">What a task is handed when it runs: its own arguments, and the values of the dependencies it declared, keyed by their names. Values are JSON because that is what crosses a worker boundary, so a task written against this struct runs unchanged under every executor.</p>
+          <p class="decl-doc">What a task is handed when it runs: its own arguments, and the values of the dependencies it declared, keyed by their names.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Inputs::arg(Self, String) -&gt; @json.Json raise Refused</pre>
@@ -1399,7 +1566,7 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Inputs::integer(Self, String) -&gt; Int64 raise Refused</pre>
-          <p class="decl-doc">A field of the task's own arguments, as a whole number. Arguments are JSON numbers, so counts above 2^53 arrive rounded; sample counts and ranges stay far below that.</p>
+          <p class="decl-doc">A field of the task's own arguments, as a whole number.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Inputs::new(args? : @json.Json, deps? : Map[String, @json.Json], attempt? : Int32) -&gt; Self</pre>
@@ -1525,11 +1692,11 @@
           <pre class="decl-sig" data-nocheck>pub struct Registry {
   table : Map[String, (Inputs) -&gt; @json.Json raise]
 }</pre>
-          <p class="decl-doc">The tasks a worker can be asked to run, by name. A name is what travels between processes: the executor sends the name, the arguments and the dependencies' values, and the process that holds the registry runs the matching function. Two processes agree on a graph when they agree on its names.</p>
+          <p class="decl-doc">The tasks a worker can be asked to run, by name.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Registry::add(Self, String, (Inputs) -&gt; @json.Json raise) -&gt; Unit</pre>
-          <p class="decl-doc">Give a name to a task body. Adding the same name twice replaces the earlier body, so a worker can start from a shared registry and override what it wants.</p>
+          <p class="decl-doc">Give a name to a task body.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Registry::contains(Self, String) -&gt; Bool</pre>
@@ -1545,7 +1712,7 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Registry::of(String, (Inputs) -&gt; @json.Json raise) -&gt; Self</pre>
-          <p class="decl-doc">A registry of one: the smallest useful graph runs without a second name.</p>
+          <p class="decl-doc">A registry of one.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Registry::run(Self, String, Inputs) -&gt; @json.Json raise</pre>
@@ -1594,33 +1761,6 @@
           <p class="decl-doc">The request as a JSON object.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub struct Run {
-  executor : &amp;Executor
-  graph : Graph
-  cancel : Cancel
-  outcome : @ref.Ref[Outcome?]
-}</pre>
-          <p class="decl-doc">One hand-off of a graph to an executor: the plan, the stop flag, and the outcome once it has been waited for. The plan is not run by [`submit`]; it runs when [`Run::wait`] is called, which is what makes a run cancellable before it starts and what lets a caller keep adding nodes to a plan still being assembled.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Run::cancel(Self) -&gt; Unit</pre>
-          <p class="decl-doc">Stop the plan: nodes not started are not run. Before [`Run::wait`] the plan never starts at all.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Run::cancel_flag(Self) -&gt; Cancel</pre>
-          <p class="decl-doc">The stop flag, for an executor that wants to watch it while running.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Run::gather(Self, Array[String]) -&gt; Array[@json.Json]</pre>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn Run::graph(Self) -&gt; Graph</pre>
-          <p class="decl-doc">The plan being assembled, so more nodes can be added before it runs.</p>
-        </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn Run::wait(Self) -&gt; Outcome</pre>
-        </div>
-        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) struct Task {
   key : String
   deps : Array[String]
@@ -1634,7 +1774,7 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Task::call(String, Array[String], name~ : String, args? : @json.Json) -&gt; Self</pre>
-          <p class="decl-doc">A node that calls a named task. `args` is what the task reads as [`Inputs::args`]; its dependencies arrive under their own keys.</p>
+          <p class="decl-doc">A node that calls a named task.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Task::closure(String, Array[String], (Inputs) -&gt; @json.Json raise) -&gt; Self</pre>
@@ -1642,11 +1782,11 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub type AsyncHandler = async (Inputs) -&gt; @json.Json</pre>
-          <p class="decl-doc">A task body that may suspend, for work that waits on something. Only the in-process executor runs it.</p>
+          <p class="decl-doc">A task body that may suspend, for work that waits on something.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub type Handler = (Inputs) -&gt; @json.Json raise</pre>
-          <p class="decl-doc">A task body that runs to completion without suspending. Every executor can run it in the process that holds it.</p>
+          <p class="decl-doc">A task body that runs to completion without suspending.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub type Key = String</pre>
@@ -1688,19 +1828,6 @@
           <pre class="decl-sig" data-nocheck>pub impl Codec for @graph.Value</pre>
           <p class="decl-doc">Open serialization contract allowing custom user types to cross task boundaries.</p>
         </div>
-        <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub(open) trait Executor {
-  async fn run(Self, Graph, cancel? : Cancel) -&gt; Outcome
-  fn label(Self) -&gt; String
-  async fn map(Self, Array[@json.Json], name~ : String) -&gt; Array[@json.Json] = _
-  async fn gather(Self, Graph, keys~ : Array[String]) -&gt; Array[@json.Json] = _
-}</pre>
-          <p class="decl-doc">Something that can run a graph: the one thing every back end provides. An executor is handed a whole graph and runs it. Where the tasks run — the current process, a pool of worker processes, a set of C threads — is the only thing that differs between implementations, and the only thing a program has to change to move from a laptop to a cluster. The contract has five verbs. `submit` hands over a graph, `Run::wait` waits for it, `Run::cancel` stops it, `map` applies one task to many values, and `gather` reads the values of chosen keys. Only `run` has to be written; the rest follow from it.</p>
-        </div>
-      </section>
-      <section class="pkg-group" data-pkg="moonbitstack/moondask/process" id="pkg-process">
-        <div class="pkg-head"><h2>moonbitstack/moondask/process</h2><span>no published declarations</span></div>
-
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/spill" id="pkg-spill">
         <div class="pkg-head"><h2>moonbitstack/moondask/spill</h2><span>35 items</span></div>
@@ -1729,7 +1856,7 @@
           <pre class="decl-sig" data-nocheck>pub fn DagProfiler::record(Self, String, String, Int64, Int64, worker? : String, mem_bytes? : Int64) -&gt; Unit</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn DagProfiler::record_outcome(Self, @moondask.Outcome, worker? : String) -&gt; Unit</pre>
+          <pre class="decl-sig" data-nocheck>pub fn DagProfiler::record_outcome(Self, @spec.Outcome, worker? : String) -&gt; Unit</pre>
           <p class="decl-doc">Ingest per-task timings from a completed `@moondask.Outcome`.</p>
         </div>
         <div class="decl">
@@ -1771,7 +1898,7 @@
           <pre class="decl-sig" data-nocheck>pub fn MemoryBudget::needs_spill(Self) -&gt; Bool</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn MemoryBudget::new(SpillConfig) -&gt; Self raise @moondask.Refused</pre>
+          <pre class="decl-sig" data-nocheck>pub fn MemoryBudget::new(SpillConfig) -&gt; Self raise @spec.Refused</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn MemoryBudget::peak_bytes(Self) -&gt; Int64</pre>
@@ -1794,7 +1921,7 @@
           <p class="decl-doc">Memory watermark hysteresis configuration for `SpillManager`.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn SpillConfig::from_limits(@moondask.ClusterLimits) -&gt; Self</pre>
+          <pre class="decl-sig" data-nocheck>pub fn SpillConfig::from_limits(@spec.ClusterLimits) -&gt; Self</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn SpillConfig::resolve(base? : Self, max_memory_bytes? : Int64, spill_watermark? : Int64, evict_target? : Int64, wins? : @moonknob.Wins) -&gt; Self</pre>
@@ -1803,7 +1930,7 @@
           <pre class="decl-sig" data-nocheck>pub struct SpillManager {
   store : &amp;SpillStore
   budget : MemoryBudget
-  resident : Map[String, @moondask.Payload]
+  resident : Map[String, @spec.Payload]
   lru : Array[String]
   spilled_kind : Map[String, String]
 }</pre>
@@ -1823,18 +1950,18 @@
           <pre class="decl-sig" data-nocheck>pub fn SpillManager::is_spilled(Self, String) -&gt; Bool</pre>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn SpillManager::load(Self, String) -&gt; @moondask.Payload raise</pre>
+          <pre class="decl-sig" data-nocheck>pub fn SpillManager::load(Self, String) -&gt; @spec.Payload raise</pre>
           <p class="decl-doc">Load `key` from resident memory or transparently restore it from `store`.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn SpillManager::new(&amp;SpillStore, SpillConfig) -&gt; Self raise @moondask.Refused</pre>
+          <pre class="decl-sig" data-nocheck>pub fn SpillManager::new(&amp;SpillStore, SpillConfig) -&gt; Self raise @spec.Refused</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn SpillManager::release(Self, String) -&gt; Unit</pre>
           <p class="decl-doc">Delete `key` from both resident memory and the backing `SpillStore`.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn SpillManager::store(Self, String, @moondask.Payload) -&gt; Unit raise</pre>
+          <pre class="decl-sig" data-nocheck>pub fn SpillManager::store(Self, String, @spec.Payload) -&gt; Unit raise</pre>
           <p class="decl-doc">Store `payload` under `key`, spilling cold LRU entries if resident bytes exceed `spill_watermark`, and raising `Exceeded::MemoryLimit` if the item itself exceeds `max_memory_bytes`.</p>
         </div>
         <div class="decl">
@@ -2065,11 +2192,11 @@
       <section class="pkg-group" data-pkg="moonbitstack/moondask/worker" id="pkg-worker">
         <div class="pkg-head"><h2>moonbitstack/moondask/worker</h2><span>10 items</span></div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn answer(@moondask.Registry, StringView) -&gt; Answer</pre>
+          <pre class="decl-sig" data-nocheck>pub fn answer(@spec.Registry, StringView) -&gt; Answer</pre>
           <p class="decl-doc">Answer one request. A task that raises is a reply with `ok` false, except one that asks for its process to end, which ends it.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn handle(@moondask.Registry, StringView) -&gt; String</pre>
+          <pre class="decl-sig" data-nocheck>pub fn handle(@spec.Registry, StringView) -&gt; String</pre>
           <p class="decl-doc">Runs the tasks a worker is asked for, one line at a time. This is the other end of the executor's protocol: a request names a task, the registry turns the name into a function, and the reply carries the value or the reason it raised. A worker holds no state between requests, so a graph split across several workers gives the same answer as one worker, and a worker that dies loses nothing but the request in flight. {"id":1,"key":"a","attempt":1,"name":"sum_range","args":{...},"deps":{}} {"id":1,"ok":true,"value":3.14159} A line that cannot be read is answered with an error rather than ignored, so the executor sees a refusal instead of waiting for a reply that will not come.</p>
         </div>
         <div class="decl">
@@ -2077,7 +2204,7 @@
           <p class="decl-doc">Parse worker CLI arguments with layered `Preset &lt; Config &lt; Env &lt; Cli` overrides.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub async fn serve(@moondask.Registry, &amp;@io.Reader, &amp;@io.Writer) -&gt; Unit</pre>
+          <pre class="decl-sig" data-nocheck>pub async fn serve(@spec.Registry, &amp;@io.Reader, &amp;@io.Writer) -&gt; Unit</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn worker_cli_spec(version? : String) -&gt; @mooncli.Spec</pre>
@@ -2125,7 +2252,7 @@
     </section>
 
     <footer class="colophon wrap">
-      <span class="seal"><i>陶</i> moondask · v0.2.1 · Apache-2.0</span>
+      <span class="seal"><i>陶</i> moondask · v0.3.0 · Apache-2.0</span>
       <span data-en="Jianshui purple clay, fired indigo, polished without glaze." data-zh="建水紫泥，窑变靛蓝，无釉磨光。">Jianshui purple clay, polished without glaze.</span>
       <a href="https://github.com/moonbitstack/moondask">github.com/moonbitstack/moondask</a>
     </footer>

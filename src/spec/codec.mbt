@@ -2,6 +2,43 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
+/// The name a value is filed under: a node's identity inside a graph, and the
+/// name the nodes that depend on it read it by.
+///
+/// Keys are plain strings so a whole plan can be written down, compared, logged
+/// and sent over a connection without a registry of numeric handles.
+pub type Key = String
+
+///|
+/// A JSON array as a vector of doubles. Anything that is not an array of numbers
+/// is refused, so a mixed-up call shows up as an error rather than a silent zero.
+pub fn doubles(value : Json) -> FixedArray[Double] raise Refused {
+  match value {
+    Array(items) => {
+      let out = FixedArray::make(items.length(), 0.0)
+      for index, item in items {
+        match item {
+          Number(number, ..) => out[index] = number
+          _ => raise Refused::Invalid(reason="expected array of numbers")
+        }
+      }
+      out
+    }
+    _ => raise Refused::Invalid(reason="expected array of numbers")
+  }
+}
+
+///|
+/// A vector of doubles as a JSON array.
+pub fn numbers(values : FixedArray[Double]) -> Json {
+  let out = []
+  for value in values {
+    out.push(Json::number(value))
+  }
+  Json::array(out)
+}
+
+///|
 /// Descriptor for a shared or out-of-core byte buffer transferred between tasks.
 #derive(Eq, Debug)
 pub(all) struct BufferHandle {
@@ -241,4 +278,51 @@ pub impl Codec for @moonfory.Value with fn to_payload(self) {
 ///|
 pub impl Codec for @moonfory.Value with fn from_payload(payload) {
   payload.from_fory_bytes()
+}
+
+///|
+/// Encode a `Payload` into a JSON-compatible envelope for legacy JSON buses.
+pub fn payload_to_json(payload : Payload) -> Json {
+  match payload {
+    Json(j) => j
+    InMemory(b) | Fory(b) => {
+      let bytes_arr : Array[Json] = []
+      for i in 0..<b.length() {
+        bytes_arr.push(Json::number(b[i].to_int().to_double()))
+      }
+      Json::object({ "__md_bytes": Json::array(bytes_arr) })
+    }
+    BufferRef(h) => {
+      let bytes_arr : Array[Json] = []
+      for i in 0..<h.data.length() {
+        bytes_arr.push(Json::number(h.data[i].to_int().to_double()))
+      }
+      Json::object({
+        "__md_bytes": Json::array(bytes_arr),
+        "__md_id": Json::string(h.id),
+      })
+    }
+  }
+}
+
+///|
+/// Decode a JSON value back into a `Payload`, unwrapping byte envelopes when present.
+pub fn json_to_payload(j : Json) -> Payload {
+  match j {
+    Object(fields) =>
+      match fields.get("__md_bytes") {
+        Some(Array(arr)) => {
+          let buf : Array[Byte] = Array::make(arr.length(), Byte::default())
+          for i, item in arr {
+            match item {
+              Number(n, ..) => buf[i] = n.to_int().to_byte()
+              _ => ()
+            }
+          }
+          Payload::Fory(Bytes::from_array(buf))
+        }
+        _ => Payload::Json(j)
+      }
+    _ => Payload::Json(j)
+  }
 }

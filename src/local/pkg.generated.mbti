@@ -3,7 +3,8 @@ package "moonbitstack/moondask/local"
 
 import {
   "moonbitlang/core/json",
-  "moonbitstack/moondask",
+  "moonbitstack/moondask/dag",
+  "moonbitstack/moondask/spec",
 }
 
 // Values
@@ -12,17 +13,17 @@ import {
 
 // Types and methods
 pub struct Local {
-  registry : @moondask.Registry
+  registry : @spec.Registry
   concurrency : Int32
 }
 pub fn Local::concurrency(Self) -> Int32
-pub async fn Local::gather(Self, @moondask.Graph, keys~ : Array[String]) -> Array[@json.Json]
+pub async fn Local::gather(Self, @dag.Graph, keys~ : Array[String]) -> Array[@json.Json]
 pub fn Local::label(Self) -> String
 pub async fn Local::map(Self, Array[@json.Json], name~ : String) -> Array[@json.Json]
-pub fn Local::new(registry? : @moondask.Registry, concurrency? : Int32) -> Self
-pub fn Local::registry(Self) -> @moondask.Registry
-pub async fn Local::run(Self, @moondask.Graph, cancel? : @moondask.Cancel) -> @moondask.Outcome
-pub impl @moondask.Executor for Local
+pub fn Local::new(registry? : @spec.Registry, concurrency? : Int32) -> Self
+pub fn Local::registry(Self) -> @spec.Registry
+pub async fn Local::run(Self, @dag.Graph, cancel? : @spec.Cancel) -> @spec.Outcome
+pub impl @dag.Executor for Local
 
 // Type aliases
 pub type Done = (String, Result[@json.Json, String], Int64)

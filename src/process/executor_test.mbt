@@ -87,7 +87,7 @@ async test "a closure cannot be sent, and the graph is refused before it runs" {
     executor.run(graph) |> ignore
     ""
   } catch {
-    @moondask.NotPortable(key~) => key
+    @moondask.Refused::NotPortable(key~) => key
     error => @moondask.describe(error)
   }
   inspect(refusal, content="local-only")

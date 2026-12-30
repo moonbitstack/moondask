@@ -1,0 +1,95 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moondask/dag"
+
+import {
+  "moonbitlang/core/json",
+  "moonbitlang/core/ref",
+  "moonbitstack/moondask/spec",
+}
+
+// Values
+pub fn cull_graph(Graph, Array[String]) -> Graph raise @spec.Refused
+
+pub fn fuse_linear_chains(Graph, targets? : Array[String]) -> Graph raise @spec.Refused
+
+pub fn optimize_graph(Graph, Array[String]) -> Graph raise @spec.Refused
+
+pub async fn recompute_lineage(Graph, Array[String], CheckpointCache, &Executor, cancel? : @spec.Cancel) -> @spec.Outcome
+
+pub fn submit(&Executor, Graph) -> Run
+
+// Errors
+
+// Types and methods
+type CheckpointCache
+pub fn CheckpointCache::evict(Self, String) -> Unit
+pub fn CheckpointCache::evict_payload(Self, String) -> Unit
+pub fn CheckpointCache::get(Self, String) -> @json.Json?
+pub fn CheckpointCache::get_payload(Self, String) -> @spec.Payload?
+pub fn CheckpointCache::has(Self, String) -> Bool
+pub fn CheckpointCache::has_payload(Self, String) -> Bool
+pub fn CheckpointCache::hits(Self) -> Int32
+pub fn CheckpointCache::new() -> Self
+pub fn CheckpointCache::put(Self, String, @json.Json) -> Unit
+pub fn CheckpointCache::put_payload(Self, String, @spec.Payload) -> Unit
+pub fn CheckpointCache::recomputes(Self) -> Int32
+pub fn CheckpointCache::seed_from(Self, @spec.Outcome) -> Unit
+pub fn CheckpointCache::seed_payloads_from(Self, @spec.Outcome) -> Unit
+
+pub struct DaskDelayed[T] {
+  graph : Graph
+  output_key : String
+  decode : (@json.Json) -> T raise
+}
+pub async fn[T] DaskDelayed::compute(Self[T], &Executor) -> T
+pub fn[T, U : @spec.Codec] DaskDelayed::flat_map(Self[T], (T) -> Self[U] raise, key? : String) -> Self[U] raise @spec.Refused
+pub fn[T] DaskDelayed::graph(Self[T]) -> Graph
+pub fn[T] DaskDelayed::key(Self[T]) -> String
+pub fn[T, U : @spec.Codec] DaskDelayed::map(Self[T], (T) -> U raise, key? : String) -> Self[U] raise @spec.Refused
+pub fn[T : @spec.Codec] DaskDelayed::pure(T, key? : String) -> Self[T] raise
+pub fn[T, U, V : @spec.Codec] DaskDelayed::zip(Self[T], Self[U], (T, U) -> V raise, key? : String) -> Self[V] raise @spec.Refused
+
+pub struct Graph {
+  order : Array[String]
+  nodes : Map[String, @spec.Task]
+}
+pub fn Graph::add(Self, @spec.Task) -> Unit raise @spec.Refused
+pub fn Graph::ancestors(Self, Array[String]) -> Array[String] raise @spec.Refused
+pub fn Graph::async_closure(Self, String, Array[String], async (@spec.Inputs) -> @json.Json) -> Unit raise @spec.Refused
+pub fn Graph::call(Self, String, Array[String], name~ : String, args? : @json.Json) -> Unit raise @spec.Refused
+pub fn Graph::closure(Self, String, Array[String], (@spec.Inputs) -> @json.Json raise) -> Unit raise @spec.Refused
+pub fn Graph::contains(Self, String) -> Bool
+pub fn Graph::copy(Self) -> Self
+pub fn Graph::critical_path_levels(Self) -> Map[String, Int32] raise @spec.Refused
+pub fn Graph::get(Self, String) -> @spec.Task?
+pub fn Graph::keys(Self) -> Array[String]
+pub fn Graph::levels(Self) -> Array[Array[String]] raise @spec.Refused
+pub fn Graph::lineage_subgraph(Self, Array[String], available? : Map[String, @json.Json]) -> Self raise @spec.Refused
+pub fn Graph::map(Self, String, Array[String], name~ : String, args? : @json.Json) -> Array[String] raise @spec.Refused
+pub fn Graph::map_with(Self, String, Array[String], (@spec.Inputs) -> @json.Json raise) -> Array[String] raise @spec.Refused
+pub fn Graph::new() -> Self
+pub fn Graph::size(Self) -> Int32
+pub fn Graph::topological(Self) -> Array[String] raise @spec.Refused
+pub fn Graph::validate(Self) -> Unit raise @spec.Refused
+
+pub struct Run {
+  executor : &Executor
+  graph : Graph
+  cancel : @spec.Cancel
+  outcome : @ref.Ref[@spec.Outcome?]
+}
+pub fn Run::cancel(Self) -> Unit
+pub fn Run::cancel_flag(Self) -> @spec.Cancel
+pub async fn Run::gather(Self, Array[String]) -> Array[@json.Json]
+pub fn Run::graph(Self) -> Graph
+pub async fn Run::wait(Self) -> @spec.Outcome
+
+// Type aliases
+
+// Traits
+pub(open) trait Executor {
+  async fn run(Self, Graph, cancel? : @spec.Cancel) -> @spec.Outcome
+  fn label(Self) -> String
+  async fn map(Self, Array[@json.Json], name~ : String) -> Array[@json.Json] = _
+  async fn gather(Self, Graph, keys~ : Array[String]) -> Array[@json.Json] = _
+}

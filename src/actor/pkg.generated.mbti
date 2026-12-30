@@ -4,7 +4,7 @@ package "moonbitstack/moondask/actor"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
-  "moonbitstack/moondask",
+  "moonbitstack/moondask/spec",
 }
 
 // Values
@@ -59,10 +59,10 @@ pub(all) enum RestartPolicy {
 
 type TypedActor[S, M, R]
 pub fn[S, M, R] TypedActor::call(Self[S, M, R], M) -> R raise
-pub fn[S : @moondask.Codec, M, R] TypedActor::call_checked(Self[S, M, R], M) -> R raise
-pub fn[S : @moondask.Codec, M : @moondask.Codec, R : @moondask.Codec] TypedActor::call_payload(Self[S, M, R], @moondask.Payload) -> @moondask.Payload raise
+pub fn[S : @spec.Codec, M, R] TypedActor::call_checked(Self[S, M, R], M) -> R raise
+pub fn[S : @spec.Codec, M : @spec.Codec, R : @spec.Codec] TypedActor::call_payload(Self[S, M, R], @spec.Payload) -> @spec.Payload raise
 pub fn[S, M, R] TypedActor::cast(Self[S, M, R], M) -> Unit raise
-pub fn[S : @moondask.Codec, M, R] TypedActor::checkpoint(Self[S, M, R]) -> @moondask.Payload raise
+pub fn[S : @spec.Codec, M, R] TypedActor::checkpoint(Self[S, M, R]) -> @spec.Payload raise
 pub fn[S, M, R] TypedActor::is_alive(Self[S, M, R]) -> Bool
 pub fn[S, M, R] TypedActor::name(Self[S, M, R]) -> String
 pub fn[S, M, R] TypedActor::new(String, () -> S, (S, M) -> (S, R) raise, policy? : RestartPolicy) -> Self[S, M, R]

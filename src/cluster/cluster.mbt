@@ -72,7 +72,8 @@ pub impl Transport for InProcessTransport with fn call(
       raise @moondask.Broken::Aborted(reason="no worker for \"\{endpoint.id}\"")
     Some(registry) => {
       let outcome = Ok(registry.run(request.name, request.inputs())) catch {
-        @moondask.Aborted(reason~) => raise @moondask.Broken::Aborted(reason~)
+        @moondask.Broken::Aborted(reason~) =>
+          raise @moondask.Broken::Aborted(reason~)
         error => Err(@moondask.describe(error))
       }
       { id: request.id, outcome, }

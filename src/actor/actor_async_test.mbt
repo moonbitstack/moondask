@@ -47,7 +47,7 @@ async test "stateful actor maintains state and restarts under supervision" {
   let second_err = Ok(h.call("boom")) catch { _ => Err(()) }
   inspect(second_err is Err(_), content="true")
   let stopped = Ok(h.call("inc")) catch {
-    @moondask.Stopped => Err("stopped")
+    @moondask.Broken::Stopped => Err("stopped")
     _ => Err("other")
   }
   inspect(stopped is Err("stopped"), content="true")

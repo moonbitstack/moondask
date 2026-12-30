@@ -1,11 +1,6 @@
-// A graph of keyed tasks, the contract every executor meets, and the worker
-// protocol they share. Nothing here touches a file, a socket or a thread:
-// scheduling policy lives in the executor packages.
+// Pure zero-implementation root facade re-exporting spec and dag contracts.
 
 import {
-  "moonbitstack/moonfory",
-  "moonbitstack/moonjson",
-  "moonbitstack/moonknob",
-  "moonbitstack/moonvar/slice",
-  "moonbitstack/moonward",
+  "moonbitstack/moondask/spec",
+  "moonbitstack/moondask/dag",
 }

@@ -116,7 +116,7 @@ async test "cluster refuses non-portable closures" {
   graph.closure("c", [], fn(_inputs) { Json::number(1.0) })
   let cluster = @cluster.Cluster::new(sd, service="compute", transport~)
   let rejected = Ok(cluster.run(graph)) catch {
-    @moondask.NotPortable(key~) => Err(key)
+    @moondask.Refused::NotPortable(key~) => Err(key)
     _ => Err("other")
   }
   inspect(rejected is Err("c"), content="true")

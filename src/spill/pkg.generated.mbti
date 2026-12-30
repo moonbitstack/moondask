@@ -3,7 +3,7 @@ package "moonbitstack/moondask/spill"
 
 import {
   "moonbitlang/core/debug",
-  "moonbitstack/moondask",
+  "moonbitstack/moondask/spec",
   "moonbitstack/moonknob",
 }
 
@@ -20,7 +20,7 @@ pub fn DagProfiler::export_chrome_trace(Self) -> String
 pub fn DagProfiler::export_flamegraph_folded(Self) -> String
 pub fn DagProfiler::new() -> Self
 pub fn DagProfiler::record(Self, String, String, Int64, Int64, worker? : String, mem_bytes? : Int64) -> Unit
-pub fn DagProfiler::record_outcome(Self, @moondask.Outcome, worker? : String) -> Unit
+pub fn DagProfiler::record_outcome(Self, @spec.Outcome, worker? : String) -> Unit
 pub fn DagProfiler::spans(Self) -> Array[TraceSpan]
 pub fn DagProfiler::total_us(Self) -> Int64
 pub impl TraceSink for DagProfiler
@@ -40,7 +40,7 @@ pub struct MemoryBudget {
   mut restored_count : Int32
 }
 pub fn MemoryBudget::needs_spill(Self) -> Bool
-pub fn MemoryBudget::new(SpillConfig) -> Self raise @moondask.Refused
+pub fn MemoryBudget::new(SpillConfig) -> Self raise @spec.Refused
 pub fn MemoryBudget::peak_bytes(Self) -> Int64
 pub fn MemoryBudget::resident_bytes(Self) -> Int64
 pub fn MemoryBudget::restored_count(Self) -> Int32
@@ -52,13 +52,13 @@ pub(all) struct SpillConfig {
   spill_watermark : Int64
   evict_target : Int64
 }
-pub fn SpillConfig::from_limits(@moondask.ClusterLimits) -> Self
+pub fn SpillConfig::from_limits(@spec.ClusterLimits) -> Self
 pub fn SpillConfig::resolve(base? : Self, max_memory_bytes? : Int64, spill_watermark? : Int64, evict_target? : Int64, wins? : @moonknob.Wins) -> Self
 
 pub struct SpillManager {
   store : &SpillStore
   budget : MemoryBudget
-  resident : Map[String, @moondask.Payload]
+  resident : Map[String, @spec.Payload]
   lru : Array[String]
   spilled_kind : Map[String, String]
 }
@@ -66,10 +66,10 @@ pub fn SpillManager::budget(Self) -> MemoryBudget
 pub fn SpillManager::evict(Self, String) -> Bool raise
 pub fn SpillManager::is_resident(Self, String) -> Bool
 pub fn SpillManager::is_spilled(Self, String) -> Bool
-pub fn SpillManager::load(Self, String) -> @moondask.Payload raise
-pub fn SpillManager::new(&SpillStore, SpillConfig) -> Self raise @moondask.Refused
+pub fn SpillManager::load(Self, String) -> @spec.Payload raise
+pub fn SpillManager::new(&SpillStore, SpillConfig) -> Self raise @spec.Refused
 pub fn SpillManager::release(Self, String) -> Unit
-pub fn SpillManager::store(Self, String, @moondask.Payload) -> Unit raise
+pub fn SpillManager::store(Self, String, @spec.Payload) -> Unit raise
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TraceSpan {
