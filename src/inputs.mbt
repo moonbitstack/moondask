@@ -76,3 +76,18 @@ pub fn Inputs::text(self : Inputs, name : String) -> String raise Refused {
     _ => raise Refused::Unknown(name~)
   }
 }
+
+///|
+/// The value a dependency produced, decoded as a `Payload`.
+pub fn Inputs::dep_payload(self : Inputs, key : Key) -> Payload raise {
+  json_to_payload(self.dep(key))
+}
+
+///|
+/// A field of the task's own arguments, decoded as a `Payload`.
+pub fn Inputs::arg_payload(
+  self : Inputs,
+  name : String,
+) -> Payload raise Refused {
+  json_to_payload(self.arg(name))
+}

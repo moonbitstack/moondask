@@ -96,9 +96,11 @@ pub fn Graph::lineage_subgraph(
 
 ///|
 /// In-memory checkpoint store supporting lazy lineage fault recovery by
-/// remembering computed task outputs and tracking cache hits vs recomputes.
+/// remembering computed task outputs (native `Payload` or JSON) and tracking
+/// cache hits vs recomputes.
 struct CheckpointCache {
   values : Map[Key, Json]
+  payloads : Map[Key, Payload]
   mut hits : Int32
   mut recomputes : Int32
 }
@@ -106,7 +108,7 @@ struct CheckpointCache {
 ///|
 /// Create an empty checkpoint cache.
 pub fn CheckpointCache::new() -> CheckpointCache {
-  { values: Map([]), hits: 0, recomputes: 0, }
+  { values: Map([]), payloads: Map([]), hits: 0, recomputes: 0, }
 }
 
 ///|
@@ -117,6 +119,21 @@ pub fn CheckpointCache::put(
   val : Json,
 ) -> Unit {
   self.values[key] = val
+  self.payloads.remove(key)
+}
+
+///|
+/// Store or overwrite a native `Payload` for `key` without JSON serialization.
+pub fn CheckpointCache::put_payload(
+  self : CheckpointCache,
+  key : Key,
+  val : Payload,
+) -> Unit {
+  self.payloads[key] = val
+  match val {
+    Json(j) => self.values[key] = j
+    _ => self.values.remove(key)
+  }
 }
 
 ///|
@@ -126,15 +143,49 @@ pub fn CheckpointCache::get(self : CheckpointCache, key : Key) -> Json? {
 }
 
 ///|
+/// Fetch the cached `Payload` for `key`, preferring native `Payload` storage
+/// and wrapping JSON entries when present.
+pub fn CheckpointCache::get_payload(
+  self : CheckpointCache,
+  key : Key,
+) -> Payload? {
+  match self.payloads.get(key) {
+    Some(p) => Some(p)
+    None =>
+      match self.values.get(key) {
+        Some(j) => Some(json_to_payload(j))
+        None => None
+      }
+  }
+}
+
+///|
 /// Whether `key` is currently present in the cache.
 pub fn CheckpointCache::has(self : CheckpointCache, key : Key) -> Bool {
   self.values.contains(key)
 }
 
 ///|
+/// Whether `key` is currently present as a native `Payload` or JSON entry.
+pub fn CheckpointCache::has_payload(self : CheckpointCache, key : Key) -> Bool {
+  self.payloads.contains(key) || self.values.contains(key)
+}
+
+///|
 /// Evict `key` from the cache so downstream queries recompute only its minimal
 /// lineage chain.
 pub fn CheckpointCache::evict(self : CheckpointCache, key : Key) -> Unit {
+  self.values.remove(key)
+  self.payloads.remove(key)
+}
+
+///|
+/// Evict `key` from both native `Payload` and JSON cache maps.
+pub fn CheckpointCache::evict_payload(
+  self : CheckpointCache,
+  key : Key,
+) -> Unit {
+  self.payloads.remove(key)
   self.values.remove(key)
 }
 
@@ -159,6 +210,24 @@ pub fn CheckpointCache::seed_from(
   for key in outcome.keys() {
     match outcome.results.get(key) {
       Some(v) => self.values[key] = v
+      None => ()
+    }
+  }
+}
+
+///|
+/// Populate native `Payload` cache entries from every successful result in
+/// `outcome`.
+pub fn CheckpointCache::seed_payloads_from(
+  self : CheckpointCache,
+  outcome : Outcome,
+) -> Unit {
+  for key in outcome.keys() {
+    match outcome.results.get(key) {
+      Some(v) => {
+        self.values[key] = v
+        self.payloads[key] = json_to_payload(v)
+      }
       None => ()
     }
   }

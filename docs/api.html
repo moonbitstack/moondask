@@ -75,7 +75,7 @@
     <section class="lede-band">
       <div class="wrap">
         <div>
-          <p class="kicker kicker--value">v0.2.0 · 14 packages · 452 declarations</p>
+          <p class="kicker kicker--value">v0.2.1 · 14 packages · 462 declarations</p>
           <h1 data-en="Every declaration, cut and filled." data-zh="每一条声明，
 刻而后填。">Every declaration, cut and filled.</h1>
         </div>
@@ -97,7 +97,7 @@
         <a href="#pkg-local"><span>moondask/local</span><i>10</i></a>
         <a href="#pkg-mpi"><span>moondask/mpi</span><i>47</i></a>
         <a href="#pkg-omp"><span>moondask/omp</span><i>33</i></a>
-        <a href="#pkg-root"><span>moondask</span><i>140</i></a>
+        <a href="#pkg-root"><span>moondask</span><i>150</i></a>
         <a href="#pkg-process"><span>moondask/process</span><i>—</i></a>
         <a href="#pkg-spill"><span>moondask/spill</span><i>35</i></a>
         <a href="#pkg-tbb"><span>moondask/tbb</span><i>50</i></a>
@@ -106,7 +106,7 @@
         <div>
           <div class="api-tools">
             <input class="search" id="search" type="search" placeholder="Filter by name, type or package" data-ph-en="Filter by name, type or package" data-ph-zh="按名称、类型或子包筛选" aria-label="Filter declarations" />
-            <span class="api-count" id="shown">452 shown</span>
+            <span class="api-count" id="shown">462 shown</span>
           </div>
                 <section class="pkg-group" data-pkg="moonbitstack/moondask/actor" id="pkg-actor">
         <div class="pkg-head"><h2>moonbitstack/moondask/actor</h2><span>42 items</span></div>
@@ -1016,7 +1016,7 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask" id="pkg-root">
-        <div class="pkg-head"><h2>moonbitstack/moondask</h2><span>140 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask</h2><span>150 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub async fn apply(Registry, Body, Inputs) -&gt; @json.Json</pre>
         </div>
@@ -1185,12 +1185,24 @@
           <p class="decl-doc">Evict `key` from the cache so downstream queries recompute only its minimal lineage chain.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::evict_payload(Self, String) -&gt; Unit</pre>
+          <p class="decl-doc">Evict `key` from both native `Payload` and JSON cache maps.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::get(Self, String) -&gt; @json.Json?</pre>
           <p class="decl-doc">Fetch the cached result for `key` if present.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::get_payload(Self, String) -&gt; Payload?</pre>
+          <p class="decl-doc">Fetch the cached `Payload` for `key`, preferring native `Payload` storage and wrapping JSON entries when present.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::has(Self, String) -&gt; Bool</pre>
           <p class="decl-doc">Whether `key` is currently present in the cache.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::has_payload(Self, String) -&gt; Bool</pre>
+          <p class="decl-doc">Whether `key` is currently present as a native `Payload` or JSON entry.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::hits(Self) -&gt; Int32</pre>
@@ -1205,12 +1217,20 @@
           <p class="decl-doc">Store or overwrite the cached result for `key`.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::put_payload(Self, String, Payload) -&gt; Unit</pre>
+          <p class="decl-doc">Store or overwrite a native `Payload` for `key` without JSON serialization.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::recomputes(Self) -&gt; Int32</pre>
           <p class="decl-doc">Number of task nodes recomputed across `recompute_lineage` calls.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::seed_from(Self, Outcome) -&gt; Unit</pre>
           <p class="decl-doc">Populate the cache with every successful result from `outcome`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn CheckpointCache::seed_payloads_from(Self, Outcome) -&gt; Unit</pre>
+          <p class="decl-doc">Populate native `Payload` cache entries from every successful result in `outcome`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) struct ClusterLimits {
@@ -1366,8 +1386,16 @@
           <p class="decl-doc">A field of the task's own arguments.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Inputs::arg_payload(Self, String) -&gt; Payload raise Refused</pre>
+          <p class="decl-doc">A field of the task's own arguments, decoded as a `Payload`.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Inputs::dep(Self, String) -&gt; @json.Json raise</pre>
           <p class="decl-doc">The value a dependency produced.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Inputs::dep_payload(Self, String) -&gt; Payload raise</pre>
+          <p class="decl-doc">The value a dependency produced, decoded as a `Payload`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Inputs::integer(Self, String) -&gt; Int64 raise Refused</pre>
@@ -1409,8 +1437,16 @@
           <p class="decl-doc">The values for the given keys, in the order asked for. A key that did not produce a value raises, so a partial run is never mistaken for a whole one.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Outcome::gather_payloads(Self, Array[String]) -&gt; Array[Payload] raise</pre>
+          <p class="decl-doc">The `Payload` values for the given keys, in the order asked for.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Outcome::get(Self, String) -&gt; @json.Json raise</pre>
           <p class="decl-doc">The value a key produced.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Outcome::get_payload(Self, String) -&gt; Payload raise</pre>
+          <p class="decl-doc">The value a key produced, decoded as a `Payload`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Outcome::has(Self, String) -&gt; Bool</pre>
@@ -1427,6 +1463,10 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Outcome::new(elapsed_us? : Int64) -&gt; Self</pre>
           <p class="decl-doc">An empty outcome, which is also what a run of an empty graph gives.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Outcome::put_payload(Self, String, Payload) -&gt; Unit</pre>
+          <p class="decl-doc">Store a `Payload` result for `key`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Outcome::skipped(Self) -&gt; Array[String]</pre>
@@ -2085,7 +2125,7 @@
     </section>
 
     <footer class="colophon wrap">
-      <span class="seal"><i>陶</i> moondask · v0.2.0 · Apache-2.0</span>
+      <span class="seal"><i>陶</i> moondask · v0.2.1 · Apache-2.0</span>
       <span data-en="Jianshui purple clay, fired indigo, polished without glaze." data-zh="建水紫泥，窑变靛蓝，无釉磨光。">Jianshui purple clay, polished without glaze.</span>
       <a href="https://github.com/moonbitstack/moondask">github.com/moonbitstack/moondask</a>
     </footer>

@@ -106,6 +106,31 @@ pub fn Outcome::timing_us(self : Outcome, key : Key) -> Int64? {
 }
 
 ///|
+/// The value a key produced, decoded as a `Payload`.
+pub fn Outcome::get_payload(self : Outcome, key : Key) -> Payload raise {
+  json_to_payload(self.get(key))
+}
+
+///|
+/// Store a `Payload` result for `key`.
+pub fn Outcome::put_payload(self : Outcome, key : Key, value : Payload) -> Unit {
+  self.results[key] = payload_to_json(value)
+}
+
+///|
+/// The `Payload` values for the given keys, in the order asked for.
+pub fn Outcome::gather_payloads(
+  self : Outcome,
+  keys : Array[Key],
+) -> Array[Payload] raise {
+  let values = []
+  for key in keys {
+    values.push(self.get_payload(key))
+  }
+  values
+}
+
+///|
 /// The whole run as one JSON value: the values, the failures and the skipped
 /// keys. Two runs of the same graph produce the same value, which is how an
 /// executor swap is checked.

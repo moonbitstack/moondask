@@ -103,13 +103,18 @@ pub fn Cancel::stop(Self) -> Unit
 
 type CheckpointCache
 pub fn CheckpointCache::evict(Self, String) -> Unit
+pub fn CheckpointCache::evict_payload(Self, String) -> Unit
 pub fn CheckpointCache::get(Self, String) -> @json.Json?
+pub fn CheckpointCache::get_payload(Self, String) -> Payload?
 pub fn CheckpointCache::has(Self, String) -> Bool
+pub fn CheckpointCache::has_payload(Self, String) -> Bool
 pub fn CheckpointCache::hits(Self) -> Int32
 pub fn CheckpointCache::new() -> Self
 pub fn CheckpointCache::put(Self, String, @json.Json) -> Unit
+pub fn CheckpointCache::put_payload(Self, String, Payload) -> Unit
 pub fn CheckpointCache::recomputes(Self) -> Int32
 pub fn CheckpointCache::seed_from(Self, Outcome) -> Unit
+pub fn CheckpointCache::seed_payloads_from(Self, Outcome) -> Unit
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ClusterLimits {
@@ -167,7 +172,9 @@ pub(all) struct Inputs {
   attempt : Int32
 }
 pub fn Inputs::arg(Self, String) -> @json.Json raise Refused
+pub fn Inputs::arg_payload(Self, String) -> Payload raise Refused
 pub fn Inputs::dep(Self, String) -> @json.Json raise
+pub fn Inputs::dep_payload(Self, String) -> Payload raise
 pub fn Inputs::integer(Self, String) -> Int64 raise Refused
 pub fn Inputs::new(args? : @json.Json, deps? : Map[String, @json.Json], attempt? : Int32) -> Self
 pub fn Inputs::number(Self, String) -> Double raise Refused
@@ -184,11 +191,14 @@ pub(all) struct Outcome {
 pub fn Outcome::elapsed_us(Self) -> Int64
 pub fn Outcome::failures(Self) -> Map[String, String]
 pub fn Outcome::gather(Self, Array[String]) -> Array[@json.Json] raise
+pub fn Outcome::gather_payloads(Self, Array[String]) -> Array[Payload] raise
 pub fn Outcome::get(Self, String) -> @json.Json raise
+pub fn Outcome::get_payload(Self, String) -> Payload raise
 pub fn Outcome::has(Self, String) -> Bool
 pub fn Outcome::is_ok(Self) -> Bool
 pub fn Outcome::keys(Self) -> Array[String]
 pub fn Outcome::new(elapsed_us? : Int64) -> Self
+pub fn Outcome::put_payload(Self, String, Payload) -> Unit
 pub fn Outcome::skipped(Self) -> Array[String]
 pub fn Outcome::timing_us(Self, String) -> Int64?
 pub fn Outcome::to_json(Self) -> @json.Json
