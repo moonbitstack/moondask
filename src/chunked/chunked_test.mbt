@@ -116,3 +116,35 @@ test "ChunkedGrid matmul and tsqr match dense references" {
     }
   }
 }
+
+///|
+test "chunked grid svd reconstructs input matrix" {
+  let a = @moonvec.from_doubles(
+    [
+      3.0, 1.0, 1.0, -1.0, 3.0, 1.0, 2.0, 1.0, 0.0, 1.0, 2.0, 3.0, 0.0, 1.0, 2.0,
+      2.0, 0.0, 1.0,
+    ],
+    [6, 3],
+  )
+  let grid = @chunked.ChunkedGrid::from_ndarray(a, chunk_shape=[3, 3])
+  let (u_grid, s_nd, vt_nd) = grid.svd()
+  let u = u_grid.to_ndarray().to_doubles()
+  let s = s_nd.to_doubles()
+  let vt = vt_nd.to_doubles()
+  let orig = a.to_doubles()
+  assert_true(s[0] >= s[1] && s[1] >= s[2] && s[2] >= 0.0)
+  let mut max_err = 0.0
+  for i in 0..<6 {
+    for j in 0..<3 {
+      let mut acc = 0.0
+      for k in 0..<3 {
+        acc = acc + u[i * 3 + k] * s[k] * vt[k * 3 + j]
+      }
+      let err = (acc - orig[i * 3 + j]).abs()
+      if err > max_err {
+        max_err = err
+      }
+    }
+  }
+  assert_true(max_err < 1.0e-10)
+}

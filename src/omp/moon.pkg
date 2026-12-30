@@ -5,6 +5,7 @@
 
 import {
   "moonbitstack/moondask",
+  "moonbitstack/moonknob",
   "moonbitstack/moonsync/par",
   "moonbitstack/moonvar/slice",
 }

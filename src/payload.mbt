@@ -22,6 +22,28 @@ pub fn BufferHandle::new(
 }
 
 ///|
+/// Construct a `BufferHandle` from a `@slice.MutByteSlice`.
+pub fn BufferHandle::of_slice(
+  id : String,
+  slice : @slice.MutByteSlice,
+  dtype_tag~ : String = "bytes",
+) -> BufferHandle {
+  let data = slice.to_bytes()
+  { id, byte_len: data.length(), dtype_tag, data, }
+}
+
+///|
+/// Construct a `BufferHandle` from a `BytesView`.
+pub fn BufferHandle::of_view(
+  id : String,
+  view : BytesView,
+  dtype_tag~ : String = "bytes",
+) -> BufferHandle {
+  let data = view.to_owned()
+  { id, byte_len: data.length(), dtype_tag, data, }
+}
+
+///|
 /// Four-state wire/memory payload carried between tasks and executors.
 #derive(Eq, Debug)
 pub(all) enum Payload {
@@ -78,6 +100,22 @@ pub fn Payload::as_bytes(self : Payload) -> Bytes raise Refused {
     BufferRef(h) => h.data
     Json(_) => raise Refused::Invalid(reason="expected byte payload, got json")
   }
+}
+
+///|
+/// Borrow a zero-copy `BytesView` from `InMemory`, `Fory`, or `BufferRef` payloads.
+pub fn Payload::as_view(self : Payload) -> BytesView raise Refused {
+  match self {
+    InMemory(b) | Fory(b) => b[:]
+    BufferRef(h) => h.data[:]
+    Json(_) => raise Refused::Invalid(reason="expected byte payload, got json")
+  }
+}
+
+///|
+/// Construct a `Payload::InMemory` from a `@slice.MutByteSlice`.
+pub fn Payload::from_slice(slice : @slice.MutByteSlice) -> Payload {
+  InMemory(slice.to_bytes())
 }
 
 ///|

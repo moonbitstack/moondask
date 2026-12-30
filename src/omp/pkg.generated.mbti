@@ -3,6 +3,7 @@ package "moonbitstack/moondask/omp"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
   "moonbitstack/moonsync/par",
   "moonbitstack/moonvar/slice",
 }
@@ -72,6 +73,7 @@ pub(all) struct Knobs {
   affinity : Affinity
 }
 pub fn Knobs::new(threads? : Int32, schedule? : Schedule, affinity? : Affinity) -> Self
+pub fn Knobs::resolve(base? : Self, threads? : Int32, schedule? : Schedule, affinity? : Affinity, wins? : @moonknob.Wins) -> Self
 pub fn Knobs::with_affinity(Self, Affinity) -> Self
 pub fn Knobs::with_schedule(Self, Schedule) -> Self
 pub fn Knobs::with_threads(Self, Int32) -> Self

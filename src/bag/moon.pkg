@@ -1,0 +1,16 @@
+// Partitioned unstructured data flow (DaskBag) backed by @moondask.
+
+import {
+  "moonbitstack/moondask",
+}
+
+import {
+  "moonbitlang/async",
+  "moonbitstack/moondask/local",
+} for "test"
+
+warnings = "-unused_package"
+
+options(
+  targets: { "bag_test.mbt": [ "native", "wasm", "js" ] },
+)

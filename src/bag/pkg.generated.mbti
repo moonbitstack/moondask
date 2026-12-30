@@ -1,0 +1,33 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moondask/bag"
+
+import {
+  "moonbitlang/core/json",
+  "moonbitstack/moondask",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct DaskBag[T] {
+  partitions : Array[Array[T]]
+}
+pub fn[T] DaskBag::collect(Self[T]) -> Array[T]
+pub fn[T : Eq + Hash] DaskBag::distinct(Self[T]) -> Self[T]
+pub fn[T] DaskBag::filter(Self[T], (T) -> Bool) -> Self[T]
+pub fn[T, U] DaskBag::flat_map(Self[T], (T) -> Array[U]) -> Self[U]
+pub async fn[T, K : Eq + Hash, V] DaskBag::fold_by_key(Self[T], (T) -> K, (T) -> V, (V, V) -> V, &@moondask.Executor) -> Map[K, V]
+pub async fn[T : Eq + Hash] DaskBag::frequencies(Self[T], &@moondask.Executor) -> Map[T, Int32]
+pub fn[T] DaskBag::from_array(Array[T], partition_size? : Int32) -> Self[T]
+pub fn[T] DaskBag::from_partitions(Array[Array[T]]) -> Self[T]
+pub fn[T] DaskBag::len(Self[T]) -> Int32
+pub fn[T, U] DaskBag::map(Self[T], (T) -> U) -> Self[U]
+pub fn[T] DaskBag::num_partitions(Self[T]) -> Int32
+pub fn[T] DaskBag::take(Self[T], Int32) -> Array[T]
+pub fn[T : @json.ToJson] DaskBag::to_delayed(Self[T], key? : String) -> @moondask.DaskDelayed[@json.Json] raise
+
+// Type aliases
+
+// Traits

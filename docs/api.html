@@ -75,7 +75,7 @@
     <section class="lede-band">
       <div class="wrap">
         <div>
-          <p class="kicker kicker--value">v0.1.8 · 12 packages · 363 declarations</p>
+          <p class="kicker kicker--value">v0.2.0 · 14 packages · 452 declarations</p>
           <h1 data-en="Every declaration, cut and filled." data-zh="每一条声明，
 刻而后填。">Every declaration, cut and filled.</h1>
         </div>
@@ -89,22 +89,24 @@
         <aside class="index-slip scroll">
           <p class="pop-label">Packages</p>
           <a href="#pkg-actor"><span>moondask/actor</span><i>42</i></a>
-        <a href="#pkg-chunked"><span>moondask/chunked</span><i>34</i></a>
+        <a href="#pkg-bag"><span>moondask/bag</span><i>14</i></a>
+        <a href="#pkg-chunked"><span>moondask/chunked</span><i>36</i></a>
         <a href="#pkg-cluster"><span>moondask/cluster</span><i>17</i></a>
         <a href="#pkg-kernels"><span>moondask/kernels</span><i>4</i></a>
-        <a href="#pkg-laws"><span>moondask/laws</span><i>4</i></a>
+        <a href="#pkg-laws"><span>moondask/laws</span><i>14</i></a>
         <a href="#pkg-local"><span>moondask/local</span><i>10</i></a>
         <a href="#pkg-mpi"><span>moondask/mpi</span><i>47</i></a>
-        <a href="#pkg-omp"><span>moondask/omp</span><i>32</i></a>
-        <a href="#pkg-root"><span>moondask</span><i>113</i></a>
+        <a href="#pkg-omp"><span>moondask/omp</span><i>33</i></a>
+        <a href="#pkg-root"><span>moondask</span><i>140</i></a>
         <a href="#pkg-process"><span>moondask/process</span><i>—</i></a>
+        <a href="#pkg-spill"><span>moondask/spill</span><i>35</i></a>
         <a href="#pkg-tbb"><span>moondask/tbb</span><i>50</i></a>
         <a href="#pkg-worker"><span>moondask/worker</span><i>10</i></a>
         </aside>
         <div>
           <div class="api-tools">
             <input class="search" id="search" type="search" placeholder="Filter by name, type or package" data-ph-en="Filter by name, type or package" data-ph-zh="按名称、类型或子包筛选" aria-label="Filter declarations" />
-            <span class="api-count" id="shown">363 shown</span>
+            <span class="api-count" id="shown">452 shown</span>
           </div>
                 <section class="pkg-group" data-pkg="moonbitstack/moondask/actor" id="pkg-actor">
         <div class="pkg-head"><h2>moonbitstack/moondask/actor</h2><span>42 items</span></div>
@@ -276,11 +278,70 @@
           <p class="decl-doc">Transport contract for invoking an actor method by actor ID.</p>
         </div>
       </section>
+      <section class="pkg-group" data-pkg="moonbitstack/moondask/bag" id="pkg-bag">
+        <div class="pkg-head"><h2>moonbitstack/moondask/bag</h2><span>14 items</span></div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct DaskBag[T] {
+  partitions : Array[Array[T]]
+}</pre>
+          <p class="decl-doc">Partitioned collection for unstructured MapReduce and corpus preprocessing, modeled on `dask.bag`. Transformations execute partition-wise across any `@moondask.Executor`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T] DaskBag::collect(Self[T]) -&gt; Array[T]</pre>
+          <p class="decl-doc">Collect all elements from all partitions into a flat `Array[T]`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T : Eq + Hash] DaskBag::distinct(Self[T]) -&gt; Self[T]</pre>
+          <p class="decl-doc">Deduplicate elements globally while preserving first-seen order.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T] DaskBag::filter(Self[T], (T) -&gt; Bool) -&gt; Self[T]</pre>
+          <p class="decl-doc">Retain only elements satisfying `pred`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T, U] DaskBag::flat_map(Self[T], (T) -&gt; Array[U]) -&gt; Self[U]</pre>
+          <p class="decl-doc">Map each element to an array and flatten within each partition.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn[T, K : Eq + Hash, V] DaskBag::fold_by_key(Self[T], (T) -&gt; K, (T) -&gt; V, (V, V) -&gt; V, &amp;@moondask.Executor) -&gt; Map[K, V]</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn[T : Eq + Hash] DaskBag::frequencies(Self[T], &amp;@moondask.Executor) -&gt; Map[T, Int32]</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T] DaskBag::from_array(Array[T], partition_size? : Int32) -&gt; Self[T]</pre>
+          <p class="decl-doc">Partition `items` into contiguous slices of at most `partition_size`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T] DaskBag::from_partitions(Array[Array[T]]) -&gt; Self[T]</pre>
+          <p class="decl-doc">Construct a `DaskBag` from pre-split partitions.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T] DaskBag::len(Self[T]) -&gt; Int32</pre>
+          <p class="decl-doc">Total number of elements across all partitions.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T, U] DaskBag::map(Self[T], (T) -&gt; U) -&gt; Self[U]</pre>
+          <p class="decl-doc">Apply `f` to every element in every partition.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T] DaskBag::num_partitions(Self[T]) -&gt; Int32</pre>
+          <p class="decl-doc">Number of partitions in this bag.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T] DaskBag::take(Self[T], Int32) -&gt; Array[T]</pre>
+          <p class="decl-doc">Take up to the first `n` elements across partitions in order.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T : @json.ToJson] DaskBag::to_delayed(Self[T], key? : String) -&gt; @moondask.DaskDelayed[@json.Json] raise</pre>
+          <p class="decl-doc">Convert the flattened bag into a `DaskDelayed[Json]` node.</p>
+        </div>
+      </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/chunked" id="pkg-chunked">
-        <div class="pkg-head"><h2>moonbitstack/moondask/chunked</h2><span>34 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/chunked</h2><span>36 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn register(@moondask.Registry) -&gt; Unit</pre>
-          <p class="decl-doc">Register portable JSON-backed chunk kernels for `Local`, `Process`, and `Cluster`.</p>
+          <p class="decl-doc">Register portable chunk kernels for `Local`, `Process`, and `Cluster`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) enum Boundary {
@@ -389,8 +450,16 @@
           <p class="decl-doc">Total number of blocks in the grid.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::qr(Self) -&gt; (Self, @moonvec.NDArray) raise</pre>
+          <p class="decl-doc">Alias for `ChunkedGrid::tsqr`.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::shape(Self) -&gt; Array[Int32]</pre>
           <p class="decl-doc">Global tensor shape.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::svd(Self) -&gt; (Self, @moonvec.NDArray, @moonvec.NDArray) raise</pre>
+          <p class="decl-doc">Tall-skinny blocked SVD via TSQR followed by Jacobi eigendecomposition of `R^T R`. Returns `(U_grid, S, Vt)` where `U * diag(S) * Vt ≈ A`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ChunkedGrid::to_ndarray(Self) -&gt; @moonvec.NDArray raise</pre>
@@ -501,10 +570,46 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/laws" id="pkg-laws">
-        <div class="pkg-head"><h2>moonbitstack/moondask/laws</h2><span>4 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/laws</h2><span>14 items</span></div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn chunk_ceil_div_bound(Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Chunk ceiling division covers the full array length: `ceil_div(n, cs) * cs &gt;= n`.</p>
+        </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn clamp_threads(Int32, Int32) -&gt; Int32</pre>
           <p class="decl-doc">Clamp a requested thread count into `[1, max_threads]`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn dag_level_strict_order(Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Strict DAG topological level ordering: `child_level = dep_level + 1 &gt; dep_level`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn memory_budget_hysteresis(Int64, Int64, Int64) -&gt; Bool</pre>
+          <p class="decl-doc">Memory budget hysteresis invariant: `0 &lt; evict_target &lt;= spill_watermark &lt;= max_memory_bytes`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn morton_coord_bound(Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Verify a 10-bit coordinate stays inside the Morton 3D interleaving domain.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn overlap_clamp_index(Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">`Clamp` boundary mapping strictly lands inside `[0, len)`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn overlap_periodic_index(Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">`Periodic` boundary mapping strictly lands inside `[0, len)`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn overlap_reflect_index(Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">`Reflect` boundary mapping strictly lands inside `[0, len)` for `len &gt;= 2`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn rabenseifner_partner_valid(Int32, Int32, Int32) -&gt; Int32</pre>
+          <p class="decl-doc">Partner rank in a Rabenseifner/ring distance-doubling step over `world` ranks.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn rabenseifner_step_bound(Int32, Int32) -&gt; Bool</pre>
+          <p class="decl-doc">Validate Rabenseifner step segment index stays within `[0, world)`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ring_next_rank(Int32, Int32) -&gt; Int32</pre>
@@ -513,6 +618,10 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn ring_prev_rank(Int32, Int32) -&gt; Int32</pre>
           <p class="decl-doc">Return the previous rank in a ring of `world` ranks.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn spill_needed_monotonic(Int64, Int64) -&gt; Bool</pre>
+          <p class="decl-doc">Monotonic spill trigger: resident bytes above watermark always requires spill.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn tile_byte_offset(Int32, Int32, Int32) -&gt; Int32</pre>
@@ -568,11 +677,11 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn apply_reduce_slice(ReduceOp, @moonvec.DType, @slice.MutByteSlice, BytesView) -&gt; Unit raise</pre>
-          <p class="decl-doc">Elementwise in-place reduction directly on `acc` from `incoming` bytes for `dtype`.</p>
+          <p class="decl-doc">Elementwise in-place reduction directly on `acc` from `incoming` bytes for `dtype`, including IEEE-754 `F16` and `Bf16` via `@moonnum/fp`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn decode_f64(Bytes) -&gt; Array[Double] raise</pre>
-          <p class="decl-doc">Decode IEEE-754 little-endian `Bytes` to `Array[Double]`.</p>
+          <p class="decl-doc">Decode IEEE-754 little-endian `Bytes` to `Array[Double]` via `@slice`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn decode_frame(BytesView) -&gt; (Envelope, Int32) raise</pre>
@@ -583,7 +692,7 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn encode_f64(Array[Double]) -&gt; Bytes</pre>
-          <p class="decl-doc">Encode `Array[Double]` to IEEE-754 little-endian `Bytes`.</p>
+          <p class="decl-doc">Encode `Array[Double]` to IEEE-754 little-endian `Bytes` via `@slice`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn encode_frame(Envelope) -&gt; Bytes</pre>
@@ -644,7 +753,7 @@
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Comm::of_rank(&amp;Fabric, Int32, Int32, tag_base? : Int32) -&gt; Self</pre>
-          <p class="decl-doc">Construct a single rank communicator handle bound to a local `Fabric` (used by multi-process/TCP ranks where each node owns its own `TcpFabric`).</p>
+          <p class="decl-doc">Construct a single rank communicator handle bound to a local `Fabric`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Comm::rank(Self) -&gt; Int32</pre>
@@ -750,7 +859,7 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/omp" id="pkg-omp">
-        <div class="pkg-head"><h2>moonbitstack/moondask/omp</h2><span>32 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask/omp</h2><span>33 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn axpy_serial(Double, FixedArray[Double], FixedArray[Double]) -&gt; Unit</pre>
         </div>
@@ -859,6 +968,10 @@
           <pre class="decl-sig" data-nocheck>pub fn Knobs::new(threads? : Int32, schedule? : Schedule, affinity? : Affinity) -&gt; Self</pre>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Knobs::resolve(base? : Self, threads? : Int32, schedule? : Schedule, affinity? : Affinity, wins? : @moonknob.Wins) -&gt; Self</pre>
+          <p class="decl-doc">Three-layer idempotent `@moonknob.Merge` resolution: `Preset &lt; base (Config) &lt; flat optional arguments`.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Knobs::with_affinity(Self, Affinity) -&gt; Self</pre>
           <p class="decl-doc">The same knobs with a different placement.</p>
         </div>
@@ -903,13 +1016,17 @@
         </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask" id="pkg-root">
-        <div class="pkg-head"><h2>moonbitstack/moondask</h2><span>113 items</span></div>
+        <div class="pkg-head"><h2>moonbitstack/moondask</h2><span>140 items</span></div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub async fn apply(Registry, Body, Inputs) -&gt; @json.Json</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn args_of(Body) -&gt; @json.Json</pre>
           <p class="decl-doc">What a node carries as its own arguments, whatever its body is. A named task carries the arguments it was built with; a closure carries none, because it already closes over what it needs.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn cull_graph(Graph, Array[String]) -&gt; Graph raise Refused</pre>
+          <p class="decl-doc">Prune all nodes unreachable from `targets`, preserving original insertion order and dependency relationships.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn decode(StringView) -&gt; @json.Json raise Refused</pre>
@@ -932,8 +1049,16 @@
           <p class="decl-doc">A value as one line of text: no newlines, so a reader can split on them.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn fuse_linear_chains(Graph, targets? : Array[String]) -&gt; Graph raise Refused</pre>
+          <p class="decl-doc">Fuse single-consumer linear chains of closure nodes into a single composite closure node, eliminating intermediate task scheduling and storage overhead. Keys listed in `targets` are always retained as observable outputs.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn numbers(FixedArray[Double]) -&gt; @json.Json</pre>
           <p class="decl-doc">A vector of doubles as a JSON array.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn optimize_graph(Graph, Array[String]) -&gt; Graph raise Refused</pre>
+          <p class="decl-doc">Optimize a `Graph` for `targets` by pruning unreachable dead nodes and fusing single-consumer linear chains of closure tasks.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn portable(Body) -&gt; Bool</pre>
@@ -956,20 +1081,35 @@
           <p class="decl-doc">Why a running execution or transport failed.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Broken::error_class(Self) -&gt; @moonward.ErrorClass</pre>
+          <p class="decl-doc">Map `Broken` to the unified `@moonward.ErrorClass::Broken`.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Broken::message(Self) -&gt; String</pre>
           <p class="decl-doc">A sentence saying what broke during execution.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl @moonward.ErrorClassified for Broken</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) suberror Exceeded {
   Timeout(key~ : String, millis~ : Int32)
   Retries(key~ : String, attempts~ : Int32)
   Capacity(limit~ : Int32, got~ : Int32)
+  MemoryLimit(limit_bytes~ : Int64, got_bytes~ : Int64)
 }</pre>
           <p class="decl-doc">Why an operation exceeded a configured runtime bound.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Exceeded::error_class(Self) -&gt; @moonward.ErrorClass</pre>
+          <p class="decl-doc">Map `Exceeded` to the unified `@moonward.ErrorClass::Exceeded`.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Exceeded::message(Self) -&gt; String</pre>
           <p class="decl-doc">A sentence saying which limit was exceeded.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl @moonward.ErrorClassified for Exceeded</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) suberror Refused {
@@ -983,8 +1123,15 @@
           <p class="decl-doc">Why a plan, request, or argument was rejected before or during execution.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Refused::error_class(Self) -&gt; @moonward.ErrorClass</pre>
+          <p class="decl-doc">Map `Refused` to the unified `@moonward.ErrorClass::Refused`.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Refused::message(Self) -&gt; String</pre>
           <p class="decl-doc">A sentence saying why the input or plan was refused.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl @moonward.ErrorClassified for Refused</pre>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub(all) enum Body {
@@ -1006,6 +1153,14 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn BufferHandle::new(String, Bytes, dtype_tag? : String) -&gt; Self</pre>
           <p class="decl-doc">Construct a `BufferHandle` from an identifier, byte payload, and optional dtype tag.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn BufferHandle::of_slice(String, @slice.MutByteSlice, dtype_tag? : String) -&gt; Self</pre>
+          <p class="decl-doc">Construct a `BufferHandle` from a `@slice.MutByteSlice`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn BufferHandle::of_view(String, BytesView, dtype_tag? : String) -&gt; Self</pre>
+          <p class="decl-doc">Construct a `BufferHandle` from a `BytesView`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Cancel {
@@ -1058,6 +1213,68 @@
           <p class="decl-doc">Populate the cache with every successful result from `outcome`.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) struct ClusterLimits {
+  max_memory_bytes : Int64
+  spill_watermark : Int64
+  evict_target : Int64
+  task_timeout_ms : Int32
+  max_retries : Int32
+  max_concurrency : Int32
+}</pre>
+          <p class="decl-doc">Runtime resource limits and retry knobs for local, process, and cluster executors. Merged via `@moonknob.Merge` (`Preset &lt; Config &lt; Flat`).</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ClusterLimits::default() -&gt; Self</pre>
+          <p class="decl-doc">Default cluster limits: 256 MiB hard limit, 192 MiB spill watermark, 128 MiB eviction target, no timeout, 2 retries, concurrency 4.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ClusterLimits::new(max_memory_bytes? : Int64, spill_watermark? : Int64, evict_target? : Int64, task_timeout_ms? : Int32, max_retries? : Int32, max_concurrency? : Int32) -&gt; Self</pre>
+          <p class="decl-doc">Construct `ClusterLimits` with explicit overrides over defaults.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ClusterLimits::resolve(base? : Self, max_memory_bytes? : Int64, spill_watermark? : Int64, evict_target? : Int64, task_timeout_ms? : Int32, max_retries? : Int32, max_concurrency? : Int32, wins? : @moonknob.Wins) -&gt; Self</pre>
+          <p class="decl-doc">Three-layer idempotent `@moonknob.Merge` resolution: `Preset &lt; base (Config) &lt; flat optional arguments`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn ClusterLimits::validate(Self) -&gt; Unit raise Refused</pre>
+          <p class="decl-doc">Validate the memory hysteresis invariant: `0 &lt; evict_target &lt;= spill_watermark &lt;= max_memory_bytes`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct DaskDelayed[T] {
+  graph : Graph
+  output_key : String
+  decode : (@json.Json) -&gt; T raise
+}</pre>
+          <p class="decl-doc">Strongly typed lazy computation backed by a `Graph` and `Codec`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub async fn[T] DaskDelayed::compute(Self[T], &amp;Executor) -&gt; T</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T, U : Codec] DaskDelayed::flat_map(Self[T], (T) -&gt; Self[U] raise, key? : String) -&gt; Self[U] raise Refused</pre>
+          <p class="decl-doc">Monadic bind over `DaskDelayed`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T] DaskDelayed::graph(Self[T]) -&gt; Graph</pre>
+          <p class="decl-doc">Underlying DAG built by this delayed computation.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T] DaskDelayed::key(Self[T]) -&gt; String</pre>
+          <p class="decl-doc">Output key of this delayed node in its graph.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T, U : Codec] DaskDelayed::map(Self[T], (T) -&gt; U raise, key? : String) -&gt; Self[U] raise Refused</pre>
+          <p class="decl-doc">Transform the output of a `DaskDelayed[T]` lazily.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T : Codec] DaskDelayed::pure(T, key? : String) -&gt; Self[T] raise</pre>
+          <p class="decl-doc">Lift a concrete value into a `DaskDelayed[T]` node.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn[T, U, V : Codec] DaskDelayed::zip(Self[T], Self[U], (T, U) -&gt; V raise, key? : String) -&gt; Self[V] raise Refused</pre>
+          <p class="decl-doc">Combine two independent `DaskDelayed` computations into one.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub struct Graph {
   order : Array[String]
   nodes : Map[String, Task]
@@ -1091,6 +1308,10 @@
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Graph::copy(Self) -&gt; Self</pre>
           <p class="decl-doc">An independent copy: adding nodes to the copy leaves the original alone.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Graph::critical_path_levels(Self) -&gt; Map[String, Int32] raise Refused</pre>
+          <p class="decl-doc">Compute the bottom-level critical-path priority for every node: sinks have priority `1`, and every other node has `1 + max(priority(child))`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Graph::get(Self, String) -&gt; Task?</pre>
@@ -1237,19 +1458,27 @@
           <p class="decl-doc">Extract `Json` from a `Payload::Json`.</p>
         </div>
         <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Payload::as_view(Self) -&gt; BytesView raise Refused</pre>
+          <p class="decl-doc">Borrow a zero-copy `BytesView` from `InMemory`, `Fory`, or `BufferRef` payloads.</p>
+        </div>
+        <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Payload::byte_size(Self) -&gt; Int32</pre>
           <p class="decl-doc">Byte size of the underlying payload representation.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[T : @moonfory.Codec] Payload::from_fory_bytes(Self) -&gt; T raise</pre>
+          <pre class="decl-sig" data-nocheck>pub fn[T : @graph.Codec] Payload::from_fory_bytes(Self) -&gt; T raise</pre>
           <p class="decl-doc">Decode a `@moonfory.Codec` value from `Payload::Fory` (or `InMemory` bytes).</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn Payload::from_slice(@slice.MutByteSlice) -&gt; Self</pre>
+          <p class="decl-doc">Construct a `Payload::InMemory` from a `@slice.MutByteSlice`.</p>
         </div>
         <div class="decl">
           <pre class="decl-sig" data-nocheck>pub fn Payload::kind_name(Self) -&gt; String</pre>
           <p class="decl-doc">Human-readable variant tag of this `Payload`.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub fn[T : @moonfory.Codec] Payload::to_fory_bytes(T) -&gt; Self raise</pre>
+          <pre class="decl-sig" data-nocheck>pub fn[T : @graph.Codec] Payload::to_fory_bytes(T) -&gt; Self raise</pre>
           <p class="decl-doc">Encode any `@moonfory.Codec` value into a `Payload::Fory`.</p>
         </div>
         <div class="decl">
@@ -1416,7 +1645,7 @@
           <p class="decl-doc">Open serialization contract allowing custom user types to cross task boundaries.</p>
         </div>
         <div class="decl">
-          <pre class="decl-sig" data-nocheck>pub impl Codec for @moonfory.Value</pre>
+          <pre class="decl-sig" data-nocheck>pub impl Codec for @graph.Value</pre>
           <p class="decl-doc">Open serialization contract allowing custom user types to cross task boundaries.</p>
         </div>
         <div class="decl">
@@ -1432,6 +1661,169 @@
       <section class="pkg-group" data-pkg="moonbitstack/moondask/process" id="pkg-process">
         <div class="pkg-head"><h2>moonbitstack/moondask/process</h2><span>no published declarations</span></div>
 
+      </section>
+      <section class="pkg-group" data-pkg="moonbitstack/moondask/spill" id="pkg-spill">
+        <div class="pkg-head"><h2>moonbitstack/moondask/spill</h2><span>35 items</span></div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct DagProfiler {
+  events : Array[TraceSpan]
+}</pre>
+          <p class="decl-doc">Deterministic DAG profiler collecting execution spans, identifying the critical-path bottleneck, and exporting Chrome Trace JSON / folded-stack flamegraph text.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DagProfiler::critical_path_key(Self) -&gt; String?</pre>
+          <p class="decl-doc">Key of the single longest-duration span (primary bottleneck), if any.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DagProfiler::export_chrome_trace(Self) -&gt; String</pre>
+          <p class="decl-doc">Export recorded spans as a Chrome Trace Event JSON string suitable for Perfetto / Chrome tracing / `moonlens`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DagProfiler::export_flamegraph_folded(Self) -&gt; String</pre>
+          <p class="decl-doc">Export recorded spans as Brendan Gregg folded-stack flamegraph lines: `&lt;worker&gt;;&lt;phase&gt;;&lt;key&gt; &lt;dur_us&gt;`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DagProfiler::new() -&gt; Self</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DagProfiler::record(Self, String, String, Int64, Int64, worker? : String, mem_bytes? : Int64) -&gt; Unit</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DagProfiler::record_outcome(Self, @moondask.Outcome, worker? : String) -&gt; Unit</pre>
+          <p class="decl-doc">Ingest per-task timings from a completed `@moondask.Outcome`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DagProfiler::spans(Self) -&gt; Array[TraceSpan]</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn DagProfiler::total_us(Self) -&gt; Int64</pre>
+          <p class="decl-doc">Sum of all recorded span durations in microseconds.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl TraceSink for DagProfiler</pre>
+          <p class="decl-doc">Open telemetry hook enabling zero-bloat integration with external tracers (e.g. `moontel` / `moonlens`) without pulling OTel dependencies into `moondask`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct MemSpillStore {
+  blobs : Map[String, Bytes]
+  mut total_bytes : Int64
+}</pre>
+          <p class="decl-doc">In-memory sandbox `SpillStore` for deterministic zero-disk spill testing.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn MemSpillStore::new() -&gt; Self</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub impl SpillStore for MemSpillStore</pre>
+          <p class="decl-doc">Open out-of-core backing store for cold task payloads. Zero socket/moonnet dependency: tests inject `MemSpillStore`, while production callers can plug in encrypted disk, NVMe scratch, or object storage.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct MemoryBudget {
+  config : SpillConfig
+  mut resident_bytes : Int64
+  mut peak_bytes : Int64
+  mut spilled_count : Int32
+  mut restored_count : Int32
+}</pre>
+          <p class="decl-doc">Real-time resident byte tracker enforcing soft spill and hard OOM guards.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn MemoryBudget::needs_spill(Self) -&gt; Bool</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn MemoryBudget::new(SpillConfig) -&gt; Self raise @moondask.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn MemoryBudget::peak_bytes(Self) -&gt; Int64</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn MemoryBudget::resident_bytes(Self) -&gt; Int64</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn MemoryBudget::restored_count(Self) -&gt; Int32</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn MemoryBudget::spilled_count(Self) -&gt; Int32</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) struct SpillConfig {
+  max_memory_bytes : Int64
+  spill_watermark : Int64
+  evict_target : Int64
+}</pre>
+          <p class="decl-doc">Memory watermark hysteresis configuration for `SpillManager`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn SpillConfig::from_limits(@moondask.ClusterLimits) -&gt; Self</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn SpillConfig::resolve(base? : Self, max_memory_bytes? : Int64, spill_watermark? : Int64, evict_target? : Int64, wins? : @moonknob.Wins) -&gt; Self</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub struct SpillManager {
+  store : &amp;SpillStore
+  budget : MemoryBudget
+  resident : Map[String, @moondask.Payload]
+  lru : Array[String]
+  spilled_kind : Map[String, String]
+}</pre>
+          <p class="decl-doc">LRU spill-to-store manager keeping resident payload bytes under `config.max_memory_bytes` while transparently restoring evicted payloads.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn SpillManager::budget(Self) -&gt; MemoryBudget</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn SpillManager::evict(Self, String) -&gt; Bool raise</pre>
+          <p class="decl-doc">Explicitly spill resident entry `key` to the backing `SpillStore`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn SpillManager::is_resident(Self, String) -&gt; Bool</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn SpillManager::is_spilled(Self, String) -&gt; Bool</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn SpillManager::load(Self, String) -&gt; @moondask.Payload raise</pre>
+          <p class="decl-doc">Load `key` from resident memory or transparently restore it from `store`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn SpillManager::new(&amp;SpillStore, SpillConfig) -&gt; Self raise @moondask.Refused</pre>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn SpillManager::release(Self, String) -&gt; Unit</pre>
+          <p class="decl-doc">Delete `key` from both resident memory and the backing `SpillStore`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub fn SpillManager::store(Self, String, @moondask.Payload) -&gt; Unit raise</pre>
+          <p class="decl-doc">Store `payload` under `key`, spilling cold LRU entries if resident bytes exceed `spill_watermark`, and raising `Exceeded::MemoryLimit` if the item itself exceeds `max_memory_bytes`.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(all) struct TraceSpan {
+  key : String
+  phase : String
+  start_us : Int64
+  dur_us : Int64
+  worker : String
+  mem_bytes : Int64
+}</pre>
+          <p class="decl-doc">Single timed execution event emitted by a DAG scheduler, worker, or spill operation.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(open) trait SpillStore {
+  fn put_spill(Self, String, Bytes) -&gt; Unit raise
+  fn get_spill(Self, String) -&gt; Bytes raise
+  fn delete_spill(Self, String) -&gt; Unit
+  fn contains_spill(Self, String) -&gt; Bool
+  fn spill_bytes(Self) -&gt; Int64
+}</pre>
+          <p class="decl-doc">Open out-of-core backing store for cold task payloads. Zero socket/moonnet dependency: tests inject `MemSpillStore`, while production callers can plug in encrypted disk, NVMe scratch, or object storage.</p>
+        </div>
+        <div class="decl">
+          <pre class="decl-sig" data-nocheck>pub(open) trait TraceSink {
+  fn record_span(Self, TraceSpan) -&gt; Unit
+}</pre>
+          <p class="decl-doc">Open telemetry hook enabling zero-bloat integration with external tracers (e.g. `moontel` / `moonlens`) without pulling OTel dependencies into `moondask`.</p>
+        </div>
       </section>
       <section class="pkg-group" data-pkg="moonbitstack/moondask/tbb" id="pkg-tbb">
         <div class="pkg-head"><h2>moonbitstack/moondask/tbb</h2><span>50 items</span></div>
@@ -1693,7 +2085,7 @@
     </section>
 
     <footer class="colophon wrap">
-      <span class="seal"><i>陶</i> moondask · v0.1.8 · Apache-2.0</span>
+      <span class="seal"><i>陶</i> moondask · v0.2.0 · Apache-2.0</span>
       <span data-en="Jianshui purple clay, fired indigo, polished without glaze." data-zh="建水紫泥，窑变靛蓝，无釉磨光。">Jianshui purple clay, polished without glaze.</span>
       <a href="https://github.com/moonbitstack/moondask">github.com/moonbitstack/moondask</a>
     </footer>

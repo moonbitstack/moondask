@@ -55,26 +55,79 @@ pub impl @moondask.Executor for Local with fn run(self, graph, cancel?) -> @moon
   let cancel = cancel.unwrap_or(@moondask.Cancel::new())
   let started = @bench.monotonic_clock_start()
   let outcome = @moondask.Outcome::new()
-  for level in graph.levels() {
+  let topo = graph.topological()
+  if topo.is_empty() {
+    outcome.elapsed_us = @bench.monotonic_clock_end(started).to_int64()
+    return outcome
+  }
+  let priority = graph.critical_path_levels()
+  let waiting : Map[@moondask.Key, Int32] = Map([])
+  let children : Map[@moondask.Key, Array[@moondask.Key]] = Map([])
+  for key in topo {
+    let task = graph.get(key).unwrap()
+    waiting[key] = task.deps.length()
+    for dep in task.deps {
+      match children.get(dep) {
+        Some(list) => list.push(key)
+        None => children[dep] = [key]
+      }
+    }
+  }
+  let ready : Array[@moondask.Task] = []
+  for key in topo {
+    if waiting.get(key).unwrap() == 0 {
+      ready.push(graph.get(key).unwrap())
+    }
+  }
+  while !ready.is_empty() {
     if cancel.is_stopped() {
       outcome.cancelled = true
       break
     }
-    let ready : Array[@moondask.Task] = []
-    for key in level {
-      let task = graph.get(key).unwrap()
+    // Critical-path bottom-level priority descending: longest remaining chain runs first.
+    ready.sort_by(fn(a, b) {
+      priority.get(b.key).unwrap_or(1) - priority.get(a.key).unwrap_or(1)
+    })
+    let batch_size = if ready.length() < self.concurrency {
+      ready.length()
+    } else {
+      self.concurrency
+    }
+    let batch : Array[@moondask.Task] = []
+    for _ in 0..<batch_size {
+      batch.push(ready.remove(0))
+    }
+    let runnable : Array[@moondask.Task] = []
+    let skipped_now : Array[@moondask.Key] = []
+    for task in batch {
       match blocked_by(task.deps, outcome) {
         Some(dep) => {
-          outcome.skipped.push(key)
-          outcome.failures[key] = "skipped: \"\{dep}\" produced no value"
+          outcome.skipped.push(task.key)
+          outcome.failures[task.key] = "skipped: \"\{dep}\" produced no value"
+          skipped_now.push(task.key)
         }
-        None => ready.push(task)
+        None => runnable.push(task)
       }
     }
-    if ready.is_empty() {
+    for sk in skipped_now {
+      match children.get(sk) {
+        Some(list) =>
+          for child in list {
+            let left = waiting.get(child).unwrap() - 1
+            waiting[child] = left
+            if left == 0 {
+              ready.push(graph.get(child).unwrap())
+            }
+          }
+        None => ()
+      }
+    }
+    if runnable.is_empty() {
       continue
     }
-    let runs = ready.map(fn(task) { async fn() { self.run_one(task, outcome) } })
+    let runs = runnable.map(fn(task) {
+      async fn() { self.run_one(task, outcome) }
+    })
     let dones = Ok(@async.all(runs, max_concurrent=self.concurrency)) catch {
       error => Err(error)
     }
@@ -87,10 +140,32 @@ pub impl @moondask.Executor for Local with fn run(self, graph, cancel?) -> @moon
             Ok(value) => outcome.results[key] = value
             Err(reason) => outcome.failures[key] = reason
           }
+          match children.get(key) {
+            Some(list) =>
+              for child in list {
+                let left = waiting.get(child).unwrap() - 1
+                waiting[child] = left
+                if left == 0 {
+                  ready.push(graph.get(child).unwrap())
+                }
+              }
+            None => ()
+          }
         }
       Err(error) =>
-        for task in ready {
+        for task in runnable {
           outcome.failures[task.key] = @moondask.describe(error)
+          match children.get(task.key) {
+            Some(list) =>
+              for child in list {
+                let left = waiting.get(child).unwrap() - 1
+                waiting[child] = left
+                if left == 0 {
+                  ready.push(graph.get(child).unwrap())
+                }
+              }
+            None => ()
+          }
         }
     }
   }

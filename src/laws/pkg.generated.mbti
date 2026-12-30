@@ -2,11 +2,31 @@
 package "moonbitstack/moondask/laws"
 
 // Values
+pub fn chunk_ceil_div_bound(Int32, Int32) -> Int32
+
 pub fn clamp_threads(Int32, Int32) -> Int32
+
+pub fn dag_level_strict_order(Int32) -> Int32
+
+pub fn memory_budget_hysteresis(Int64, Int64, Int64) -> Bool
+
+pub fn morton_coord_bound(Int32) -> Int32
+
+pub fn overlap_clamp_index(Int32, Int32) -> Int32
+
+pub fn overlap_periodic_index(Int32, Int32) -> Int32
+
+pub fn overlap_reflect_index(Int32, Int32) -> Int32
+
+pub fn rabenseifner_partner_valid(Int32, Int32, Int32) -> Int32
+
+pub fn rabenseifner_step_bound(Int32, Int32) -> Bool
 
 pub fn ring_next_rank(Int32, Int32) -> Int32
 
 pub fn ring_prev_rank(Int32, Int32) -> Int32
+
+pub fn spill_needed_monotonic(Int64, Int64) -> Bool
 
 pub fn tile_byte_offset(Int32, Int32, Int32) -> Int32
 

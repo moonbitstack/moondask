@@ -102,6 +102,8 @@ pub fn parse_worker_args(
 ) -> WorkerCliOutcome raise @mooncli.Refused {
   match worker_cli_spec().parse(argv, env~, config~) {
     Help(text) => Help(text)
+    Complete(candidates) =>
+      Help(candidates.map(fn(c) { c.value }).join("\n"))
     Version(text) => Version(text)
     Run(resolved) => {
       let mode_str = resolved.require_string("mode")

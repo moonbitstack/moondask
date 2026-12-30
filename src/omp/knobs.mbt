@@ -79,6 +79,36 @@ pub fn Knobs::with_affinity(self : Knobs, affinity : Affinity) -> Knobs {
 }
 
 ///|
+/// Three-layer idempotent `@moonknob.Merge` resolution:
+/// `Preset < base (Config) < flat optional arguments`.
+pub fn Knobs::resolve(
+  base? : Knobs,
+  threads? : Int32,
+  schedule? : Schedule,
+  affinity? : Affinity,
+  wins~ : @moonknob.Wins = @moonknob.Wins::Extra,
+) -> Knobs {
+  let merge = @moonknob.Merge::new(wins)
+  let cfg = match base {
+    Some(b) => b
+    None => knobs
+  }
+  let resolved_schedule = match (schedule, wins) {
+    (Some(s), @moonknob.Wins::Extra) => s
+    _ => cfg.schedule
+  }
+  let resolved_affinity = match (affinity, wins) {
+    (Some(a), @moonknob.Wins::Extra) => a
+    _ => cfg.affinity
+  }
+  {
+    threads: merge.pick("threads", cfg.threads, threads),
+    schedule: resolved_schedule,
+    affinity: resolved_affinity,
+  }
+}
+
+///|
 /// Which of the three builds the kernels came from.
 pub(all) enum Backend {
   ///

@@ -57,7 +57,9 @@ pub fn ChunkedGrid::grid_dims(Self) -> Array[Int32]
 pub fn ChunkedGrid::map_overlap(Self, depth~ : Array[Int32], boundary? : Boundary, (@moonvec.NDArray) -> @moonvec.NDArray raise) -> Self raise
 pub fn ChunkedGrid::matmul(Self, Self) -> Self raise
 pub fn ChunkedGrid::num_blocks(Self) -> Int32
+pub fn ChunkedGrid::qr(Self) -> (Self, @moonvec.NDArray) raise
 pub fn ChunkedGrid::shape(Self) -> Array[Int32]
+pub fn ChunkedGrid::svd(Self) -> (Self, @moonvec.NDArray, @moonvec.NDArray) raise
 pub fn ChunkedGrid::to_ndarray(Self) -> @moonvec.NDArray raise
 pub fn ChunkedGrid::tsqr(Self) -> (Self, @moonvec.NDArray) raise
 pub fn ChunkedGrid::zeros(Array[Int32], chunk_shape~ : Array[Int32], dtype? : @moonvec.DType) -> Self raise

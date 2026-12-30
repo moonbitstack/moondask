@@ -32,6 +32,17 @@ pub fn Refused::message(self : Refused) -> String {
 }
 
 ///|
+/// Map `Refused` to the unified `@moonward.ErrorClass::Refused`.
+pub fn Refused::error_class(_self : Refused) -> @moonward.ErrorClass {
+  @moonward.ErrorClass::Refused
+}
+
+///|
+pub impl @moonward.ErrorClassified for Refused with fn error_class(self) {
+  self.error_class()
+}
+
+///|
 /// Why an operation exceeded a configured runtime bound.
 #derive(Eq, Debug)
 pub(all) suberror Exceeded {
@@ -41,6 +52,8 @@ pub(all) suberror Exceeded {
   Retries(key~ : Key, attempts~ : Int32)
   /// A buffer, queue, or grid exceeded its capacity.
   Capacity(limit~ : Int32, got~ : Int32)
+  /// Active working set exceeded the configured memory budget.
+  MemoryLimit(limit_bytes~ : Int64, got_bytes~ : Int64)
 }
 
 ///|
@@ -50,7 +63,20 @@ pub fn Exceeded::message(self : Exceeded) -> String {
     Timeout(key~, millis~) => "node \"\{key}\" timed out after \{millis} ms"
     Retries(key~, attempts~) => "node \"\{key}\" exceeded \{attempts} attempts"
     Capacity(limit~, got~) => "capacity \{limit} exceeded (got \{got})"
+    MemoryLimit(limit_bytes~, got_bytes~) =>
+      "memory limit \{limit_bytes} bytes exceeded (got \{got_bytes} bytes)"
   }
+}
+
+///|
+/// Map `Exceeded` to the unified `@moonward.ErrorClass::Exceeded`.
+pub fn Exceeded::error_class(_self : Exceeded) -> @moonward.ErrorClass {
+  @moonward.ErrorClass::Exceeded
+}
+
+///|
+pub impl @moonward.ErrorClassified for Exceeded with fn error_class(self) {
+  self.error_class()
 }
 
 ///|
@@ -79,6 +105,17 @@ pub fn Broken::message(self : Broken) -> String {
 }
 
 ///|
+/// Map `Broken` to the unified `@moonward.ErrorClass::Broken`.
+pub fn Broken::error_class(_self : Broken) -> @moonward.ErrorClass {
+  @moonward.ErrorClass::Broken
+}
+
+///|
+pub impl @moonward.ErrorClassified for Broken with fn error_class(self) {
+  self.error_class()
+}
+
+///|
 /// A sentence saying what went wrong for any error, including the ones raised by
 /// task bodies, whose own rendering carries no field values.
 pub fn describe(error : Error) -> String {
@@ -92,6 +129,8 @@ pub fn describe(error : Error) -> String {
     Timeout(key~, millis~) => Exceeded::Timeout(key~, millis~).message()
     Retries(key~, attempts~) => Exceeded::Retries(key~, attempts~).message()
     Capacity(limit~, got~) => Exceeded::Capacity(limit~, got~).message()
+    MemoryLimit(limit_bytes~, got_bytes~) =>
+      Exceeded::MemoryLimit(limit_bytes~, got_bytes~).message()
     MissingResult(key~) => Broken::MissingResult(key~).message()
     Failed(key~, reason~) => Broken::Failed(key~, reason~).message()
     Aborted(reason~) => Broken::Aborted(reason~).message()

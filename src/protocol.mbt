@@ -163,7 +163,7 @@ pub fn encode(value : Json) -> String {
 ///|
 /// One line of text as a value.
 pub fn decode(line : StringView) -> Json raise Refused {
-  @moonjson.loads(line, @moonjson.strict) catch {
+  @moonjson.loads(line, flavor=@moonjson.strict) catch {
     error => raise Refused::Unknown(name=describe(error))
   }
 }

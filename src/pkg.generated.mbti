@@ -5,13 +5,18 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "moonbitlang/core/ref",
-  "moonbitstack/moonfory",
+  "moonbitstack/moonfory/graph",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonvar/slice",
+  "moonbitstack/moonward",
 }
 
 // Values
 pub async fn apply(Registry, Body, Inputs) -> @json.Json
 
 pub fn args_of(Body) -> @json.Json
+
+pub fn cull_graph(Graph, Array[String]) -> Graph raise Refused
 
 pub fn decode(StringView) -> @json.Json raise Refused
 
@@ -23,7 +28,11 @@ pub fn doubles(@json.Json) -> FixedArray[Double] raise Refused
 
 pub fn encode(@json.Json) -> String
 
+pub fn fuse_linear_chains(Graph, targets? : Array[String]) -> Graph raise Refused
+
 pub fn numbers(FixedArray[Double]) -> @json.Json
+
+pub fn optimize_graph(Graph, Array[String]) -> Graph raise Refused
 
 pub fn portable(Body) -> Bool
 
@@ -39,15 +48,20 @@ pub(all) suberror Broken {
   Aborted(reason~ : String)
   Stopped
 }
+pub fn Broken::error_class(Self) -> @moonward.ErrorClass
 pub fn Broken::message(Self) -> String
+pub impl @moonward.ErrorClassified for Broken
 
 #derive(Eq, @debug.Debug)
 pub(all) suberror Exceeded {
   Timeout(key~ : String, millis~ : Int32)
   Retries(key~ : String, attempts~ : Int32)
   Capacity(limit~ : Int32, got~ : Int32)
+  MemoryLimit(limit_bytes~ : Int64, got_bytes~ : Int64)
 }
+pub fn Exceeded::error_class(Self) -> @moonward.ErrorClass
 pub fn Exceeded::message(Self) -> String
+pub impl @moonward.ErrorClassified for Exceeded
 
 #derive(Eq, @debug.Debug)
 pub(all) suberror Refused {
@@ -58,7 +72,9 @@ pub(all) suberror Refused {
   NotPortable(key~ : String)
   Invalid(reason~ : String)
 }
+pub fn Refused::error_class(Self) -> @moonward.ErrorClass
 pub fn Refused::message(Self) -> String
+pub impl @moonward.ErrorClassified for Refused
 
 // Types and methods
 pub(all) enum Body {
@@ -75,6 +91,8 @@ pub(all) struct BufferHandle {
   data : Bytes
 }
 pub fn BufferHandle::new(String, Bytes, dtype_tag? : String) -> Self
+pub fn BufferHandle::of_slice(String, @slice.MutByteSlice, dtype_tag? : String) -> Self
+pub fn BufferHandle::of_view(String, BytesView, dtype_tag? : String) -> Self
 
 pub struct Cancel {
   stopped : @ref.Ref[Bool]
@@ -93,6 +111,33 @@ pub fn CheckpointCache::put(Self, String, @json.Json) -> Unit
 pub fn CheckpointCache::recomputes(Self) -> Int32
 pub fn CheckpointCache::seed_from(Self, Outcome) -> Unit
 
+#derive(Eq, @debug.Debug)
+pub(all) struct ClusterLimits {
+  max_memory_bytes : Int64
+  spill_watermark : Int64
+  evict_target : Int64
+  task_timeout_ms : Int32
+  max_retries : Int32
+  max_concurrency : Int32
+}
+pub fn ClusterLimits::default() -> Self
+pub fn ClusterLimits::new(max_memory_bytes? : Int64, spill_watermark? : Int64, evict_target? : Int64, task_timeout_ms? : Int32, max_retries? : Int32, max_concurrency? : Int32) -> Self
+pub fn ClusterLimits::resolve(base? : Self, max_memory_bytes? : Int64, spill_watermark? : Int64, evict_target? : Int64, task_timeout_ms? : Int32, max_retries? : Int32, max_concurrency? : Int32, wins? : @moonknob.Wins) -> Self
+pub fn ClusterLimits::validate(Self) -> Unit raise Refused
+
+pub struct DaskDelayed[T] {
+  graph : Graph
+  output_key : String
+  decode : (@json.Json) -> T raise
+}
+pub async fn[T] DaskDelayed::compute(Self[T], &Executor) -> T
+pub fn[T, U : Codec] DaskDelayed::flat_map(Self[T], (T) -> Self[U] raise, key? : String) -> Self[U] raise Refused
+pub fn[T] DaskDelayed::graph(Self[T]) -> Graph
+pub fn[T] DaskDelayed::key(Self[T]) -> String
+pub fn[T, U : Codec] DaskDelayed::map(Self[T], (T) -> U raise, key? : String) -> Self[U] raise Refused
+pub fn[T : Codec] DaskDelayed::pure(T, key? : String) -> Self[T] raise
+pub fn[T, U, V : Codec] DaskDelayed::zip(Self[T], Self[U], (T, U) -> V raise, key? : String) -> Self[V] raise Refused
+
 pub struct Graph {
   order : Array[String]
   nodes : Map[String, Task]
@@ -104,6 +149,7 @@ pub fn Graph::call(Self, String, Array[String], name~ : String, args? : @json.Js
 pub fn Graph::closure(Self, String, Array[String], (Inputs) -> @json.Json raise) -> Unit raise Refused
 pub fn Graph::contains(Self, String) -> Bool
 pub fn Graph::copy(Self) -> Self
+pub fn Graph::critical_path_levels(Self) -> Map[String, Int32] raise Refused
 pub fn Graph::get(Self, String) -> Task?
 pub fn Graph::keys(Self) -> Array[String]
 pub fn Graph::levels(Self) -> Array[Array[String]] raise Refused
@@ -156,10 +202,12 @@ pub(all) enum Payload {
 }
 pub fn Payload::as_bytes(Self) -> Bytes raise Refused
 pub fn Payload::as_json(Self) -> @json.Json raise Refused
+pub fn Payload::as_view(Self) -> BytesView raise Refused
 pub fn Payload::byte_size(Self) -> Int32
-pub fn[T : @moonfory.Codec] Payload::from_fory_bytes(Self) -> T raise
+pub fn[T : @graph.Codec] Payload::from_fory_bytes(Self) -> T raise
+pub fn Payload::from_slice(@slice.MutByteSlice) -> Self
 pub fn Payload::kind_name(Self) -> String
-pub fn[T : @moonfory.Codec] Payload::to_fory_bytes(T) -> Self raise
+pub fn[T : @graph.Codec] Payload::to_fory_bytes(T) -> Self raise
 
 pub struct Registry {
   table : Map[String, (Inputs) -> @json.Json raise]
@@ -231,7 +279,7 @@ pub impl Codec for String
 pub impl Codec for Bytes
 pub impl Codec for Array[Double]
 pub impl Codec for @json.Json
-pub impl Codec for @moonfory.Value
+pub impl Codec for @graph.Value
 
 pub(open) trait Executor {
   async fn run(Self, Graph, cancel? : Cancel) -> Outcome
